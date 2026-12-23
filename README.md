@@ -38,4 +38,6 @@ Per vedere la pagina in locale basta aprire `index.html` nel browser.
 
 ## Pubblicazione
 
-Il repo è collegato a Vercel: ogni modifica su `main` aggiorna il sito.
+Sito: https://footprint-oro.vercel.app
+
+Il progetto Vercel `footprint-oro` copia `index.html` da `main` a ogni deploy. L'aggiornamento non è automatico: dopo una modifica serve un nuovo deploy da Vercel (Redeploy). Per renderlo automatico, l'app GitHub di Vercel deve avere accesso a questo repo.
