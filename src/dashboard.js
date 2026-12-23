@@ -1,12 +1,16 @@
 /* ---- dashboard da comporre: più disposizioni, ognuna è un elenco di [riquadro, colonne, righe] ---- */
-const DK='footprint-oro-dash',MODELLI={
+const DK='footprint-oro-dash',PRIMA=[['cas',3,4],['fat',3,4],['sim',3,4],['ore',3,4],['sen',4,3],['chi',4,3],['liv',4,3],['foo',8,6],['usa',4,3],['ord',4,3]],MODELLI={
+  Oggi:PRIMA,
   Mattina:[['let',4,2],['not',2,2],['att',2,2],['ora',2,2],['vol',2,2],['foo',8,6],['sen',4,3],['chi',4,3],['ord',4,3],['usa',4,3],['liv',4,3]],
   Londra:[['foo',8,6],['let',4,3],['chi',4,3],['pos',4,3],['rot',4,3],['ord',4,3]],
   'New York':[['gio',8,6],['usa',4,3],['sen',4,3],['let',4,2],['att',2,2],['ora',2,2],['vol',2,2],['not',2,2]],
   Settimana:[['gra',8,6],['liv',4,3],['cot',4,3],['sen',4,3],['tas',4,3],['opz',4,3]]};
 const copia=x=>JSON.parse(JSON.stringify(x)),okL=l=>l&&typeof l.n==='string'&&Array.isArray(l.w);
 let DL=readL(DK,null);if(!DL||!Array.isArray(DL.L)||!DL.L.filter(okL).length)DL={i:0,L:Object.entries(MODELLI).map(([n,w])=>({n,w:copia(w)}))};
-DL.L=DL.L.filter(okL);for(const l of DL.L)l.w=l.w.filter((x,i,A)=>RQ[x[0]]&&A.findIndex(y=>y[0]===x[0])===i);DL.i=Math.max(0,Math.min(DL.L.length-1,DL.i|0));
+DL.L=DL.L.filter(okL);
+// chi aveva già le sue disposizioni trova la nuova davanti, le altre restano
+if(!DL.m2){DL.m2=1;if(!DL.L.some(l=>l.w.some(x=>x[0]==='cas')))DL.L.unshift({n:DL.L.some(l=>l.n==='Oggi')?'Nuova':'Oggi',w:copia(PRIMA)});DL.i=0;writeL(DK,DL)}
+for(const l of DL.L)l.w=l.w.filter((x,i,A)=>RQ[x[0]]&&A.findIndex(y=>y[0]===x[0])===i);DL.i=Math.max(0,Math.min(DL.L.length-1,DL.i|0));
 const saveDL=()=>writeL(DK,DL),LA=()=>DL.L[DL.i],CO={on:false,prima:null};
 const haW=(...k)=>S.view==='db'&&LA().w.some(x=>k.includes(x[0]));
 const EL=new Map(),visti=new IntersectionObserver(L=>{for(const e of L)e.target._v=e.isIntersecting;dirty=true},{rootMargin:'120px'});
@@ -16,13 +20,12 @@ function nodo(k){let e=EL.get(k);if(e)return e;const q=RQ[k];e=document.createEl
   if(q.v)e.querySelector('.b').insertAdjacentHTML('beforeend',`<button class="apri" aria-label="Apri ${q.n}"></button>`);
   q.init?.(e);e._v=true;visti.observe(e);EL.set(k,e);return e}
 const misura=(e,[,w,h])=>{const c=wide.matches?w:w<=3?1:2;e.style.setProperty('--w',c);e.style.setProperty('--h',h);e.classList.toggle('str',wide.matches?w<=2:c===1);const b=e.querySelector('[data-m=w]');b.textContent=wide.matches?FRA[w]||w+'/12':c===1?'½':'1';b.setAttribute('aria-label',`Larghezza di ${RQ[e.dataset.k].n}: ${b.textContent}`)};
-function accendi(){for(const[k]of LA().w)RQ[k].on?.()}
+function accendi(){RQ.sen.on();annoApri();for(const[k]of LA().w)RQ[k].on?.()}
 function monta(){const g=$('grid');const N=LA().w.map(x=>{const e=nodo(x[0]);misura(e,x);return e});for(const c of[...g.children])if(!N.includes(c))c.remove();N.forEach((e,i)=>{if(g.children[i]!==e)g.insertBefore(e,g.children[i]||null)});
-  const T=$('lay');put3(T,DL.L.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===DL.i}">${esc(l.n)}</button>`).join('')+(DL.L.length<8?'<button class="piu" data-i="n" aria-label="Nuova disposizione">+</button>':''));
+  const T=$('lay');put3(T,DL.L.map((l,i)=>`<button data-i="${i}" aria-pressed="${i===DL.i}">${esc(l.n)}</button>`).join('')+(DL.L.length<9?'<button class="piu" data-i="n" aria-label="Nuova disposizione">+</button>':''));
   for(const t of g.querySelectorAll('[data-seg] button'))t.setAttribute('aria-pressed',+t.dataset.v===S[t.parentNode.dataset.seg]);
   if(S.view==='db')accendi();if(CO.on)libreria();adatta();lento=0;dirty=true}
-// su computer l'altezza delle righe si adatta, così la dashboard riempie lo schermo senza scorrere, se ci sta
-function adatta(){const g=$('grid');if(!wide.matches){g.style.removeProperty('--u');return}g.style.setProperty('--u','62px');const n=getComputedStyle(g).gridTemplateRows.split(' ').length,h=$('dash').clientHeight-16-(CO.on?$('comp').offsetHeight+12:0),u=(h-(n-1)*12)/n;g.style.setProperty('--u',(u>=54?Math.min(u,104):62)+'px')}
+function adatta(){}
 // movimento: ogni riquadro scivola dalla posizione vecchia alla nuova
 function scivola(fa,su){const g=$('grid'),A=new Map([...g.children].map(e=>[e,e.getBoundingClientRect()]));fa();if(calmo.matches)return;
   for(const e of g.children){const a=A.get(e),b=e.getBoundingClientRect();if(!a){e.animate({opacity:[0,1]},{duration:180});continue}const x=a.left-b.left,y=a.top-b.top;if(Math.abs(x)+Math.abs(y)<2)continue;e.animate({translate:[`${x}px ${y}px`,'0 0'],zIndex:e===su?[5,5]:[0,0]},{duration:200,easing:'cubic-bezier(.2,.7,.2,1)'})}}
@@ -31,12 +34,12 @@ function ordina(k,j){const L=LA().w,i=L.findIndex(x=>x[0]===k);if(i<0||j<0||j>=L
 function togli(k){scivola(()=>{LA().w=LA().w.filter(x=>x[0]!==k);monta()});saveDL();dico(`${RQ[k].n} tolto`)}
 function metti(k){const q=RQ[k];scivola(()=>{LA().w.push([k,q.w,q.h]);monta()});saveDL();dico(`${q.n} aggiunto`);EL.get(k).scrollIntoView({block:'nearest',behavior:calmo.matches?'auto':'smooth'})}
 function libreria(){const G={};for(const k in RQ)(G[RQ[k].g]??=[]).push(k);const on=new Set(LA().w.map(x=>x[0]));put3($('lib'),`<h3>Tutti i dati<small>${on.size} in uso</small></h3>`+Object.entries(G).map(([g,L])=>`<h4>${g}</h4><div class="due">${L.map(k=>`<button data-k="${k}" aria-pressed="${on.has(k)}">${RQ[k].n}</button>`).join('')}</div>`).join(''))}
-function componi(on){if(on===CO.on)return;CO.on=on;document.body.classList.toggle('comp',on);$('comp').hidden=$('lib').hidden=!on;$('ed').setAttribute('aria-pressed',on);if(on){CO.prima=copia(LA());$('lnome').value=LA().n;$('ldel').disabled=DL.L.length<2}monta()}
+function componi(on){if(on===CO.on)return;CO.on=on;document.body.classList.toggle('comp',on);if(on)$('lriga').scrollIntoView({block:'start'});$('comp').hidden=$('lib').hidden=!on;$('ed').setAttribute('aria-pressed',on);if(on){CO.prima=copia(LA());$('lnome').value=LA().n;$('ldel').disabled=DL.L.length<2}monta()}
 $('ed').onclick=()=>componi(!CO.on);$('lok').onclick=()=>componi(false);
 $('lrip').onclick=()=>{DL.L[DL.i]=copia(CO.prima);$('lnome').value=LA().n;scivola(monta);saveDL()};
 let ldT=0;$('ldel').onclick=()=>{const b=$('ldel');if(now()-ldT>4000){ldT=now();b.textContent='Confermi?';setTimeout(()=>b.textContent='Elimina',4000);return}ldT=0;b.textContent='Elimina';if(DL.L.length<2)return;DL.L.splice(DL.i,1);DL.i=0;componi(false);monta();saveDL()};
 $('lnome').oninput=e=>{LA().n=e.target.value.trim()||'Senza nome';saveDL();const b=$('lay').children[DL.i];if(b)b.textContent=LA().n;$('lay')._h=''};
-$('lay').onclick=e=>{const v=e.target.dataset?.i;if(v===undefined)return;const c=CO.on;if(v==='n'){DL.L.push({n:'Nuova',w:[['let',4,2],['foo',8,6]]});DL.i=DL.L.length-1;componi(false);monta();componi(true);$('lnome').focus();$('lnome').select()}else{if(+v===DL.i)return;componi(false);DL.i=+v;monta();if(c)componi(true);$('dash').scrollTop=0}saveDL()};
+$('lay').onclick=e=>{const v=e.target.dataset?.i;if(v===undefined)return;const c=CO.on;if(v==='n'){DL.L.push({n:'Nuova',w:[['let',4,2],['foo',8,6]]});DL.i=DL.L.length-1;componi(false);monta();componi(true);$('lnome').focus();$('lnome').select()}else{if(+v===DL.i)return;componi(false);DL.i=+v;monta();if(c)componi(true)}saveDL()};
 $('lib').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;LA().w.some(x=>x[0]===k)?togli(k):metti(k)};
 $('grid').onclick=e=>{const w=e.target.closest('.w'),k=w?.dataset.k;if(!k)return;const m=e.target.closest('[data-m]')?.dataset.m;
   if(m){const x=LA().w.find(x=>x[0]===k),i=LA().w.indexOf(x);if(m==='x')togli(k);else if(m==='w')scivola(()=>{x[1]=wide.matches?LARG[(LARG.indexOf(x[1])+1)%6]:x[1]<=3?4:2;misura(w,x);adatta()});else ordina(k,i+ +m);saveDL();dirty=true;lento=0;return}
@@ -66,5 +69,5 @@ wide.addEventListener('change',()=>{monta();styK='';bar2();size()});new ResizeOb
 
 /* aggiorna i riquadri a schermo: quelli con il prezzo spesso, gli altri ogni secondo */
 let lento=0;const SVELTI=new Set(['foo','gra','gio','let']);
-function cruscotto(t){SES=Core.session(mins,cfg(),now());LEV=levels(SES);panel(SES);const tutti=t-lento>1000;if(tutti)lento=t;
+function cruscotto(t){SES=Core.session(mins,cfg(),now());LEV=levels(SES);panel(SES);const tutti=t-lento>1000;if(tutti)lento=t;momento(tutti);
   for(const[k]of LA().w){const e=EL.get(k);if(!e||!e._v||!tutti&&!SVELTI.has(k))continue;try{RQ[k].run(e)}catch(x){if(!e._x){e._x=1;console.error('riquadro '+k,x)}}}}

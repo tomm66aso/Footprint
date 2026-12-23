@@ -300,6 +300,82 @@ const Core=(()=>{
     const rows=list.map(t=>({t,a:rule(m5,A,'conf',t,o),b:rule(m5,B,'conf',t,o)}));
     const best=rows.filter(x=>x.a.n>=20).sort((x,y)=>y.a.avg-x.a.avg)[0]||null;
     return{rows,best,split:B.length?B[0].d:null}}
-  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess}
+  /* ---- un anno di candele da 5 minuti in vettori densi: posto = (t - da) / 5 minuti, prezzi in centesimi ---- */
+  const M5=5*MIN;
+  const anno=(da,fino)=>{const n=Math.ceil((fino-da)/M5),I=()=>new Int32Array(n),R=()=>new Float32Array(n);return{da,n,o:I(),h:I(),l:I(),c:I(),v:R(),b:R()}};
+  // k = [t, apertura, massimo, minimo, chiusura, volume, comprato]
+  function metti5(D,k){const i=(k[0]-D.da)/M5;if(i<0||i>=D.n||i%1)return false;D.o[i]=Math.round(k[1]*100);D.h[i]=Math.round(k[2]*100);D.l[i]=Math.round(k[3]*100);D.c[i]=Math.round(k[4]*100);D.v[i]=k[5];D.b[i]=k[6];return true}
+  // unisce [t, z) in una candela
+  function fascia(D,t,z){let i=Math.max(0,Math.ceil((t-D.da)/M5));const e=Math.min(D.n,Math.ceil((z-D.da)/M5));let o=0,h=-Infinity,l=Infinity,c=0,v=0,b=0;
+    for(;i<e;i++){if(!D.c[i])continue;if(!o)o=D.o[i];if(D.h[i]>h)h=D.h[i];if(D.l[i]<l)l=D.l[i];c=D.c[i];v+=D.v[i];b+=D.b[i]}
+    return o?{t,o:o/100,h:h/100,l:l/100,c:c/100,v,d:2*b-v}:null}
+  const wd=d=>new Date(d).getUTCDay(),lavoro=d=>wd(d)%6!==0;
+  const feriali=(D,a,z)=>{const L=[];for(let d=Math.max(localDay(D.da)+DAY,a??0);d<=z;d+=DAY)if(lavoro(d))L.push(d);return L};
+  const prima=(d,n=1)=>{while(n>0){d-=DAY;if(lavoro(d))n--}return d};
+  const giornata=(D,d)=>fascia(D,at(d,-60),at(d,1380));             // dalle 23:00 della sera prima alle 23:00
+
+  /* ---- setup: un livello, cosa fa il prezzo lì, in quale orario ----
+     liv: asia, ieri, sett (settimana scorsa), ora1 (prima ora di Londra)
+     mod: falsa (supera e richiude dentro), rottura (chiude fuori), ritest (chiude fuori, poi torna a toccarlo e tiene)
+     lato: 0 tutti e due, 1 solo il massimo, -1 solo il minimo; da, a, ex in minuti; en candele di tempo; rr obiettivo */
+  function livello(D,liv,d,c){
+    if(liv==='asia'){const A=fascia(D,at(d,c.aS),at(d,c.aE));return A&&{A,da:at(d,c.aE)}}
+    if(liv==='ora1'){const A=fascia(D,at(d,c.aE),at(d,c.aE+60));return A&&{A,da:at(d,c.aE+60)}}
+    if(liv==='sett'){const m=d-(wd(d)+6)%7*DAY-7*DAY,A=fascia(D,at(m,-60),at(m+4*DAY,1380));return A&&{A,da:at(d,-60)}}
+    const A=giornata(D,prima(d));return A&&{A,da:at(d,-60)}}
+  // cosa ha fatto il setup in un giorno; ora = fin dove si può guardare. Uno al giorno, il primo
+  function evento(D,r,d,c,ora=Infinity){
+    const L=livello(D,r.liv,d,c),w=r.tf*MIN,z=at(d,r.a),da=at(d,r.da);if(!L)return{st:'senza'};
+    const A=L.A,t0=Math.ceil(Math.max(L.da,da)/w)*w,base={A,da:t0,a:z};if(ora<t0)return{...base,st:'presto'};
+    let s=0,t1=0,ext=0,lev=0,dl=null;
+    for(let t=t0;;t+=w){
+      if(!s&&t>=z)return{...base,st:'niente'};
+      if(t+w>ora)return s?{...base,st:'aperto',s,lev,t1,ext,scade:t1+(r.en+1)*w}:{...base,st:'attesa'};
+      const b=fascia(D,t,t+w);if(!b){if(t>z+r.en*w)return{...base,st:'niente'};continue}
+      if(!s){const f=r.mod==='falsa',u=(f?b.h:b.c)>A.h&&r.lato>=0,g=(f?b.l:b.c)<A.l&&r.lato<=0;if(u&&g)return{...base,st:'niente'};if(!u&&!g)continue;
+        s=u?1:-1;t1=t;lev=u?A.h:A.l;ext=u?b.h:b.l;
+        if(r.mod==='rottura')return scatto(base,r,d,s,lev,t1,t,w,b.c,u?b.l:b.h,ext,fascia(D,t1,t+w),s);
+        if(!f){dl=b;continue}}
+      else ext=s>0?Math.max(ext,b.h):Math.min(ext,b.l);
+      const dentro=(b.c-lev)*s<=0;
+      if(r.mod==='falsa'){if(dentro)return scatto(base,r,d,s,lev,t1,t,w,b.c,ext,ext,fascia(D,t1,t+w),-s)}
+      else{if(dentro)return{...base,st:'scaduto',s,lev,t1,ext};if(s>0?b.l<=lev:b.h>=lev)return scatto(base,r,d,s,lev,t1,t,w,b.c,s>0?b.l:b.h,ext,dl,s)}
+      if(t-t1>=r.en*w)return{...base,st:'scaduto',s,lev,t1,ext}}}
+  function scatto(base,r,d,s,lev,t1,t,w,e,stop,ext,vb,sd){stop-=sd*(r.mg||0);const risk=Math.abs(stop-e);
+    if(risk<.5)return{...base,st:'niente',corto:1};
+    return{...base,st:'scattato',d,s,sd,lev,t1,t,fine:t+w,e,stop,ext,risk,ob:e+sd*r.rr*risk,q:vb.v?vb.d/vb.v*s:0,once:vb.d}}
+  // com'è andata dopo: minuti da 5; se stop e obiettivo cadono insieme vale lo stop
+  function dopo5(D,x,r,ora=Infinity){const z=Math.min(at(x.d,r.ex),ora);let mx=0,mae=0,st=false,tS=null,tO=null,tM=null,l=x.e,n=0;
+    for(let t=x.fine;t<z;t+=M5){const i=(t-D.da)/M5;if(i<0||i>=D.n||!D.c[i])continue;n++;const f=(x.sd>0?D.h[i]/100-x.e:x.e-D.l[i]/100)/x.risk,a=(x.sd>0?x.e-D.l[i]/100:D.h[i]/100-x.e)/x.risk;l=D.c[i]/100;
+      if(a>=1){st=true;tS=t;mae=1;break}mae=Math.max(mae,a);if(f>mx){mx=f;tM=t}if(tO===null&&f>=r.rr)tO=t}
+    return{mx,mae,st,tS,tO,tM,fin:st?-1:(l-x.e)*x.sd/x.risk,n,chiuso:st||ora>=at(x.d,r.ex)}}
+  // la metà che resta dopo l'obiettivo, con lo stop spostato all'ingresso: quanto rende fino alla fine
+  function resto(D,x,da,z){let l=x.e;for(let t=da;t<z;t+=M5){const i=(t-D.da)/M5;if(i<0||i>=D.n||!D.c[i])continue;if((x.sd>0?D.l[i]/100-x.e:x.e-D.h[i]/100)<=0)return 0;l=D.c[i]/100}return(l-x.e)*x.sd/x.risk}
+  // medie dei 20 giorni feriali prima di ogni giorno: ampiezza della notte e della giornata
+  function contesto(D,c,fino){const G=feriali(D,0,fino).map(d=>{const a=fascia(D,at(d,c.aS),at(d,c.aE)),g=giornata(D,d);return{d,a:a?a.h-a.l:null,g:g?g.h-g.l:null,v:g?Math.sign(g.c-g.o):0}}),M=new Map();
+    G.forEach((x,i)=>{const P=G.slice(Math.max(0,i-20),i),A=P.map(y=>y.a).filter(y=>y!==null),B=P.map(y=>y.g).filter(y=>y!==null);M.set(x.d,{a:x.a,g:x.g,ma:A.length>=8?median(A):null,mg:B.length>=8?median(B):null,ieri:i?G[i-1].v:0})});return M}
+  const vwap=(D,a,z)=>{let p=0,v=0;for(let i=Math.max(0,Math.ceil((a-D.da)/M5)),e=Math.min(D.n,Math.ceil((z-D.da)/M5));i<e;i++)if(D.c[i]){p+=(D.h[i]+D.l[i]+D.c[i])/300*D.v[i];v+=D.v[i]}return v?p/v:null};
+  // quello che si sapeva già all'ingresso: 1 sì, 0 no, null non si sa
+  const FATT=['spinta','notte','media','ieri','spazio','presto','long'];
+  function fattori(D,x,r,c,K,thr=.05){const k=K.get(x.d)||{},w=vwap(D,at(x.d,-60),x.fine),g=fascia(D,at(x.d,-60),x.fine),b=v=>v===null||v===undefined?null:v?1:0;
+    return{spinta:b(x.q>=thr),notte:b(k.ma&&k.a!==null?k.a<k.ma:null),media:b(w===null?null:(w-x.e)*x.sd>0),ieri:b(k.ieri?k.ieri===x.sd:null),spazio:b(k.mg&&g?(g.h-g.l)<k.mg*.5:null),presto:b(x.t<x.da+36e5),long:b(x.sd>0),w}}
+  // tutti i casi di un setup, un giorno alla volta
+  function cerca(D,r,c,oggi,K,thr){const X=[];for(const d of feriali(D,0,oggi-DAY)){const x=evento(D,r,d,c);if(x.st!=='scattato')continue;const y=dopo5(D,x,r);if(!y.n)continue;X.push({...x,...y,st:'scattato',stop1:y.st,f:fattori(D,x,r,c,K,thr)})}return X}
+  const reso=(x,rr)=>x.mx>=rr?rr:x.fin;
+  const conCond=(X,k)=>X.filter(x=>Object.entries(k||{}).every(([f,v])=>!v||x.f[f]===(v>0?1:0)));
+  function conto(X,rr){const R=X.map(x=>reso(x,rr)),s=stats(R);return{n:X.length,r1:X.length?X.filter(x=>x.mx>=1).length/X.length:0,rr:X.length?X.filter(x=>x.mx>=rr).length/X.length:0,media:s.avg,avg:s.avg,sd:s.sd,lo:s.lo,hi:s.hi}}
+  // massimo e minimo della giornata: quante volte erano già fatti a quest'ora, col prezzo in questo punto del range
+  function gia(D,d,ora,larg=.15){const m=Math.round((ora-at(d,0))/MIN),f=(g,t)=>{const b=fascia(D,at(g,-60),t);if(!b||b.h<=b.l)return null;return{p:(b.c-b.l)/(b.h-b.l),b}},io=f(d,ora);if(!io||m>=1380)return null;
+    let n=0,h=0,l=0;for(const g of feriali(D,0,d-DAY)){const t=at(g,m),x=f(g,t),q=fascia(D,t,at(g,1380));if(!x||!q||Math.abs(x.p-io.p)>=larg)continue;n++;if(q.h<=x.b.h)h++;if(q.l>=x.b.l)l++}
+    return{n,h:n?h/n:null,l:n?l/n:null,p:io.p,b:io.b}}
+  // le giornate con il percorso più vicino a oggi, misurato sull'ampiezza tipica di quel periodo
+  function simili(D,d,ora,K,k=8,fino=1380){const w=15*MIN,z0=Math.floor(ora/w)*w,m=Math.round((z0-at(d,0))/MIN),mg=K.get(d)?.mg;if(!mg||m<120)return null;
+    const strada=g=>{const v=[],z=at(g,m);let o=0;for(let t=at(g,-60);t<z;t+=w){const b=fascia(D,t,t+w);if(!b)return null;if(!o)o=b.o;v.push(b.c-o)}return v},io=strada(d);if(!io)return null;const O=[];
+    for(const g of feriali(D,0,d-DAY)){const q=K.get(g)?.mg;if(!q)continue;const v=strada(g);if(!v||v.length!==io.length)continue;let s=0;for(let i=0;i<v.length;i++)s+=(v[i]/q-io[i]/mg)**2;O.push({d:g,s:Math.sqrt(s/v.length),q})}
+    O.sort((a,b)=>a.s-b.s);const L=O.slice(0,k).map(o=>{const a=at(o.d,m),e=fascia(D,a-w,a)?.c,p=[];if(!e)return null;for(let t=a;t<at(o.d,fino);t+=w){const b=fascia(D,t,t+w);p.push(b?(b.c-e)/o.q*mg:p.at(-1)??0)}return{d:o.d,s:o.s,p}}).filter(Boolean);
+    return{L,m,mg,su:L.filter(x=>x.p.at(-1)>mg*.1).length,giu:L.filter(x=>x.p.at(-1)<-mg*.1).length}}
+  // ampiezza tipica di ogni ora italiana, dalle 23, ultimi n giorni
+  function perOra(D,d,n=60){const G=feriali(D,0,d-DAY).slice(-n),O=[];for(let h=0;h<24;h++){const V=[];for(const g of G){const b=fascia(D,at(g,(h-1)*60),at(g,h*60));if(b)V.push(b.h-b.l)}O.push(V.length?median(V):0)}return O}
+  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra}
 })();
 /*CORE-END*/

@@ -14,18 +14,33 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `footprint.js`, `ordini.js`, `candele.js`, `oggi.js` | i grafici |
 | `riquadri.js`, `dashboard.js` | i dati della dashboard e il modo di comporla |
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
+| `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
+| `setup.js` | i setup scritti dall'utente, i casi passati, la prova dell'occhio |
+| `momenti.js`, `tratti.js` | la parte alta della dashboard: preparo, opero, in trade, rivedo; piano, limiti, trade segnati |
 
 Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per vedere la pagina: `sh pagina.sh . index.html`.
 
 ## Dashboard (`#dashboard`)
 
-- Più disposizioni con nome (Mattina, Londra, New York, Settimana, più le proprie). **Componi** apre l'elenco di tutti i dati: si mettono, si tolgono, si trascinano dal titolo, si allargano dall'angolo. Tutto resta nel browser (`footprint-oro-dash`).
+- **Momenti della giornata**: Preparo (fino alla fine dell'Asia), Opero (fino all'uscita dell'ultimo setup), In trade (con un trade segnato), Rivedo. Cambia da sola, si può forzare.
+- **A favore e contro**: per ogni condizione misurabile si confrontano i casi dell'ultimo anno che erano come adesso con gli altri. Compare solo se i due gruppi hanno almeno 20 casi e la quota che arriva a 1R cambia di almeno 8 punti. Sentiment, fondi, dati USA e livelli sul percorso sono contesto, non misurato (pallino vuoto).
+- **Trade segnati a mano**: la pagina non manda ordini. Stop e obiettivo si controllano sui minuti di Binance, anche dopo aver chiuso e riaperto la pagina. Se cadono nello stesso minuto vale lo stop.
+- **Limiti**: trade al giorno, perdita massima in R, minuti prima dei dati USA. Avvisano soltanto.
+- **È già stato fatto?**: nelle giornate con il prezzo nello stesso punto del range (±15%) alla stessa ora, quante volte massimo e minimo erano già quelli definitivi. **Giornate simili**: percorso dalle 23:00 più vicino, misurato sull'ampiezza tipica dei 20 giorni prima.
+- Sotto, i riquadri: più disposizioni con nome (Oggi, Mattina, Londra, New York, Settimana, più le proprie). **Componi** apre l'elenco di tutti i dati: si mettono, si tolgono, si trascinano dal titolo, si allargano dall'angolo. Tutto resta nel browser (`footprint-oro-dash`).
 - **Atteso oggi** e **La giornata**: movimento atteso dalle opzioni sull'oro di Bybit (`XAUT`). Parte dal prezzo delle 23:00 e cresce con la radice del tempo: prezzo × volatilità × √(ore / anno). La volatilità è interpolata a 24 ore, presa alla prima apertura della giornata e poi ferma.
 - **Notte**: confronto con le 22 mattine feriali precedenti, su candele da 15 minuti.
 - **Prossima ora**: ampiezza stimata dei prossimi 60 minuti. Regressione sul logaritmo dell'ampiezza con ora del giorno, ultima ora e ultime 24, imparata nel browser su un anno di candele da un'ora. Non dice la direzione.
 - **Sentiment**: quota long dei conti su Binance e Bybit, delle posizioni dei conti grandi e dei fondi sul COMEX. Le prime tre vanno bene per uso proprio: per venderla servono permessi scritti.
 - **Dati USA**: BLS, BEA, Census e Fed. Mancano le richieste di disoccupazione e gli indici ISM. Le date della Fed 2027 sono scritte in `api/oggi.js` e vanno riviste a mano.
 - **Fondi sul COMEX**: report CFTC `72hh-3qpy`, tre anni. **Tassi reali**: Treasury a 10 anni indicizzato all'inflazione.
+
+## Setup (`#setup`)
+
+- Un setup è un livello (range asiatico, ieri, settimana scorsa, prima ora di Londra), un comportamento (falsa rottura, rottura, rottura e ritorno), un orario, una durata di candela, un obiettivo in R e un'uscita. Al massimo uno al giorno, il primo.
+- Ingresso alla chiusura della candela. Stop: estremo raggiunto (falsa rottura), altro lato della candela (rottura), estremo del ritorno. L'esito si misura su candele da 5 minuti; nello stesso intervallo vale lo stop. Spread e commissioni esclusi.
+- **Il tuo occhio**: i casi escono in ordine mescolato, senza data e con i prezzi in dollari dall'ingresso. Si confrontano quelli presi con tutti gli altri; da 20 presi e 20 lasciati compare anche il margine di errore.
+- **Cosa cambia il risultato**: sette condizioni note già all'ingresso. Sono tante prove sugli stessi dati: una differenza può uscire anche per caso.
 
 ## Grafico (`#grafico`)
 

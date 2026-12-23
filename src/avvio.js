@@ -15,7 +15,7 @@ function testata(){const rp=S.view==='gr'&&RP.on,p=pz(),o=rp?null:open0(),d=p!==
 function frame(t){requestAnimationFrame(frame);const v=S.view,g=v==='gr'||v==='fp';
   if(glide){const d=Math.min(40,t-glide.t);glide.t=t;off+=glide.x*d/V.cw;if(man)man.mid+=glide.y*d/man.ppd;const k=Math.exp(-d/260);glide.x*=k;glide.y*=k;if(Math.hypot(glide.x,glide.y)<.03||!g)glide=null;live1()}
   if(v==='gr')scorri(Math.min(120,t-pf));pf=t;
-  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:v==='db'?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='db'?cruscotto(t):v==='gr'?grafico():draw();ffast=false;testata()}}
+  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:v==='st'?CS.visto&&CS.q<1?0:300:v==='db'?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='st'?setupV(t):v==='db'?cruscotto(t):v==='gr'?grafico():draw();ffast=false;testata()}}
 requestAnimationFrame(frame);
 setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
@@ -26,6 +26,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;lent
   if(hmOn)for(const b of BK)if(!b.ws||now()-b.msg>30000){b.try=0;bReset(b)}
   for(const x of X)if(!x.ws||now()-x.msg>30000){const w=x.ws;if(w){xAgain(x);try{w.close()}catch{}}x.try=0;xOpen(x)}});
 addEventListener('online',()=>{restart();for(const x of X)if(!x.ok)xOpen(x)});
-loadOg();setInterval(loadOg,36e5);klines().then(slow).then(oiNow);open();X.forEach(xOpen);setInterval(oiNow,15000);setInterval(slow,600000);
+loadOg();setInterval(loadOg,36e5);klines().then(slow).then(oiNow);setInterval(()=>{if(hist==='ok'&&!document.hidden)annoApri()},2500);open();X.forEach(xOpen);setInterval(oiNow,15000);setInterval(slow,600000);
 new ResizeObserver(()=>equity()).observe($('eq'));
-window.__fp={dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,DL:()=>DL,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
+window.__fp={D5,A5,SU:()=>SU,SV:()=>SV,TRD:()=>TRD,AP:()=>AP,CS,casiDi,fase,cfg,fuoco,FS,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,DL:()=>DL,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};

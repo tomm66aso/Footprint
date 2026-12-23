@@ -1,10 +1,10 @@
 /* ---- scheda degli ordini ---- */
 const mark2=()=>{for(const b of $('hw').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hw);for(const b of $('hcs').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hc)};
-const HASH={db:'#dashboard',gr:'#grafico',fp:'#footprint',hm:'#ordini'},DAHASH=h=>h==='#oggi'?'db':Object.keys(HASH).find(k=>HASH[k]===h);
+const HASH={db:'#dashboard',gr:'#grafico',fp:'#footprint',hm:'#ordini',st:'#setup'},DAHASH=h=>h==='#oggi'?'db':Object.keys(HASH).find(k=>HASH[k]===h);
 function show(v,keep){const p=S.view;if(VS[p]&&view.Y)VS[p]={off,man,sel};if(tool)pick(null);if(CO.on&&v!=='db')componi(false);
   S.view=v;document.body.dataset.view=v;if(VS[v])({off,man,sel}=VS[v]);Object.assign(view,{A:null,Y:null,left:0});dsel=null;hov=null;glide=null;RP.play=false;bar2();
   for(const b of $('tabs').querySelectorAll('[data-v]')){const o=b.dataset.v===v;b.setAttribute('aria-pressed',o);o?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
-  if(v==='hm')ordersOn();if(v==='db')accendi();if(v==='gr')replayBar();size();clampOff();hclamp();save();dirty=true;if(!wide.matches)scrollTo(0,0);
+  if(v==='hm')ordersOn();if(v==='db')accendi();if(v==='st'){annoApri();casiV()}if(v==='gr')replayBar();size();clampOff();hclamp();save();dirty=true;if(!wide.matches)scrollTo(0,0);
   if(!keep)try{history.replaceState(null,'',HASH[v])}catch{}}
 $('tabs').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v&&v!==S.view)show(v)};
 const hclamp=()=>{const old=Math.min(...[...mins.keys()],now());hoff=Math.max(0,Math.min(Math.max(0,now()-Math.min(old,Hs[0]?.t??old)-S.hw*MIN*.5),hoff));if(S.view==='hm')$('now').hidden=hoff<S.hw*600&&!hman;if(hoff<S.hw*600)hoff=0;hfast=dirty=true};

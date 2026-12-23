@@ -188,3 +188,48 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  const m=Core.hourFit(W);assert(m.r2>.45&&m.r2<.75,String(m.r2));assert(m.err>1.1&&m.err<1.5);assert.equal(Core.hourFit(W.slice(0,300)),null);
  const day=T(2026,6,8,0),calm=Core.hourGuess(m,4,Array(24).fill(5),day+13.5*H),hot=Core.hourGuess(m,16,Array(24).fill(9),day+13.5*H),night=Core.hourGuess(m,4,Array(24).fill(5),day+2*H);assert(hot>calm*1.3&&calm>night,[calm,hot,night].join())}
 console.log('core ok');
+/* ---- setup su un anno di candele: dati costruiti a mano ---- */
+{const c0={aS:60,aE:540,lE:780},H=36e5,Q=9e5,d0=U(2026,11,1),D=Core.anno(U(2026,9,1),U(2026,11,24)),T=(d,h,m=0)=>Core.at(d,h*60+m);
+// riempie [a, z) con candele piatte a p, poi si modificano i punti che servono
+const piatto=(a,z,p,v=10,b=5)=>{for(let t=a;t<z;t+=3e5)Core.metti5(D,[t,p,p+.5,p-.5,p,v,b])},metti=(t,o,h,l,c,v=10,b=5)=>assert(Core.metti5(D,[t,o,h,l,c,v,b]));
+for(let d=U(2026,9,5);d<=U(2026,11,23);d+=864e5)if(new Date(d).getUTCDay()%6){piatto(Core.at(d,-60),Core.at(d,1380),4000);metti(T(d,3),4000,4010,3990,4000);metti(T(d,16),4000,4020,3980,4000)}
+const R={liv:'asia',mod:'falsa',lato:0,da:540,a:780,tf:15,en:4,rr:2,ex:1050,mg:0},niente=Core.evento(D,R,d0,c0);
+assert.equal(niente.st,'niente');assert.deepEqual([niente.A.h,niente.A.l],[4010,3990]);
+assert.deepEqual(Core.fascia(D,T(d0,3),T(d0,3)+Q),{t:T(d0,3),o:4000,h:4010,l:3990,c:4000,v:30,d:0});
+assert.equal(Core.metti5(D,[T(d0,3)+1000,1,1,1,1,1,1]),false);
+// falsa rottura del massimo alle 10:00, richiude dentro alle 10:15: short a 4008, stop 4014
+metti(T(d0,10),4000,4012,4000,4011,100,80);metti(T(d0,10,5),4011,4013,4011,4012,100,80);metti(T(d0,10,10),4012,4014,4011,4012,100,80);
+metti(T(d0,10,15),4012,4012,4007,4008,100,30);metti(T(d0,10,20),4008,4009,4007,4008);metti(T(d0,10,25),4008,4009,4007,4008);
+metti(T(d0,10,30),4008,4011,4007,4008);metti(T(d0,11),4004,4004,3995,3996);metti(T(d0,16),4000,4000,4000,4000);
+const x=Core.evento(D,R,d0,c0);assert.equal(x.st,'scattato');assert.deepEqual([x.s,x.sd,x.lev,x.e,x.stop,x.risk,x.ob],[1,-1,4010,4008,4014,6,3996]);assert.equal(x.t1,T(d0,10));assert.equal(x.fine,T(d0,10,30));
+assert.equal(Math.round(x.q*1000),Math.round((540-420+0)/420*0+ (2*(80*3+30+5+5)-420)/420*1000));
+// guardando solo fino a un certo momento: attesa, aperto, scattato
+assert.equal(Core.evento(D,R,d0,c0,T(d0,8)).st,'presto');assert.equal(Core.evento(D,R,d0,c0,T(d0,9,50)).st,'attesa');
+const ap=Core.evento(D,R,d0,c0,T(d0,10,20));assert.deepEqual([ap.st,ap.s,ap.ext,ap.scade],['aperto',1,4014,T(d0,11,15)]);assert.equal(Core.evento(D,R,d0,c0,T(d0,10,30)).st,'scattato');
+// esito: contro 3 su 6, poi 4008-3995=13 su 6 arriva a 2R; alle 17:30 chiude a 4000
+const y=Core.dopo5(D,x,R);assert.equal(y.mae,.5);assert.equal(y.st,false);assert.equal(y.tO,T(d0,11));assert(Math.abs(y.mx-13/6)<1e-9);assert(Math.abs(y.fin-8/6)<1e-9);assert.equal(Core.reso(y,2),2);assert.equal(Core.reso(y,5),y.fin);
+assert.equal(Core.dopo5(D,x,R,T(d0,10,45)).chiuso,false);
+assert.equal(Core.resto(D,x,T(d0,11,5),T(d0,17,30)),8/6);assert.equal(Core.resto(D,x,T(d0,10,30),T(d0,17,30)),0);
+// solo il minimo: quel giorno non scatta; chiusura fuori: la rottura entra alle 10:15 con stop sotto la candela
+assert.equal(Core.evento(D,{...R,lato:-1},d0,c0).st,'niente');
+const ro=Core.evento(D,{...R,mod:'rottura'},d0,c0);assert.deepEqual([ro.st,ro.sd,ro.e,ro.stop,ro.fine],['scattato',1,4012,4000,T(d0,10,15)]);
+const ry=Core.dopo5(D,ro,{...R,mod:'rottura'});assert.equal(ry.st,true);assert.equal(ry.fin,-1);assert.equal(ry.tS,T(d0,10,35));
+assert.equal(Core.evento(D,{...R,mod:'ritest'},d0,c0).st,'scaduto');
+// ritest: il giorno dopo chiude fuori, torna a toccare 4010 e tiene
+const d1=U(2026,11,2);for(let m=0;m<15;m+=5)metti(T(d1,9,30+m),4010,4016,4010,4015);for(let m=0;m<15;m+=5)metti(T(d1,9,45+m),4015,4016,4009.5,4013);
+const rt=Core.evento(D,{...R,mod:'ritest'},d1,c0);assert.deepEqual([rt.st,rt.sd,rt.e,rt.stop],['scattato',1,4013,4009.5]);
+// una rottura che non rientra entro un'ora scade
+const d2=U(2026,11,3);for(let t=T(d2,9,15);t<T(d2,12);t+=3e5)metti(t,4015,4016,4014,4015);assert.equal(Core.evento(D,R,d2,c0).st,'scaduto');
+// ieri del lunedì è venerdì; settimana scorsa
+const lun=U(2026,11,7);metti(T(U(2026,11,4),12),4000,4033,3961,4000);assert.equal(Core.prima(lun),U(2026,11,4));assert.deepEqual([Core.livello(D,'ieri',lun,c0).A.h,Core.livello(D,'sett',lun,c0).A.l],[4033,3961]);
+assert.equal(Core.livello(D,'sett',U(2026,11,11),c0).A.h,4033);assert.equal(Core.livello(D,'ora1',lun,c0).da,T(lun,10));
+// ricerca: solo giorni prima di oggi, niente sguardi al futuro nei fattori
+const K=Core.contesto(D,c0,U(2026,11,23)),X=Core.cerca(D,R,c0,U(2026,11,23),K);assert.equal(X.length,2);assert.equal(X[0].d,d0);assert.equal(X[0].stop1,false);assert.deepEqual([X[0].f.long,X[0].f.spinta,X[0].f.presto],[0,1,0]);assert.equal(X[0].f.media,1);
+assert.equal(K.get(d0).ma,20);assert.equal(K.get(d0).mg,40);assert.equal(X[0].f.notte,0);
+assert.equal(Core.conCond(X,{spinta:1}).length,1);assert.equal(Core.conCond(X,{spinta:-1}).length,1);assert.equal(Core.conCond(X,{spinta:0}).length,2);
+const ct=Core.conto(X.slice(0,1),2);assert.deepEqual([ct.n,ct.r1,ct.rr,ct.media],[1,1,1,2]);
+// massimo e minimo già fatti: qui si formano sempre alle 16
+const g1=Core.gia(D,U(2026,11,22),T(U(2026,11,22),12),.2);assert(g1.n>40);assert(g1.h<.1&&g1.l<.1);const g2=Core.gia(D,U(2026,11,22),T(U(2026,11,22),18),.2);assert(g2.h>.95&&g2.l>.95);
+const o=Core.perOra(D,U(2026,11,22));assert.equal(o[17],40);assert.equal(o[4],20);assert.equal(o[0],1);
+const sm=Core.simili(D,U(2026,11,22),T(U(2026,11,22),12),K);assert.equal(sm.L.length,8);assert.equal(sm.L[0].p.length,44);assert(sm.L[0].s<.01);assert.equal(sm.su+sm.giu,0);
+console.log('setup ok')}
