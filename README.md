@@ -26,7 +26,7 @@ Perpetual sull'oro. Non è il future GC del COMEX e non è lo spot del broker. P
 | Candele passate | `GET https://fapi.binance.com/fapi/v1/klines` |
 | Scambi passati (ultime 48 ore) | `GET https://fapi.binance.com/fapi/v1/aggTrades` |
 | Bybit `XAUUSDT` | `wss://stream.bybit.com/v5/public/linear`, quantità in once |
-| OKX `XAU-USDT-SWAP` | `wss://ws.okx.com:8443/ws/v5/public`, 1 contratto = 0.001 once |
+| OKX `XAU-USDT-SWAP` | `wss://ws.okx.com:8443/ws/v5/public` (in alternativa porta standard e server europeo), 1 contratto = 0.001 once |
 | Bitget `XAUUSDT` | `wss://ws.bitget.com/v2/ws/public`, quantità in once |
 | Gate `XAU_USDT` | `wss://fx-ws.gateio.ws/v4/ws/usdt`, 1 contratto = 0.0001 once |
 
