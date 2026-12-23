@@ -112,4 +112,8 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  for(let i=0;i<20;i++)m.set(i*M,{o:3602,h:3603,l:i===12?3600.2:3601,c:3602,v:10,b:5,cells:i===0?cells:new Map()});
  const q=Core.zones(m,5,5,0,19*M,()=>true);assert.equal(q.length,1);assert.deepEqual([q[0].side,q[0].lo,q[0].hi,q[0].t,q[0].end],[1,3600.5,3603,5*M,12*M]);
  assert.equal(Core.zones(m,5,5,0,19*M,()=>false).length,0)}
+// scala della heatmap: le righe normali restano sul fondo, i muri arrivano in cima
+{const v=[...Array(500)].map((_,i)=>40+i%30);v.push(900,1400);const a=Core.scale(v,1),b=Core.scale(v,2);assert(a.lo>55&&a.lo<110);assert(a.hi>=500);assert(b.lo>a.lo);assert.equal(Core.scale([],1),null);
+ // letture centrate su prezzi diversi: la stessa riga di prezzo finisce sulla stessa riga
+ const n=11,A=new Uint16Array(n),B=new Uint16Array(n);A[5]=100;B[4]=200;const c=Core.blend([{t:1,d:2,c0:100,p:1,n:3,v:A},{t:3,d:2,c0:101,p:2,n:2,v:B}],n);assert.equal(c.v[5],150);assert.deepEqual([c.t,c.d,c.c0,c.p,c.n],[3,4,100,2,2])}
 console.log('core ok');

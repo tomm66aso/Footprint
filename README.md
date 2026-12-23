@@ -44,7 +44,7 @@ Gli altri quattro exchange si contano da quando si apre la pagina. Prima di somm
 
 ## Scheda Ordini
 
-Si apre dalla linguetta in alto o con `#ordini` in fondo all'indirizzo. I libri ordini si raccolgono solo da quando si apre la scheda, si leggono ogni 2 secondi, coprono fino a 40 $ sopra e sotto il prezzo e si perdono chiudendo la pagina.
+Si apre dalla linguetta in alto o con `#ordini` in fondo all'indirizzo. I libri ordini si leggono ogni 2 secondi, solo mentre la scheda è aperta (anche in secondo piano: le letture partono dai messaggi degli exchange, non dai timer). L'ultima ora resta a 2 secondi, le 24 ore precedenti a 10 secondi. Le letture si salvano nel browser (IndexedDB, un pezzo ogni 10 minuti, circa 14 MB al giorno) e tornano dopo un ricaricamento. Ogni browser vede solo quello che ha raccolto lui.
 
 | Exchange | Canale |
 | --- | --- |
@@ -54,10 +54,12 @@ Si apre dalla linguetta in alto o con `#ordini` in fondo all'indirizzo. I libri 
 
 - Gate è escluso: tiene blocchi quasi uguali, tra 800 e 1300 once, ogni 2 $, che coprirebbero tutto il resto.
 - Bitget è escluso: il canale dal vivo mostra 200 livelli, circa 5 $ attorno al prezzo, e i blocchi grossi si spostano ogni pochi secondi (letture del 23 dicembre 2026). Creerebbe muri finti e una fascia più chiara solo vicino al prezzo.
-- **Heatmap**: righe da 0.5 $, somma dei tre exchange, con i prezzi riallineati a Binance.
+- **Heatmap**: righe da 0.1 $ fino a 40 $ sopra e sotto il prezzo, somma dei tre exchange, con i prezzi riallineati a Binance. Scala logaritmica: il fondo è un multiplo della riga tipica (0.7, 1.8 o 4.5 volte secondo Tutti, Medi, Solo grossi).
+- **Cerchi e barre in basso**: once scambiate, comprate e vendute a mercato. Prima dell'apertura della pagina c'è solo Binance.
+- **Barre a destra**: libro all'istante in cui finisce il grafico.
 - **Muro**: in un solo exchange, almeno 6 volte la sua riga tipica e almeno 20 once, fermo da almeno un minuto.
 - **Mangiato**: gli scambi dell'ultimo minuto a quel prezzo spiegano almeno metà della sparizione. **Ritirato**: sparito senza scambi, con il prezzo a meno di 5 $, e non ricomparso entro 2 $ sullo stesso lato.
-- **Scambio grosso**: l'1% più grande tra quelli visti da quando la pagina è aperta, minimo 5 once. Gli scambi dello stesso lato entro 150 ms contano come uno. Il grafico mostra i 40 maggiori del periodo.
+- **Scambi singoli più grossi**: ultima ora, da quando la pagina è aperta, minimo 5 once. Gli scambi dello stesso lato entro 150 ms contano come uno.
 - **Zona di imbalance**: tre o più imbalance in fila in una candela da 5 minuti di Binance. Finisce quando il prezzo la attraversa.
 
 Le soglie sono punti di partenza, non provati sullo storico. Aprendo `#controllo` dopo la scheda Ordini si vedono i migliori prezzi e i muri di ogni libro.

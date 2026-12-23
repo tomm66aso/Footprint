@@ -53,12 +53,18 @@ h1{font-size:15px;font-weight:500;color:var(--mute);line-height:1.2}
 #cv,#hv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 #cv:active,#hv:active{cursor:grabbing}
 body[data-view=fp] .hm,body[data-view=hm] .fp{display:none!important}
+#sm{display:none;border:0;background:none;padding:0;min-width:64px;height:44px;margin:-8px 0;text-align:end;text-decoration:underline;text-underline-offset:3px;font-size:15px;cursor:pointer}
+#fs{display:grid;place-items:center;padding:0;width:44px}#fs[aria-pressed=true]{background:var(--ink);color:#17181a}
+#hcs{margin-inline-end:4px}
+body.full{display:flex!important;flex-direction:column;height:100dvh;overflow:hidden}
+body.full :is(header,#sig,#tabs,.read,.key,section){display:none!important}body.full aside{display:contents}
+body.full #wrap{order:1;flex:1;height:auto;border-block-start:0}body.full .bar{order:2}
 #tabs{display:flex;border-block-end:1px solid var(--line)}
 #tabs button{flex:1;height:46px;border:0;background:none;cursor:pointer;color:var(--mute);font-size:17px;border-block-end:3px solid transparent}
 #tabs button[aria-pressed=true]{color:var(--ink);font-weight:600;border-block-end-color:var(--ink)}
 #mu,#ar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;margin:0;font-size:15px}
 #mu>*,#ar>*{padding:6px 0;margin:0;border-top:1px solid var(--line)}#mu dd,#ar dd{padding-inline-start:12px}#mu .q,#ar .q{text-align:end;font-weight:600}#mu .m,#ar .m{color:var(--mute)}
-#mv{list-style:none;margin:0;padding:0}#mv li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}#mv li:first-child{border-top:0}#mv b{display:block}#mv span{color:var(--mute)}
+:is(#mv,#bg){list-style:none;margin:0;padding:0}:is(#mv,#bg) li{display:grid;grid-template-columns:48px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}:is(#mv,#bg) li:first-child{border-top:0}:is(#mv,#bg) b{display:block}:is(#mv,#bg) span{color:var(--mute)}
 #ramp{display:inline-block;width:88px;height:12px;vertical-align:-1px;margin-inline:6px;background:linear-gradient(90deg,#17181a,#123430,#0f5a50,#0b8472,#1fb79c,#8fe3d0,#f1fffb)}
 #msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;gap:10px;pointer-events:none}
 #msg[hidden]{display:none}
@@ -132,9 +138,11 @@ dialog header h2{font-size:20px;line-height:1.2}
  aside{grid-column:2;grid-row:1/-1;overflow-y:auto;border-inline-start:1px solid var(--line)}
  #sig{padding-block:20px}#sig h2{font-size:30px}
 }
-@media(max-width:480px){.bar{gap:6px;padding-inline:12px}.seg button{min-width:38px;padding:0 8px}}
+@media(max-width:480px){.bar{gap:5px;padding-inline:8px}.bar .seg button{min-width:35px;padding:0 6px;font-size:15px}#fs{width:40px;min-width:40px}}
 @media(max-width:979px){
- body[data-view=hm] #sig p{display:none}
+ header{align-items:center;padding:6px 16px}h1,#srcline{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#price{font-size:30px}
+ #sig{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;padding-block:8px}#sig h2{font-size:18px}#sm{display:block}#sig p{flex-basis:100%;margin:6px 0 4px}body:not(.sigopen) #sig p{display:none}
+ #wrap{height:clamp(400px,calc(100dvh - 232px),820px)}
  body{display:flex;flex-direction:column}aside{display:contents}
  header{order:1}#sig{order:2}#tabs{order:3}.bar{order:4}#wrap{order:5}.read{order:6}.key{order:7}section{order:8}
 }
@@ -149,8 +157,8 @@ dialog header h2{font-size:20px;line-height:1.2}
 <div id="tabs" role="group" aria-label="Quale grafico"><button data-v="fp">Footprint</button><button data-v="hm">Ordini</button></div>
 
 <div class="bar">
-  <div class="seg hm" id="hw" role="group" aria-label="Quanto tempo mostrare"><button data-v="5">5m</button><button data-v="15">15m</button><button data-v="60">1h</button><button data-v="240">4h</button></div>
-  <div class="seg hm" id="hr" role="group" aria-label="Quanti dollari sopra e sotto il prezzo"><button data-v="5">±5$</button><button data-v="10">±10$</button><button data-v="20">±20$</button></div>
+  <div class="seg hm" id="hw" role="group" aria-label="Quanto tempo mostrare"><button data-v="5">5m</button><button data-v="15">15m</button><button data-v="60">1h</button><button data-v="240">4h</button><button data-v="720">12h</button></div>
+  <div class="seg hm" id="hr" role="group" aria-label="Quanti dollari sopra e sotto il prezzo"><button data-v="1" aria-label="Più dollari, meno dettaglio">−</button><button data-v="-1" aria-label="Meno dollari, più dettaglio">+</button></div>
   <div class="seg fp" id="tf" role="group" aria-label="Durata candela">
     <button data-v="1">1m</button><button data-v="5">5m</button><button data-v="15">15m</button>
   </div>
@@ -158,6 +166,7 @@ dialog header h2{font-size:20px;line-height:1.2}
     <button data-v="0">Binance</button><button data-v="1">Tutti</button>
   </div>
   <div class="seg fp" role="group" aria-label="Zoom"><button id="zo" aria-label="Più candele, meno dettaglio">−</button><button id="zi" aria-label="Meno candele, più dettaglio">+</button></div>
+  <button class="btn" id="fs" aria-pressed="false" aria-label="Schermo intero"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6.5 1.5h-5v5M11.5 1.5h5v5M6.5 16.5h-5v-5M11.5 16.5h5v-5"/></svg></button>
   <button class="btn" id="now" hidden>Torna a ora</button>
 </div>
 
@@ -169,8 +178,10 @@ dialog header h2{font-size:20px;line-height:1.2}
 <div id="hread" class="read hm">Tocca il grafico per leggere quante once aspettano a quel prezzo.</div>
 <div id="read" class="read fp">Tocca una candela per leggere i suoi numeri.</div>
 <div class="key hm">
+  <span class="seg" id="hcs" role="group" aria-label="Quali ordini mostrare"><button data-v="0">Tutti</button><button data-v="1">Medi</button><button data-v="2">Solo grossi</button></span>
   <span>Ordini in attesa: pochi<span id="ramp"></span>molti</span>
-  <span><svg width="13" height="13" style="vertical-align:-2px;margin-inline-end:6px" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5" fill="#338ced" stroke="#f1f1ee"/></svg>Scambio grosso: blu compra, rosso vende</span>
+  <span><svg width="13" height="13" style="vertical-align:-2px;margin-inline-end:6px" aria-hidden="true"><circle cx="6.5" cy="6.5" r="5.5" fill="#338ced" stroke="#f1f1ee"/></svg>Volume scambiato: blu più acquisti, rosso più vendite</span>
+  <span>Barre a destra: ordini in attesa adesso, in once</span>
   <span><svg width="12" height="12" style="vertical-align:-1px;margin-inline-end:6px" aria-hidden="true"><rect x="1" y="1" width="10" height="10" fill="#f1f1ee"/></svg>Muro mangiato</span>
   <span><svg width="12" height="12" style="vertical-align:-1px;margin-inline-end:6px" aria-hidden="true"><path d="M1 1 11 11M11 1 1 11" stroke="#f1f1ee" stroke-width="2.5"/></svg>Muro ritirato</span>
   <span>Fascia bordata: zona di imbalance</span>
@@ -184,7 +195,7 @@ dialog header h2{font-size:20px;line-height:1.2}
 </div>
 
 <aside>
-  <div id="sig" data-k="wait" aria-live="polite"><h2>In attesa dei dati</h2><p>Il range asiatico compare appena arriva lo storico.</p></div>
+  <div id="sig" data-k="wait" aria-live="polite"><h2>In attesa dei dati</h2><button id="sm" aria-expanded="false">Dettagli</button><p>Il range asiatico compare appena arriva lo storico.</p></div>
 
   <section class="hm">
     <h3>Muri più grossi adesso</h3>
@@ -195,28 +206,34 @@ dialog header h2{font-size:20px;line-height:1.2}
     <ul id="mv"></ul>
   </section>
   <section class="hm">
+    <h3>Scambi singoli più grossi, ultima ora</h3>
+    <ul id="bg"></ul>
+  </section>
+  <section class="hm">
     <h3>In attesa sul range asiatico</h3>
     <dl id="ar"></dl><p id="arp" style="font-size:14px"></p>
   </section>
   <section class="hm">
     <h3>Cosa mostrare</h3>
-    <label class="chk" style="margin-top:0"><input type="checkbox" id="hB">Scambi grossi</label>
+    <label class="chk" style="margin-top:0"><input type="checkbox" id="hB">Volumi scambiati</label>
     <label class="chk" style="margin-top:0"><input type="checkbox" id="hZ">Zone di imbalance</label>
     <label class="chk" style="margin-top:0"><input type="checkbox" id="hW">Muri spariti</label>
   </section>
   <section class="hm">
     <h3>Come leggere gli ordini</h3>
-    <p>Più una riga è chiara, più once aspettano a quel prezzo. Sopra il prezzo sono vendite, sotto sono acquisti.</p>
+    <p>Ogni riga è un prezzo, a passi di 10 centesimi. Più è chiara, più once aspettano lì: giallo e bianco sono gli ordini grossi. Sopra il prezzo sono vendite, sotto acquisti. <b style="color:var(--ink)">Solo grossi</b> spegne tutto il resto.</p>
+    <p><b style="color:var(--ink)">Cerchi:</b> le once scambiate in quel momento a quel prezzo. Più grande il cerchio, più volume. Il grafico mostra i maggiori del periodo.</p>
+    <p><b style="color:var(--ink)">Barre in basso:</b> once comprate sopra, vendute sotto. Prima dell'apertura della pagina c'è solo Binance.</p>
     <p><b style="color:var(--ink)">Muro:</b> almeno 6 volte la riga tipica di quell'exchange, minimo 20 once, fermo da almeno un minuto.</p>
     <p><b style="color:var(--ink)">Mangiato:</b> gli scambi dell'ultimo minuto a quel prezzo spiegano almeno metà della sparizione. <b style="color:var(--ink)">Ritirato:</b> è sparito senza scambi, con il prezzo a meno di 5 dollari, e non è ricomparso lì vicino.</p>
-    <p><b style="color:var(--ink)">Scambio grosso:</b> tra l'1% più grande di quelli visti da quando hai aperto la pagina. Il grafico mostra i 40 maggiori del periodo.</p>
     <p><b style="color:var(--ink)">Zona di imbalance:</b> tre o più imbalance in fila in una candela da 5 minuti. Finisce quando il prezzo la attraversa.</p>
     <p>Sono descrizioni, non segnali: queste regole non sono state provate sullo storico.</p>
   </section>
   <section class="hm">
     <h3>Da dove arrivano gli ordini</h3>
     <p id="bks"></p>
-    <p>Si raccolgono da quando apri questa scheda e si perdono chiudendo la pagina. Consumano più dati: meglio in Wi-Fi.</p>
+    <p>Si raccolgono solo mentre questa scheda è aperta, anche in secondo piano. <span id="memo"></span></p>
+    <p>Per avere la notte intera lascia la pagina aperta su un computer che non va in sospensione. Il telefono non vede quello che ha raccolto il computer.</p>
     <p>Gate e Bitget sono esclusi: Gate tiene blocchi quasi uguali ogni due dollari, Bitget sposta i suoi ogni pochi secondi e mostra solo cinque dollari attorno al prezzo. Creerebbero muri finti. Gli ordini del COMEX non si vedono.</p>
     <pre id="ctl2" hidden style="font:13px/1.5 ui-monospace,monospace;overflow-x:auto;color:var(--mute)"></pre>
   </section>
@@ -458,10 +475,16 @@ const Core=(()=>{
       const hit=w.H.reduce((a,h)=>a+h[1],0),eaten=hit>=.5*(w.ref-q);
       // spostato: lo stesso ordine è appena ricomparso entro 2 $ sullo stesso lato
       if(!eaten&&[...st.values()].some(o=>o.s===w.s&&Math.abs(o.k-w.k)<=4&&o.q>=.6*w.ref&&t-o.t0<=1e4))continue;
-      if(eaten||(w.d??d)<=5)ev.push({t,s:w.s,k:w.k,q:w.ref,hit,eaten,d:Math.max(0,w.d??d),age:t-w.t0})}
+      if(eaten||(w.d??d)<=5)ev.push({t,s:w.s,k:w.k,px:w.px,q:w.ref,hit,eaten,d:Math.max(0,w.d??d),age:t-w.t0})}
     return ev}
   // scambio aggressivo: se colpisce un muro, lo consuma
   function hitWall(st,p,q,sell,t){const w=st.get((sell?'b':'a')+row(p));if(w)w.H.push([t,q])}
+
+  // scala della heatmap: sotto lo resta il fondo, a hi il colore è pieno. Logaritmica: un muro vale decine di volte una riga normale
+  function scale(vals,level){if(!vals.length)return null;const v=[...vals].sort((a,b)=>a-b),md=v[v.length>>1],hi=Math.max(v[Math.floor(v.length*.997)],12*md),lo=md*[.7,1.8,4.5][level];return{lo,hi:Math.max(hi,lo*4)}}
+  // media di più letture, anche se centrate su prezzi diversi
+  function blend(L,n){const c0=L[0].c0,s=new Float64Array(n);for(const c of L){const d=c0-c.c0;for(let i=0;i<n;i++){const j=i+d;if(j>=0&&j<n)s[i]+=c.v[j]}}
+    return{t:L.at(-1).t,d:L.reduce((a,c)=>a+c.d,0),c0,p:L.at(-1).p,n:L.at(-1).n,v:Uint16Array.from(s,x=>Math.round(x/L.length))}}
 
   // tre o più imbalance dello stesso lato su righe consecutive
   function stacks(rows,min=3){const I=imbalances(rows),K=[...rows.keys()].sort((a,b)=>a-b),out=[];
@@ -512,7 +535,7 @@ const Core=(()=>{
     const rows=list.map(t=>({t,a:rule(m5,A,'conf',t,o),b:rule(m5,B,'conf',t,o)}));
     const best=rows.filter(x=>x.a.n>=20).sort((x,y)=>y.a.avg-x.a.avg)[0]||null;
     return{rows,best,split:B.length?B[0].d:null}}
-  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL}
+  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend}
 })();
 /*CORE-END*/
 </script>
@@ -523,7 +546,7 @@ const SYM='XAUUSDT',REST='https://fapi.binance.com/fapi/v1/',
   WS='wss://fstream.binance.com/market/ws/xauusdt@aggTrade/xauusdt@kline_1m/xauusdt@forceOrder';
 
 /* ---- impostazioni ricordate su questo dispositivo ---- */
-const S={view:'fp',hw:5,hr:10,hB:true,hZ:true,hW:true,lv:true,cv:true,lq:true,all:true,rr:2,exit:'18:00',cost:.3,tf:5,colW:78,aS:'01:00',aE:'09:00',lE:'13:00',sTf:15,thr:5,stp:0,off:null,offAt:0,use:false};
+const S={view:'fp',hw:5,hr:10,hB:true,hZ:true,hW:true,hc:1,lv:true,cv:true,lq:true,all:true,rr:2,exit:'18:00',cost:.3,tf:5,colW:78,aS:'01:00',aE:'09:00',lE:'13:00',sTf:15,thr:5,stp:0,off:null,offAt:0,use:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('footprint-oro')||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem('footprint-oro',JSON.stringify(S))}catch{}};
 const cfg=()=>({aS:Core.toMin(S.aS),aE:Core.toMin(S.aE),lE:Core.toMin(S.lE),sTf:S.sTf,thr:S.thr/100});
@@ -535,7 +558,9 @@ let off=0,sel=null,dirty=true,step=10,pausedTill=0,exhausted=false;
 const minute=t=>{let m=mins.get(t);if(!m)mins.set(t,m={cells:new Map()});return m};
 const now=()=>Date.now();
 
-function put(d){const t=Math.floor(d.T/MIN)*MIN;Core.addTrade(minute(t).cells,+d.p,+d.q,d.m)}
+function put(d){const t=Math.floor(d.T/MIN)*MIN;Core.addTrade(minute(t).cells,+d.p,+d.q,d.m);vput(d.T,+d.p,+d.q,d.m)}
+const fine=new Map(),FKEEP=45*MIN;   // ultimi 45 minuti: 5 secondi -> prezzo -> [vendute, comprate]
+function vput(T,p,q,sell){if(T<now()-FKEEP)return;const k=Math.floor(T/5000);let c=fine.get(k);if(!c)fine.set(k,c=new Map());Core.addTrade(c,p,q,sell)}
 function putK(t,o,h,l,c,v,b){const m=minute(t);if(m.v!==undefined&&m.v>v)return;Object.assign(m,{o,h,l,c,v,b})}
 
 let fresh=true;                     // primo scambio dopo ogni (ri)collegamento
@@ -543,7 +568,7 @@ function onTrade(d){
   if(maxId!==null&&d.a<=maxId)return;
   if(maxId===null){minId=d.a;cover=d.T}
   else if(fresh&&d.a>maxId+1){
-    if(d.a-maxId>60000){for(const m of mins.values()){m.cells=new Map()}gaps=[];minId=d.a;cover=d.T;exhausted=false}
+    if(d.a-maxId>60000){for(const m of mins.values()){m.cells=new Map()}fine.clear();gaps=[];minId=d.a;cover=d.T;exhausted=false}
     else gaps.push({next:maxId+1,to:d.a-1,t0:lastT,t1:d.T})}
   fresh=false;maxId=d.a;lastT=d.T;last=+d.p;put(d);dirty=true;aggr('binance',d.T,+d.p,+d.p,+d.q,d.m)}
 
@@ -599,13 +624,13 @@ function xOpen(x){
     if(!x.ok){x.ok=true;if(Array.isArray(x.url))x.url=[w.url,...x.url.filter(u=>u!==w.url)];x.try=0;const t=now();if(!x.start)x.start=t;const h=x.holes?.at(-1);if(h&&h[1]===Infinity)h[1]=t;x.from=t-1500}
     if(last===null||!live)return;                       // senza Binance non c'è un prezzo a cui riallinearsi
     for(const[T,p,q,sell]of L){if(T<x.from||T<(x.lastT||0)||!(q>0))continue;x.lastT=T;
-      const k=minute(Math.floor(T/MIN)*MIN),pa=Core.align(x,p,last,T);Core.addTrade(k.xc||(k.xc=new Map()),pa,q,sell);aggr(x.id,T,p,pa,q,sell);
+      const k=minute(Math.floor(T/MIN)*MIN),pa=Core.align(x,p,last,T);Core.addTrade(k.xc||(k.xc=new Map()),pa,q,sell);vput(T,pa,q,sell);aggr(x.id,T,p,pa,q,sell);
       const c=(k.x||(k.x={}))[x.id]||(k.x[x.id]=[0,0]);c[0]+=q;if(!sell)c[1]+=q}
     dirty=true};
   w.onclose=()=>{if(w===x.ws)xAgain(x)};w.onerror=()=>{}}
 function xAgain(x){if(x.ok)(x.holes||(x.holes=[])).push([x.msg,Infinity]);x.ok=false;x.ws=null;x.try=(x.try||0)+1;clearTimeout(x.tm);x.tm=setTimeout(()=>xOpen(x),Math.min(60000,1500*2**x.try));dirty=true}
 const xFull=(x,a,b)=>x.start&&x.start<=a&&!(x.holes||[]).some(h=>h[0]<b&&h[1]>a);  // ha tutti gli scambi tra a e b?
-setInterval(()=>{for(const x of X)if(x.ws&&x.ws.readyState===1){try{x.ws.send(x.ping())}catch{}if(now()-x.msg>60000){const w=x.ws;xAgain(x);try{w.close()}catch{}}}},20000);
+setInterval(()=>{for(const x of X)if(x.ws&&x.ws.readyState===1){if(now()-x.msg>60000){const w=x.ws;xAgain(x);try{w.close()}catch{}}}},20000);
 // chi spinge nella candela [a,b): Binance più gli exchange che l'hanno vista tutta
 function accord(a,b,dir){const L=[{n:'Binance',...Core.share(mins,'binance',a,b)}];
   for(const x of X)if(xFull(x,a,Math.min(b,now())))L.push({n:x.n,...Core.share(mins,x.id,a,b)});
@@ -623,7 +648,7 @@ async function klines(){
 
 /* scambi passati: prima i buchi, poi indietro fino alla candela più a sinistra che stai guardando */
 let btBusy=false,busy=false,nextAt=0,sent=0,fails=0;
-const wantFrom=()=>S.view==='hm'?now()-36e5:S.colW>=26&&view.left?view.left:Infinity;
+const wantFrom=()=>S.view==='hm'?now()-Math.min(4*36e5,Math.max(36e5,hoff+S.hw*MIN)):S.colW>=26&&view.left?view.left:Infinity;
 async function pump(){
   if(btBusy||busy||now()<nextAt||now()<pausedTill||minId===null||hist==='err')return;
   const g=gaps[0];
@@ -683,39 +708,66 @@ const BK=[
     on(b,m){if(m.arg?.channel!=='books'||!m.data)return;const d=m.data[0];if(m.action==='snapshot'){b.bid.clear();b.ask.clear();b.ok=true}else if(d.prevSeqId!==b.u)return'resync';b.u=d.seqId;put2(b.bid,d.bids,.001);put2(b.ask,d.asks,.001)}}
 ];
 for(const b of BK)Object.assign(b,{bid:new Map(),ask:new Map(),W:new Map(),ok:false,try:0,sh:0,x:0});
-const HN=161,H=[],gone=[],big=[];           // H: una colonna ogni 2 secondi, 161 righe da 0.5 $ attorno al prezzo
+// H: ultima ora, una lettura ogni 2 secondi. Hs: 24 ore, una ogni 10 secondi, salvata nel browser. Righe da 0.1 $ fino a 40 $ dal prezzo, in decimi di oncia
+const HC=400,HN=2*HC+1,H=[],Hs=[],gone=[],big=[],r10=p=>Math.floor(p*10+1e-6);
 let hmOn=false,hFrom=0;
 function bOpen(b){
   clearTimeout(b.tm);const U=b.url||[].concat(X.find(x=>x.id===b.id).url);let w;try{w=new WebSocket(U[b.try%U.length])}catch{return bAgain(b)}
   b.ws=w;b.ok=false;b.u=0;b.msg=now();b.W.clear();b.bid.clear();b.ask.clear();
   w.onopen=()=>{if(w!==b.ws)return;if(b.sub)w.send(JSON.stringify(b.sub));b.start?.(b)};
   w.onmessage=e=>{if(w!==b.ws)return;b.msg=now();let m;try{m=JSON.parse(e.data)}catch{return}
-    if(b.on(b,m)==='resync')bReset(b);else if(b.ok)b.try=0};
+    if(b.on(b,m)==='resync')bReset(b);else if(b.ok)b.try=0;beat()};
   w.onclose=()=>{if(w===b.ws)bAgain(b)};w.onerror=()=>{}}
 function bAgain(b){b.ok=false;b.ws=null;b.W.clear();b.try++;clearTimeout(b.tm);b.tm=setTimeout(()=>bOpen(b),Math.min(60000,1500*2**b.try))}
 function bReset(b){const w=b.ws;b.ws=null;b.ok=false;b.W.clear();try{w&&w.close()}catch{}clearTimeout(b.tm);b.tm=setTimeout(()=>bOpen(b),800)}
-function ordersOn(){if(hmOn)return;hmOn=true;hFrom=now();for(const b of BK)bOpen(b)}
-setInterval(()=>{if(hmOn)for(const b of BK)if(b.ws&&b.ws.readyState===1){if(b.ping)try{b.ws.send(b.ping)}catch{}if(now()-b.msg>60000){const w=b.ws;bAgain(b);try{w.close()}catch{}}}},20000);
+function ordersOn(){if(hmOn)return;hmOn=true;recall();hFrom=now();for(const b of BK)bOpen(b)}
+function pings(){if(hmOn)for(const b of BK)if(b.ws&&b.ws.readyState===1){if(b.ping)try{b.ws.send(b.ping)}catch{}if(now()-b.msg>60000){const w=b.ws;bAgain(b);try{w.close()}catch{}}}
+  for(const x of X)if(x.ws&&x.ws.readyState===1)try{x.ws.send(x.ping())}catch{}}
+// il battito arriva anche dai messaggi degli exchange: con la scheda in secondo piano i timer del browser rallentano fino a uno al minuto
+let tS=0,tP=0;function beat(){const t=now();if(t-tS>=1950){tS=t;sample()}if(t-tP>=20000){tP=t;pings()}}
+setInterval(beat,250);
 
 // una lettura ogni 2 secondi: colonna della heatmap e muri di ogni exchange
+let acc10=[];
 function sample(){
   const t=now();for(const k in CL)if(t-CL[k].t1>400){closeC(CL[k]);delete CL[k]}
   if(!hmOn||last===null||!live)return;
-  const c0=Math.round(last*2),v=new Float32Array(HN);let n=0;
-  for(const b of BK){const keep=()=>{if(b.R&&t-b.Rt<10000){n++;for(const[k,q]of b.R){const i=k-c0+80;if(i>=0&&i<HN)v[i]+=q}}};
+  const c0=Math.round(last*10),f=new Float32Array(HN);let n=0;
+  const add=(y,q)=>{const i=y-c0+HC;if(i>=0&&i<HN)f[i]+=q};
+  for(const b of BK){const keep=()=>{if(b.R&&t-b.Rt<10000){n++;for(const[y,q]of b.R)add(y,q)}};
     if(!b.ok||t-b.msg>15000){keep();continue}
     let bb=0,ba=Infinity;for(const p of b.bid.keys())if(p>bb)bb=p;for(const p of b.ask.keys())if(p<ba)ba=p;
     if(!bb||ba===Infinity){keep();continue}if(bb>ba+1){if(++b.x>3){b.x=0;bReset(b)}keep();continue}b.x=0;b.R=new Map();b.Rt=t;
     const mid=b.mid=(bb+ba)/2,x=X.find(x=>x.id===b.id),o=b.id==='binance'?0:x&&x.seen>=20?x.off:mid-last;
     if(Math.abs(o-b.sh)>.25)b.sh=Math.round(o*10)/10;             // scarto fermo finché non cambia davvero, così le righe non saltano
-    const nat={a:new Map(),b:new Map()};
+    const nat={a:new Map(),b:new Map()},top={a:new Map(),b:new Map()};
     for(const[s,M]of[['b',b.bid],['a',b.ask]])for(const[p,q]of M){if(Math.abs(p-mid)>42)continue;
-      const k=Core.row(p);nat[s].set(k,(nat[s].get(k)||0)+q);const y=Core.row(p-b.sh),i=y-c0+80;b.R.set(y,(b.R.get(y)||0)+q);if(i>=0&&i<HN)v[i]+=q}
-    n++;b.tot=[...nat.a.values(),...nat.b.values()].reduce((a,c)=>a+c,0);
-    for(const e of Core.walls(b.W,nat,mid,t))gone.push({...e,n:b.n,p:(e.k+.5)/2-b.sh})}
-  if(n){H.push({t,c0,v,p:last,n});if(H.length>7300)H.shift();if(gone.length>400)gone.shift()}
+      const k=Core.row(p),T=top[s].get(k);nat[s].set(k,(nat[s].get(k)||0)+q);if(!T||q>T[0])top[s].set(k,[q,p]);const y=r10(p-b.sh);b.R.set(y,(b.R.get(y)||0)+q)}
+    for(const[y,q]of b.R)add(y,q);n++;b.tot=[...nat.a.values(),...nat.b.values()].reduce((a,c)=>a+c,0);
+    for(const e of Core.walls(b.W,nat,mid,t))gone.push({...e,n:b.n,p:(e.px??(e.k+.5)/2)-b.sh});
+    for(const w of b.W.values()){const T=top[w.s].get(w.k);if(T)w.px=T[1]}}
+  if(n){const c={t,d:2000,c0,v:Uint16Array.from(f,x=>Math.min(65535,Math.round(x*10))),p:last,n};
+    const u=Math.floor(t/10000);if(acc10.length&&Math.floor(acc10[0].t/10000)!==u){Hs.push(Core.blend(acc10,HN));acc10=[];if(Hs.length>8700)Hs.shift()}
+    acc10.push(c);H.push(c);while(H.length&&H[0].t<t-36e5)H.shift();if(gone.length>400)gone.shift()}
   dirty=true}
-setInterval(sample,2000);
+
+/* ---- memoria: le letture restano nel browser per 24 ore, a pezzi di 10 minuti ---- */
+const CHK=6e5,dbp=new Promise(ok=>{try{const q=indexedDB.open('footprint-oro',1);q.onupgradeneeded=()=>q.result.createObjectStore('libri');q.onsuccess=()=>ok(q.result);q.onerror=q.onblocked=()=>ok(null)}catch{ok(null)}});
+let mem='wait',memT=0;
+const pack=L=>{const v=new Uint16Array(L.length*HN);L.forEach((c,i)=>v.set(c.v,i*HN));return{hn:HN,t:Float64Array.from(L,c=>c.t),d:Float64Array.from(L,c=>c.d),p:Float64Array.from(L,c=>c.p),c0:Int32Array.from(L,c=>c.c0),v}};
+async function recall(){const d=await dbp;if(!d){mem='no';return}
+  try{const st=d.transaction('libri').objectStore('libri'),ask=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=no});
+    const L=await ask(st.getAll(IDBKeyRange.lowerBound(now()-24*36e5))),G=await ask(st.get(-1)),old=[];
+    for(const k of L)if(k.hn===HN)for(let i=0;i<k.t.length;i++)old.push({t:k.t[i],d:k.d[i],p:k.p[i],c0:k.c0[i],v:k.v.slice(i*HN,(i+1)*HN)});
+    const t0=Hs.length?Hs[0].t:Infinity;Hs.unshift(...old.filter(c=>c.t<t0));if(G)gone.unshift(...G.filter(e=>e.t>now()-24*36e5));mem='ok'}
+  catch{mem='no'}
+  dirty=true}
+async function store(){if(mem!=='ok'||!Hs.length)return;const d=await dbp,t=now();
+  try{const x=d.transaction('libri','readwrite'),st=x.objectStore('libri'),k=Math.floor(t/CHK)*CHK;
+    for(const a of[k-CHK,k]){const L=Hs.filter(c=>c.t>=a&&c.t<a+CHK);if(L.length)st.put(pack(L),a)}
+    st.put(gone.slice(-200),-1);st.delete(IDBKeyRange.bound(0,t-25*36e5));x.oncomplete=()=>memT=now();x.onerror=x.onabort=()=>{mem='no'}}
+  catch{mem='no'}}
+setInterval(store,30000);addEventListener('pagehide',store);
 
 /* ---- scambi grossi: gli scambi dello stesso lato entro 150 ms contano come uno ---- */
 const CL={},sizes=[];let bigThr=25;
@@ -965,83 +1017,117 @@ function reading(){
 
 // vista di controllo, solo aprendo la pagina con #controllo: posizioni aperte per exchange, ultimi valori diversi ricevuti
 function control(){if(location.hash!=='#controllo')return;
-  if(hmOn){$('ctl2').hidden=false;$('ctl2').textContent=BK.map(b=>{const B=[...b.bid.keys()].sort((x,y)=>y-x),A=[...b.ask.keys()].sort((x,y)=>x-y);return`${b.id} ok:${b.ok} livelli ${B.length}/${A.length} ${B[0]} | ${A[0]} scarto ${b.sh} fino a ${B.at(-1)} / ${A.at(-1)}\n`+[...b.W.values()].sort((x,y)=>y.q-x.q).slice(0,5).map(w=>`  ${w.s==='a'?'vende':'compra'} ${w.k/2} ${w.q.toFixed(1)} colpito ${w.hit.toFixed(1)} da ${dur(now()-w.t0)}`).join('\n')}).join('\n')+`\nsoglia scambi grossi ${bigThr.toFixed(1)} su ${sizes.length}, letture ${H.length}`}
+  if(hmOn){$('ctl2').hidden=false;$('ctl2').textContent=BK.map(b=>{const B=[...b.bid.keys()].sort((x,y)=>y-x),A=[...b.ask.keys()].sort((x,y)=>x-y);return`${b.id} ok:${b.ok} livelli ${B.length}/${A.length} ${B[0]} | ${A[0]} scarto ${b.sh} fino a ${B.at(-1)} / ${A.at(-1)}\n`+[...b.W.values()].sort((x,y)=>y.q-x.q).slice(0,5).map(w=>`  ${w.s==='a'?'vende':'compra'} ${w.k/2} ${w.q.toFixed(1)} colpito ${w.H.reduce((a,h)=>a+h[1],0).toFixed(1)} da ${dur(now()-w.t0)}`).join('\n')}).join('\n')+`\nsoglia scambi grossi ${bigThr.toFixed(1)} su ${sizes.length}, letture ${H.length} e ${Hs.length}, memoria ${mem} ${memT?Math.round((now()-memT)/1000)+' s fa':''}`}
 const e=$('ctl');e.hidden=false;
   e.textContent=Object.keys(OI).map(id=>id+' '+OI[id].at(-1)[1].toFixed(2)+'\n'+(raw[id]||[]).slice(-14).map(d=>'  '+new Date(d[0]).toISOString().slice(14,23)+' '+d[1].toFixed(2)).join('\n')).join('\n')}
 /* ---- grafico degli ordini ---- */
-const LUT=(()=>{const c=[[23,24,26],[18,52,48],[15,90,80],[11,132,114],[31,183,156],[143,227,208],[241,255,251]],L=new Uint8ClampedArray(1024);
+const RAMP=[[23,24,26],[14,52,62],[10,92,102],[20,136,120],[86,180,86],[205,212,66],[255,250,205]];
+const LUT=(()=>{const c=RAMP,L=new Uint8ClampedArray(1024);
   for(let i=0;i<256;i++){const f=i/255*(c.length-1),k=Math.min(c.length-2,Math.floor(f)),u=f-k;for(let j=0;j<3;j++)L[i*4+j]=c[k][j]+(c[k+1][j]-c[k][j])*u;L[i*4+3]=255}return L})();
-const off2=document.createElement('canvas');let hfast=false,hoff=0,hC=null,hsel=null,hmx=0,zk='',ZN=[],hg={};
+$('ramp').style.background=`linear-gradient(90deg,${RAMP.map(c=>`rgb(${c})`).join(',')})`;
+const off2=document.createElement('canvas');let hfast=false,hoff=0,hC=null,hsel=null,hsc=null,zk='',ZN=[],hg={},goneV=[],dotV=[];
+const lower=(L,t)=>{let a=0,b=L.length;while(a<b){const m=a+b>>1;L[m].t<t?a=m+1:b=m}return a};
+function cols(T0,T1){const a=[],h0=H.length?H[0].t:Infinity;for(let i=lower(Hs,T0-12000);i<Hs.length&&Hs[i].t<=T1&&Hs[i].t<h0;i++)a.push(Hs[i]);for(let i=lower(H,T0-4000);i<H.length&&H[i].t<=T1;i++)a.push(H[i]);return a}
+// volumi scambiati: per fetta di tempo (barre in basso) e per fetta di tempo e prezzo (cerchi)
+const SLICE={5:1e4,15:3e4,60:12e4,240:6e5,720:18e5};
+function traded(T0,T1,dt,rs){const bars=new Map(),dots=new Map();
+  const bar=(k,s,b)=>{let e=bars.get(k);if(!e)bars.set(k,e=[0,0]);e[0]+=s;e[1]+=b};
+  const eat=(t,cells)=>{const k=Math.floor(t/dt);for(const[b,c]of cells){bar(k,c[0],c[1]);const y=Math.floor(b/rs),i=k+'|'+y;let e=dots.get(i);if(!e)dots.set(i,e={k,s:0,b:0,pq:0,tq:0});const q=c[0]+c[1];e.s+=c[0];e.b+=c[1];e.pq+=(b+.5)/10*q;e.tq+=t*q}};
+  if(dt<MIN&&T0>now()-FKEEP){for(let k=Math.floor(T0/5000);k*5000<=T1;k++){const c=fine.get(k);if(c)eat(k*5000+2500,c)}}
+  else for(let m=Math.floor(T0/MIN)*MIN;m<=T1;m+=MIN){const k=mins.get(m);if(!k)continue;const full=m>=cover&&!gaps.some(q=>q.t0<m+MIN&&q.t1>=m);
+    if(full){eat(m+3e4,k.cells);if(k.xc)eat(m+3e4,k.xc)}else if(k.v!==undefined)bar(Math.floor(m/dt),k.v-k.b,k.b)}
+  return{bars,dots:[...dots.values()].map(e=>{const q=e.s+e.b;return{t:e.tq/q,p:e.pq/q,q,s:e.s,b:e.b}})}}
 const exn=id=>id==='binance'?'Binance':X.find(x=>x.id===id).n;
 function heat(){
-  const{W,H:HH}=view,g=hx;g.font=`700 13px ${F}`;const ax=last===null?58:Math.max(58,Math.ceil(g.measureText(px(last)).width)+10),pw=W-ax,FTH=26,ph=HH-FTH;
+  const{W,H:HH}=view,g=hx,wide=W>640;g.font=`700 13px ${F}`;const ax=last===null?58:Math.max(58,Math.ceil(g.measureText(px(last)).width)+10),bw=wide?128:62,pw=W-ax-bw,FTH=24,VH=wide?70:52,ph=HH-FTH-VH;
   g.fillStyle=C.bg;g.fillRect(0,0,W,HH);const ses=Core.session(mins,cfg(),now()),ms=S.hw*MIN,T1=now()-hoff,T0=T1-ms;panel(ses);orders(ses);
-  if(last===null)return;$('msg').hidden=true;
+  if(last===null||ph<80)return;$('msg').hidden=true;
+  const CO=cols(T0,T1);
   // al passato si guarda il prezzo di allora
-  let ref=last;if(hoff>0){const c=H.findLast(c=>c.t<=T1);ref=c?c.p:mins.get(Math.floor(T1/MIN)*MIN)?.c??last}
+  let ref=last;if(hoff>0)ref=CO.at(-1)?.p??mins.get(Math.floor(T1/MIN)*MIN)?.c??last;
   if(hC===null||Math.abs(ref-hC)>S.hr*.4)hC=Math.round(ref);
-  const R=S.hr,Xh=t=>(t-T0)/ms*pw,Y=p=>ph/2-(p-hC)/R*ph/2,nr=R*4,r0=(hC-R)*2;hg={T0,ms,pw,ph,R};
+  const R=S.hr,fr=R>=40?4:R>=20?2:1,Xh=t=>(t-T0)/ms*pw,Y=p=>ph/2-(p-hC)/R*ph/2,nr=R*20/fr,r0=Math.round((hC-R)*10);hg={T0,ms,pw,ph,R};
   // colonne: media delle letture che cadono nella stessa fetta di tempo
-  const nb=Math.max(2,Math.min(Math.floor(pw),Math.ceil(ms/2000))),sum=new Float32Array(nb*nr),cnt=new Uint16Array(nb);
-  let i0=H.length;while(i0>0&&H[i0-1].t>=T0)i0--;
-  for(let i=i0;i<H.length;i++){const c=H[i];if(c.t>T1)break;const b=Math.min(nb-1,Math.floor((c.t-T0)/ms*nb));cnt[b]++;const sh=r0-(c.c0-80);
-    for(let j=0;j<nr;j++){const k=j+sh;if(k>=0&&k<HN)sum[b*nr+j]+=c.v[k]}}
-  const vals=[];for(let b=0;b<nb;b++)if(cnt[b])for(let j=0;j<nr;j++){const v=sum[b*nr+j]/=cnt[b];if(v>0&&(b*nr+j)%3===0)vals.push(v)}
-  if(vals.length){vals.sort((a,b)=>a-b);const md=vals[vals.length>>1],m=Math.max(vals[Math.floor(vals.length*.985)],4*md);hmx=hmx?hmx+(m-hmx)*.25:m;const fl=.6*md;
-    const im=new ImageData(nb,nr);for(let b=0;b<nb;b++){let s=b;if(!cnt[b]){if(b&&cnt[b-1])s=b-1;else if(b<nb-1&&cnt[b+1])s=b+1;else continue}   // una lettura in ritardo non lascia un buco
-      for(let j=0;j<nr;j++){const q=Math.max(0,Math.min(255,Math.round(255*(sum[s*nr+j]-fl)/(hmx-fl))))*4,o=((nr-1-j)*nb+b)*4;im.data[o]=LUT[q];im.data[o+1]=LUT[q+1];im.data[o+2]=LUT[q+2];im.data[o+3]=255}}
+  const nb=Math.max(2,Math.min(Math.floor(pw),Math.ceil(ms/2000))),bt=ms/nb,sum=new Float32Array(nb*nr),cnt=new Uint16Array(nb),dur1=new Float64Array(nb);
+  for(const c of CO){if(c.t<T0)continue;const b=Math.min(nb-1,Math.floor((c.t-T0)/bt)),z=r0-c.c0+HC;cnt[b]++;dur1[b]=Math.max(dur1[b],c.d);
+    for(let j=0,k=z;j<nr;j++){let a=0;for(let i=0;i<fr;i++,k++)if(k>=0&&k<HN)a+=c.v[k];sum[b*nr+j]+=a}}
+  const vals=[];for(let b=0;b<nb;b++)if(cnt[b])for(let j=0;j<nr;j++){const v=sum[b*nr+j]/=cnt[b];if(v>0&&(b*nr+j)%5===0)vals.push(v)}
+  const sc=Core.scale(vals,S.hc);
+  if(sc){hsc=hsc?{lo:hsc.lo+(sc.lo-hsc.lo)*.25,hi:hsc.hi+(sc.hi-hsc.hi)*.25}:sc;const ll=Math.log(hsc.lo),kk=255/(Math.log(hsc.hi)-ll);
+    const im=new ImageData(nb,nr);let nx=-1;
+    for(let b=nb-1,pv;b>=0;b--){let s=b;if(cnt[b])nx=b;else if(nx>=0&&(nx-b)*bt<=dur1[nx]*1.5+bt)s=nx;else{for(pv=b;pv>=0&&!cnt[pv]&&(b-pv)*bt<5000;)pv--;if(pv<0||!cnt[pv])continue;s=pv}   // una lettura vale per il tempo che copre, oltre resta vuoto
+      for(let j=0;j<nr;j++){const v=sum[s*nr+j],q=v>0?Math.max(0,Math.min(255,Math.round((Math.log(v)-ll)*kk)))*4:0,o=((nr-1-j)*nb+b)*4;im.data[o]=LUT[q];im.data[o+1]=LUT[q+1];im.data[o+2]=LUT[q+2];im.data[o+3]=255}}
     off2.width=nb;off2.height=nr;off2.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(off2,0,0,pw,ph)}
+  // libro alla fine del grafico: barre per prezzo, rosse in vendita e blu in acquisto
+  const lc=CO.at(-1),bs={5:2,10:5,20:10,40:20}[R]*(ph/({5:50}[R]||40)<8?2:1);   // decimi di dollaro per barra
+  if(lc&&T1-lc.t<20000){const n=Math.round(R*20/bs),B=[];let mx=1;for(let j=0;j<n;j++){let q=0;for(let i=0;i<bs;i++){const k=r0+j*bs+i-lc.c0+HC;if(k>=0&&k<HN)q+=lc.v[k]/10}const p=(r0+(j+.5)*bs)/10;B.push({p,q});mx=Math.max(mx,q)}
+    const bh=ph/n;for(const b of B){if(!b.q)continue;g.fillStyle=b.p>lc.p?'#8c3f42':'#2f5f96';g.fillRect(pw+3,Y(b.p)-bh/2+.5,Math.max(1,b.q/mx*(bw-8)),Math.max(1,bh-1))}
+    const U=[];g.font=`600 12px ${F}`;g.textBaseline='middle';g.textAlign='left';g.fillStyle=C.ink;
+    for(const b of B.filter(b=>b.q>=mx*.3).sort((x,y)=>y.q-x.q)){const y=Y(b.p);if(U.length>=9||y<7||y>ph-7||U.some(u=>Math.abs(u-y)<15))continue;U.push(y);g.fillText(vol(b.q),pw+6,y+.5)}}
+  g.fillStyle=C.line;g.fillRect(pw,0,1,ph+VH);g.fillRect(0,ph,W,1);
   // assi
   g.font=`12px ${F}`;g.textBaseline='middle';g.textAlign='left';const st=[1,2,5,10].find(k=>k/R*ph/2>=24)||10;
-  for(let p=Math.ceil((hC-R)/st)*st;p<=hC+R;p+=st){const y=Y(p);if(y<8||y>ph-8||Math.abs(y-Y(last))<15)continue;g.fillStyle='rgba(241,241,238,.10)';g.fillRect(0,Math.round(y),pw,1);g.fillStyle=C.mute;g.fillText(px(p,shift()?1:0),pw+7,y)}
-  const tk=[1,2,5,10,15,30,60].find(k=>k*MIN/ms*pw>=62)||60;g.textAlign='center';
-  for(let t=Math.ceil(T0/(tk*MIN))*tk*MIN;t<=T1;t+=tk*MIN){const x=Xh(t);if(x<18||x>pw-18)continue;g.fillStyle=C.mute;g.fillText(hm(t),x,HH-FTH/2+1);g.fillStyle='rgba(241,241,238,.35)';g.fillRect(Math.round(x),ph,1,4)}
+  for(let p=Math.ceil((hC-R)/st)*st;p<=hC+R;p+=st){const y=Y(p);if(y<8||y>ph-8||Math.abs(y-Y(last))<15)continue;g.fillStyle='rgba(241,241,238,.10)';g.fillRect(0,Math.round(y),pw,1);g.fillStyle=C.mute;g.fillText(px(p,shift()?1:0),W-ax+7,y)}
+  const tk=[1,2,5,10,15,30,60,120,180].find(k=>k*MIN/ms*pw>=62)||180;g.textAlign='center';
+  for(let t=Math.ceil(T0/(tk*MIN))*tk*MIN;t<=T1;t+=tk*MIN){const x=Xh(t);if(x<18||x>pw-18)continue;g.fillStyle=C.mute;g.fillText(hm(t),x,HH-FTH/2+1);g.fillStyle='rgba(241,241,238,.35)';g.fillRect(Math.round(x),ph+VH,1,4)}
+  // volumi in basso: comprate sopra, vendute sotto
+  const dt=SLICE[S.hw],{bars}=traded(T0,T1,dt,R),my=ph+VH/2;let bm=1,sb=0,ss=0;for(const[k,[s,b]]of bars){if((k+1)*dt<=T0)continue;bm=Math.max(bm,s,b);sb+=b;ss+=s}
+  g.save();g.beginPath();g.rect(0,ph+1,pw,VH);g.clip();for(const[k,[s,b]]of bars){const x=Xh(k*dt),w=Math.max(1,dt/ms*pw-1.5),u=(VH/2-4)/bm;g.fillStyle='#338ced';g.fillRect(x,my-b*u,w,b*u);g.fillStyle='#eb6263';g.fillRect(x,my+1,w,s*u)}g.restore();
+  g.textAlign='left';g.font=`600 13px ${F}`;for(const[y,c,q]of[[my-VH/4,'#338ced',sb],[my+VH/4,'#eb6263',ss]]){g.fillStyle=c;g.fillRect(pw+6,y-4.5,9,9);g.fillStyle=C.ink;g.fillText(vol(q),pw+20,y+.5);g.fillStyle=C.mute;g.font=`12px ${F}`;g.fillText(y<my?'comprate':'vendute',W-ax-(wide?20:4),y+.5);g.font=`600 13px ${F}`}
   g.save();g.beginPath();g.rect(0,0,pw,ph);g.clip();
   // zone di imbalance, ricalcolate una volta al minuto
   if(S.hZ){const zz=Math.floor(now()/MIN)+'|'+(minId??0);if(zz!==zk){zk=zz;ZN=Core.zones(mins,5,5,Math.max(cover,now()-6*36e5),now(),(a,b)=>a>=cover&&!gaps.some(q=>q.t0<b&&q.t1>=a))}
     for(const z of ZN){const x0=Math.max(-2,Xh(z.t)),x1=Math.min(pw+2,Xh(z.end??T1+ms)),y0=Y(z.hi),y1=Y(z.lo);if(x1<=0||x0>=pw||y1<0||y0>ph)continue;
-      const c=z.side>0?'51,140,237':'235,98,99';g.fillStyle=`rgba(${c},.16)`;g.fillRect(x0,y0,x1-x0,y1-y0);g.strokeStyle=`rgb(${c})`;g.lineWidth=1.5;g.strokeRect(x0+.5,y0+.5,x1-x0-1,Math.max(1,y1-y0-1))}}
+      const c=z.side>0?'51,140,237':'235,98,99';g.fillStyle=`rgba(${c},.12)`;g.fillRect(x0,y0,x1-x0,y1-y0);g.strokeStyle=`rgb(${c})`;g.lineWidth=1.5;g.strokeRect(x0+.5,y0+.5,x1-x0-1,Math.max(1,y1-y0-1))}}
   // range asiatico
   if(ses.hi!==null)for(const[p,n]of[[ses.hi,'Asia max'],[ses.lo,'Asia min']]){const y=Y(p);if(y<0||y>ph)continue;g.fillStyle=C.ink;g.fillRect(0,Math.round(y)-.5,pw,1.5);const t=`${n} ${px(p)}`;g.font=`600 12px ${F}`;g.textAlign='left';const w=g.measureText(t).width+10;g.fillRect(2,y-8,w,16);g.fillStyle=C.bg;g.fillText(t,7,y+.5)}
   // prezzo: chiusure al minuto finché non ci sono letture, poi una ogni 2 secondi
   const L=[],h0=H.length?H[0].t:Infinity;for(let m=Math.floor(T0/MIN)*MIN-MIN;m<=T1;m+=MIN){const k=mins.get(m);if(k&&k.c!==undefined&&m+MIN<h0)L.push([m+MIN,k.c])}
-  for(let i=Math.max(0,i0-1);i<H.length&&H[i].t<=T1;i++)L.push([H[i].t,H[i].p]);if(!hoff)L.push([now(),last]);
-  for(const[w,c]of[[4.5,'rgba(23,24,26,.75)'],[2,C.ink]]){g.beginPath();let pt=0;L.forEach(([t,p],i)=>{i&&t-pt<3*MIN?g.lineTo(Xh(t),Y(p)):g.moveTo(Xh(t),Y(p));pt=t});g.lineWidth=w;g.strokeStyle=c;g.lineJoin='round';g.stroke()}
+  if(S.hw<=60)for(let i=Math.max(0,lower(H,T0)-1);i<H.length&&H[i].t<=T1;i++)L.push([H[i].t,H[i].p]);else for(let m=Math.max(Math.floor(T0/MIN)*MIN,Math.ceil(h0/MIN)*MIN);m+MIN<=T1;m+=MIN){const c=mins.get(m)?.c;if(c!==undefined&&m+MIN>=h0)L.push([m+MIN,c])}
+  if(!hoff)L.push([now(),last]);
+  for(const[w,c]of[[4.5,'rgba(23,24,26,.8)'],[2,'#ffffff']]){g.beginPath();let pt=0;L.forEach(([t,p],i)=>{i&&t-pt<3*MIN?g.lineTo(Xh(t),Y(p)):g.moveTo(Xh(t),Y(p));pt=t});g.lineWidth=w;g.strokeStyle=c;g.lineJoin='round';g.stroke()}
   // da dove ci sono gli ordini
-  if(H.length&&Xh(H[0].t)>30){const x=Xh(H[0].t);g.fillStyle=C.mute;for(let y=0;y<ph;y+=7)g.fillRect(Math.round(x),y,1,3);const t='ordini da qui';g.font=`12px ${F}`;g.textAlign='left';const w=g.measureText(t).width+10,lx=Math.min(pw-w,x);g.fillStyle='#34373b';g.fillRect(lx,2,w,17);g.fillStyle=C.ink;g.fillText(t,lx+5,11)}
-  bigV=top40(big.filter(b=>b.q>=bigThr&&b.t>=T0&&b.t<=T1&&Math.abs(b.p-hC)<=R));goneV=top40(gone.filter(e=>e.t>=T0&&e.t<=T1&&Math.abs(e.p-hC)<=R));
-  if(S.hB)for(const b of bigV){const z=Math.min(17,3+3*Math.sqrt(b.q/bigThr));g.beginPath();g.arc(Xh(b.t),Y(b.p),z,0,7);g.fillStyle=b.sell?'rgba(235,98,99,.85)':'rgba(51,140,237,.85)';g.fill();g.lineWidth=1.25;g.strokeStyle=C.ink;g.stroke()}
-  if(S.hW)for(const e of goneV){const x=Xh(e.t),y=Y(e.p);if(e.eaten){g.fillStyle=C.bg;g.fillRect(x-6,y-6,12,12);g.fillStyle=C.ink;g.fillRect(x-4.5,y-4.5,9,9)}
-    else for(const[w,c]of[[5.5,C.bg],[2.5,C.ink]]){g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.lineWidth=w;g.strokeStyle=c;g.stroke()}}
-  // i muri più grossi, scritti accanto al prezzo a cui stanno
-  if(!hoff){const U=[];g.font=`600 12px ${F}`;g.textAlign='right';for(const w of wallsNow()){const y=Y(w.p);if(y<10||y>ph-10||U.length>=6||U.some(u=>Math.abs(u-y)<18)||Math.abs(y-Y(last))<14)continue;U.push(y);
-      const t=`${vol(w.q)} ${w.n}`,l=g.measureText(t).width+10;g.fillStyle='rgba(23,24,26,.86)';g.fillRect(pw-l-2,y-8,l,16);g.fillStyle=C.ink;g.fillText(t,pw-7,y+.5)}}
+  const f0=(Hs[0]||H[0])?.t;if(f0&&Xh(f0)>30&&Xh(f0)<pw){const x=Xh(f0);g.fillStyle=C.mute;for(let y=0;y<ph;y+=7)g.fillRect(Math.round(x),y,1,3);const t='ordini da qui';g.font=`12px ${F}`;g.textAlign='left';const w=g.measureText(t).width+10,lx=Math.min(pw-w,x);g.fillStyle='#34373b';g.fillRect(lx,2,w,17);g.fillStyle=C.ink;g.fillText(t,lx+5,11)}
+  // cerchi: i 45 maggiori volumi del periodo, il colore è di chi ha spinto di più
+  // la fetta di tempo è larga almeno quanto un cerchio: così non si accavallano e il prezzo resta visibile
+  const dd=[1e4,15e3,3e4,6e4,12e4,3e5,6e5,9e5,18e5,36e5].find(d=>d/ms*pw>=(wide?30:25))||36e5,dots=S.hB?traded(Math.floor(T0/dd)*dd,T1,dd,R).dots:[];
+  dotV=S.hB?dots.filter(d=>d.t>=T0&&d.t<=T1&&Math.abs(d.p-hC)<=R).sort((a,b)=>b.q-a.q).slice(0,wide?90:45):[];
+  const rm=Math.min(wide?20:15,dd/ms*pw*.56)-2;
+  {const M=[];for(const d of dotV){const k=Math.floor(d.t/dd),e=M.find(e=>e.k===k&&Math.abs(Y(e.p)-Y(d.p))<rm*1.9);if(e){const q=e.q+d.q;e.p=(e.p*e.q+d.p*d.q)/q;e.t=(e.t*e.q+d.t*d.q)/q;e.s+=d.s;e.b+=d.b;e.q=q}else M.push({...d,k})}dotV=M.sort((a,b)=>b.q-a.q)}   // cerchi uno sull'altro nella stessa fetta: uno solo
+  if(dotV.length){const mx=dotV[0].q;g.textAlign='center';g.font=`600 11px ${F}`;for(const d of dotV){const z=2+rm*Math.sqrt(d.q/mx);d.z=z;const x=Xh(d.t),y=Y(d.p);g.beginPath();g.arc(x,y,z,0,7);g.fillStyle=d.b>=d.s?'rgba(27,100,190,.88)':'rgba(176,56,58,.88)';g.fill();g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.85)';g.stroke();
+      if(z>=11){g.fillStyle='#fff';g.fillText(vol(d.q),x,y+.5)}}}
+  goneV=S.hW?gone.filter(e=>e.t>=T0&&e.t<=T1&&Math.abs(e.p-hC)<=R).sort((a,b)=>b.q-a.q).slice(0,wide?30:14):[];
+  for(const e of goneV){const x=Xh(e.t),y=Y(e.p);if(e.eaten){g.fillStyle=C.bg;g.fillRect(x-5.5,y-5.5,11,11);g.fillStyle='#fff';g.fillRect(x-4,y-4,8,8)}
+    else for(const[w,c]of[[5,C.bg],[2.25,'#fff']]){g.beginPath();g.moveTo(x-4,y-4);g.lineTo(x+4,y+4);g.moveTo(x+4,y-4);g.lineTo(x-4,y+4);g.lineWidth=w;g.strokeStyle=c;g.stroke()}}
   if(hsel){const x=Xh(hsel.t),y=Y(hsel.p);g.strokeStyle=C.ink;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,ph);g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.setLineDash([])}
   g.restore();
-  const y=Y(last);if(y>0&&y<ph){g.fillStyle=C.ink;g.fillRect(pw,y-9,ax,18);g.fillStyle=C.bg;g.font=`700 13px ${F}`;g.textAlign='left';g.fillText(px(last),pw+4,y+.5)}
+  const y=Y(last);if(y>0&&y<ph){g.fillStyle=C.ink;g.fillRect(W-ax,y-9,ax,18);g.fillStyle=C.bg;g.font=`700 13px ${F}`;g.textAlign='left';g.fillText(px(last),W-ax+4,y+.5)}
   hread()}
 
-let bigV=[],goneV=[];const top40=a=>a.length<=40?a:[...a].sort((x,y)=>y.q-x.q).slice(0,40).sort((x,y)=>x.t-y.t);
-const wallsNow=()=>BK.flatMap(b=>b.ok?[...b.W.values()].filter(w=>now()-w.t0>=Core.WALL&&w.low===0).map(w=>({n:b.n,s:w.s,q:w.q,p:(w.k+.5)/2-b.sh,nat:w.k/2,t0:w.t0})):[]).sort((a,b)=>b.q-a.q);
-const dur=x=>x<9e4?Math.round(x/1000)+' s':x<54e5?Math.round(x/6e4)+' min':(x/36e5).toFixed(1)+' h';
-let ok1='',ok2='',ok3='',ok4='';
+const wallsNow=()=>BK.flatMap(b=>b.ok?[...b.W.values()].filter(w=>now()-w.t0>=Core.WALL&&w.low===0).map(w=>({n:b.n,s:w.s,q:w.q,p:(w.px??(w.k+.5)/2)-b.sh,nat:w.px??w.k/2,t0:w.t0})):[]).sort((a,b)=>b.q-a.q);
+const dur=x=>x<9e4?Math.round(x/1000)+'\u00a0s':x<54e5?Math.round(x/6e4)+'\u00a0min':(x/36e5).toFixed(1)+'\u00a0h';
+let ok1='',ok2='',ok3='',ok4='',ok5='';
 const setH=(id,h,k)=>{if(h!==k)$(id).innerHTML=h;return h};
 function orders(ses){
   const L=wallsNow().slice(0,6);
   ok1=setH('mu',L.map((w,i)=>{const z=i?'':' style="border-top:0"';return`<dt${z}>${px(w.p,1)}</dt><dd class="m"${z}>${w.s==='a'?'vendita':'acquisto'}, ${w.n}, da ${dur(now()-w.t0)}</dd><dd class="q"${z}>${vol(w.q)} once</dd>`}).join(''),ok1);
   const mt=L.length?'Prezzi sulla scala di Binance: gli altri exchange quotano un po\' diverso, quindi un muro a 3600 può comparire a 3601.':H.length?now()-hFrom<Core.WALL+4000?'Serve un minuto per riconoscere i primi.':'Nessun muro in questo momento.':'Raccolgo i primi ordini…';if($('mup').textContent!==mt)$('mup').textContent=mt;
   ok2=setH('mv',gone.length?gone.slice(-8).reverse().map(e=>`<li><span>${hm(e.t)}</span><div><b>${px(e.p,1)}, ${e.eaten?'mangiato':'ritirato'}</b><span>${vol(e.q)} once in ${e.s==='a'?'vendita':'acquisto'} su ${e.n}, ${e.eaten?`${vol(e.hit)} scambiate lì`:e.d<.3?'appena il prezzo è arrivato lì':`con il prezzo a ${e.d.toFixed(1)} $`}</span></div></li>`).join(''):'<li style="display:block"><span>Ancora nessuno.</span></li>',ok2);
-  const c=H.at(-1),near=p=>{let s=0;if(c){const k=Core.row(p);for(let i=k-2;i<=k+2;i++){const j=i-c.c0+80;if(j<0||j>=HN)return null;s+=c.v[j]}}return c?s:null};
+  const c=H.at(-1),near=p=>{let s=0;if(c){const k=r10(p);for(let i=k-10;i<=k+10;i++){const j=i-c.c0+HC;if(j<0||j>=HN)return null;s+=c.v[j]/10}}return c?s:null};
   const A=ses.hi!==null&&ses.phase!=='weekend'?[['Massimo',ses.hi],['Minimo',ses.lo]]:[];
   ok3=setH('ar',A.map(([n,p],i)=>{const q=near(p),z=i?'':' style="border-top:0"';return`<dt${z}>${n}</dt><dd class="m"${z}>${px(p)}, ${Math.abs(p-last).toFixed(1)} $ ${p>last?'sopra':'sotto'}</dd><dd class="q"${z}>${q===null?'troppo lontano':vol(q)+' once'}</dd>`}).join(''),ok3);
   const at=A.length?'Once in attesa entro circa un dollaro dal livello.':'Il range asiatico compare appena arriva lo storico di Binance.';if($('arp').textContent!==at)$('arp').textContent=at;
+  const G=big.filter(b=>b.t>now()-36e5).sort((a,b)=>b.q-a.q).slice(0,5);
+  ok5=setH('bg',G.length?G.map(b=>`<li><span>${hm(b.t)}</span><div><b>${vol(b.q)} once ${b.sell?'vendute':'comprate'}</b><span>a ${px(b.p,1)} su ${exn(b.id)}</span></div></li>`).join(''):'<li style="display:block"><span>Ancora nessuno.</span></li>',ok5);
+  const f0=(Hs[0]||H[0])?.t,mm=mem==='no'?'Questo browser non mi lascia salvare: chiudendo la pagina gli ordini si perdono.':f0?`In memoria dalle ${hm(f0)}${now()-f0>12*36e5&&new Date(f0).getDate()!==new Date().getDate()?' di ieri':''}. Restano salvati in questo browser per 24 ore.`:'Restano salvati in questo browser per 24 ore.';if($('memo').textContent!==mm)$('memo').textContent=mm;
   ok4=setH('bks',BK.map(b=>b.n+': '+(b.ok?b.part?'collegato, libro parziale':'collegato':b.try>1?'non raggiungibile da questa rete':'collegamento…')).join('. ')+'.',ok4)}
 function hread(){
   let h='Tocca il grafico per leggere quante once aspettano a quel prezzo.';
-  if(hsel){const c=H.find(c=>Math.abs(c.t-hsel.t)<=2500*Math.max(1,S.hw/15)),k=Core.row(hsel.p),q=c&&c.v[k-c.c0+80],d=(t,p)=>Math.hypot((t-hsel.t)/hg.ms*hg.pw,(p-hsel.p)/hg.R*hg.ph/2);
-    h=`<b>${hm(hsel.t)}</b> · tra ${px(k/2,1)} e ${px(k/2+.5,1)}: ${q===undefined?'nessuna lettura degli ordini':`<b>${vol(q)}</b> once in attesa`}`;
-    const b=S.hB&&bigV.filter(b=>d(b.t,b.p)<20).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0],e=S.hW&&goneV.filter(e=>d(e.t,e.p)<20).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0];
-    if(b)h+=`<br>Scambio grosso: <b>${vol(b.q)}</b> once ${b.sell?'vendute':'comprate'} su ${exn(b.id)}.`;
+  if(hsel){const L=cols(hsel.t-11000,hsel.t+11000).sort((a,b)=>Math.abs(a.t-hsel.t)-Math.abs(b.t-hsel.t)),c=L[0],k=Math.floor(hsel.p*2+1e-6)*5,d=(t,p)=>Math.hypot((t-hsel.t)/hg.ms*hg.pw,(p-hsel.p)/hg.R*hg.ph/2);
+    let q=0;if(c)for(let i=0;i<5;i++){const j=k+i-c.c0+HC;if(j<0||j>=HN)q=NaN;else q+=c.v[j]/10}
+    h=`<b>${hm(hsel.t)}</b> · tra ${px(k/10,1)} e ${px(k/10+.5,1)}: ${!c||isNaN(q)?'nessuna lettura degli ordini':`<b>${vol(q)}</b> once in attesa`}`;
+    const b=dotV.filter(b=>d(b.t,b.p)<=Math.max(14,b.z)).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0],e=goneV.filter(e=>d(e.t,e.p)<16).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0];
+    if(b)h+=`<br>Scambiate lì vicino: <b>${vol(b.b)}</b> comprate, <b>${vol(b.s)}</b> vendute.`;
     if(e)h+=`<br>Muro di <b>${vol(e.q)}</b> once su ${e.n}, ${e.eaten?'mangiato':'ritirato'}.`}
   if($('hread').innerHTML!==h)$('hread').innerHTML=h}
 
@@ -1076,20 +1162,29 @@ cv.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.prev
 cv.onkeydown=e=>{const k=e.key;if(k==='ArrowLeft')off++;else if(k==='ArrowRight')off--;else if(k==='End')off=0;else if(k==='+'||k==='=')return $('zi').click();else if(k==='-')return $('zo').click();else return;e.preventDefault();clampOff()};
 
 /* ---- scheda degli ordini ---- */
-const mark2=()=>{for(const b of $('hw').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hw);for(const b of $('hr').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hr)};
+const mark2=()=>{for(const b of $('hw').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hw);for(const b of $('hcs').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hc)};
 function show(v,keep){S.view=v;document.body.dataset.view=v;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.v===v);if(v==='hm')ordersOn();clampOff();hclamp();size();save();
   if(!keep)try{history.replaceState(null,'',v==='hm'?'#ordini':'#footprint')}catch{}}
 $('tabs').onclick=e=>{const v=e.target.dataset?.v;if(v)show(v)};
-const hclamp=()=>{const old=Math.min(...[...mins.keys()],now());hoff=Math.max(0,Math.min(Math.max(0,now()-old-S.hw*MIN*.5),hoff));if(S.view==='hm')$('now').hidden=hoff<S.hw*600;if(hoff<S.hw*600)hoff=0;hfast=dirty=true};
-$('hw').onclick=e=>{const v=+e.target.dataset?.v;if(v){S.hw=v;hmx=0;mark2();hclamp();save()}};
-$('hr').onclick=e=>{const v=+e.target.dataset?.v;if(v){S.hr=v;hC=null;hmx=0;mark2();hfast=dirty=true;save()}};
+const hclamp=()=>{const old=Math.min(...[...mins.keys()],now());hoff=Math.max(0,Math.min(Math.max(0,now()-Math.min(old,Hs[0]?.t??old)-S.hw*MIN*.5),hoff));if(S.view==='hm')$('now').hidden=hoff<S.hw*600;if(hoff<S.hw*600)hoff=0;hfast=dirty=true};
+$('hw').onclick=e=>{const v=+e.target.dataset?.v;if(v){S.hw=v;hsc=null;exhausted=false;mark2();hclamp();save()}};
+$('hcs').onclick=e=>{const v=e.target.dataset?.v;if(v!==undefined){S.hc=+v;hsc=null;mark2();hfast=dirty=true;save()}};
+const HRS=[5,10,20,40];if(!HRS.includes(S.hr))S.hr=10;if(!SLICE[S.hw])S.hw=5;
+const hzoom=d=>{const v=HRS[Math.max(0,Math.min(3,HRS.indexOf(S.hr)+d))];if(v===S.hr)return;S.hr=v;hC=null;hsc=null;hfast=dirty=true;save()};
+$('hr').onclick=e=>{const v=+e.target.dataset?.v;if(v)hzoom(v)};
+const full=on=>{document.body.classList.toggle('full',on);$('fs').setAttribute('aria-pressed',on);$('fs').setAttribute('aria-label',on?'Esci da schermo intero':'Schermo intero');size()};
+$('fs').onclick=()=>{const on=!document.body.classList.contains('full');full(on);try{on?document.documentElement.requestFullscreen?.()?.catch(()=>{}):document.fullscreenElement&&document.exitFullscreen()}catch{}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
+$('sm').onclick=()=>{const o=document.body.classList.toggle('sigopen');$('sm').textContent=o?'Chiudi':'Dettagli';$('sm').setAttribute('aria-expanded',o)};
 let hp=null;
 hv.onpointerdown=e=>{hp=[e.clientX,e.clientY,0,hoff];try{hv.setPointerCapture(e.pointerId)}catch{}};
-hv.onpointermove=e=>{if(!hp)return;const dx=e.clientX-hp[0];hp[2]=Math.max(hp[2],Math.hypot(dx,e.clientY-hp[1]));if(hp[2]>5&&hg.pw){hoff=hp[3]+dx/hg.pw*hg.ms;hclamp()}};
-hv.onpointerup=e=>{if(hp&&hp[2]<=5&&hg.pw){const q=hv.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;hsel=x<hg.pw&&y<hg.ph?{t:hg.T0+x/hg.pw*hg.ms,p:hC+(hg.ph/2-y)/(hg.ph/2)*hg.R}:null;hfast=dirty=true}hp=null};
+const hat=e=>{const q=hv.getBoundingClientRect(),x=e.clientX-q.left,y=e.clientY-q.top;return hg.pw&&x<hg.pw&&y<hg.ph?{t:hg.T0+x/hg.pw*hg.ms,p:hC+(hg.ph/2-y)/(hg.ph/2)*hg.R}:null};
+hv.onpointermove=e=>{if(!hp){if(e.pointerType==='mouse'){hsel=hat(e);hfast=dirty=true}return}const dx=e.clientX-hp[0];hp[2]=Math.max(hp[2],Math.hypot(dx,e.clientY-hp[1]));if(hp[2]>5&&hg.pw){hoff=hp[3]+dx/hg.pw*hg.ms;hclamp()}};
+hv.onpointerup=e=>{if(hp&&hp[2]<=5&&hg.pw){hsel=hat(e);hfast=dirty=true}hp=null};
+hv.onpointerleave=e=>{if(e.pointerType==='mouse'&&!hp){hsel=null;hfast=dirty=true}};
 hv.onpointercancel=()=>{hp=null};
 hv.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)&&hg.pw){e.preventDefault();hoff-=e.deltaX/hg.pw*hg.ms;hclamp()}},{passive:false});
-hv.onkeydown=e=>{const k=e.key;if(k==='ArrowLeft')hoff+=S.hw*MIN*.2;else if(k==='ArrowRight')hoff-=S.hw*MIN*.2;else if(k==='End')hoff=0;else return;e.preventDefault();hclamp()};
+hv.onkeydown=e=>{const k=e.key;if(k==='ArrowLeft')hoff+=S.hw*MIN*.2;else if(k==='ArrowRight')hoff-=S.hw*MIN*.2;else if(k==='End')hoff=0;else if(k==='+')hzoom(-1);else if(k==='-')hzoom(1);else return;e.preventDefault();hclamp()};
 addEventListener('hashchange',()=>{if(location.hash==='#ordini')show('hm',1);else if(location.hash==='#footprint')show('fp',1)});
 
 /* ---- impostazioni e broker ---- */
@@ -1188,14 +1283,15 @@ requestAnimationFrame(frame);
 setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
 setInterval(()=>{quality();control();if(live&&now()-lastMsg>45000)restart();
-  const old=now()-50*36e5;for(const t of mins.keys())if(t<old)mins.delete(t)},5000);
+  const old=now()-50*36e5;for(const t of mins.keys())if(t<old)mins.delete(t);
+  const of=Math.floor((now()-FKEEP)/5000);for(const k of fine.keys())if(k<of)fine.delete(k)},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(now()-lastMsg>12000)restart();
   if(hmOn)for(const b of BK)if(!b.ws||now()-b.msg>30000){b.try=0;bReset(b)}
   for(const x of X)if(!x.ws||now()-x.msg>30000){const w=x.ws;if(w){xAgain(x);try{w.close()}catch{}}x.try=0;xOpen(x)}});
 addEventListener('online',()=>{restart();for(const x of X)if(!x.ok)xOpen(x)});
 klines().then(slow).then(oiNow);open();X.forEach(xOpen);setInterval(oiNow,15000);setInterval(slow,600000);
 new ResizeObserver(()=>equity()).observe($('eq'));
-window.__fp={mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
+window.__fp={mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
 }
 </script>
 </body>
