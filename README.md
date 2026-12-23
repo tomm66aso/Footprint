@@ -1,6 +1,6 @@
 # Footprint oro
 
-Footprint dal vivo sull'oro, con il range asiatico e la lettura della rottura di Londra. È una sola pagina (`index.html`), senza server e senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance.
+Footprint dal vivo sull'oro, con il range asiatico e la lettura della rottura di Londra. È una sola pagina (`index.html`), senza server e senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget e Gate.
 
 ## Cosa mostra
 
@@ -10,21 +10,33 @@ Footprint dal vivo sull'oro, con il range asiatico e la lettura della rottura di
   - **confermata**: chiude fuori e il delta spinge nella stessa direzione oltre la soglia;
   - **assorbita**: il delta spinge, ma la candela richiude dentro il range;
   - **debole**: il livello è superato senza una spinta aggressiva.
+- Quanti exchange su cinque spingono nella stessa direzione, nella candela in corso e a ogni rottura.
+- **Prova sullo storico**: ricalcola le rotture di ogni mattina dal 5 gennaio 2026 e misura quanto avrebbero reso, con e senza il filtro del delta.
 - Prezzi spostati su quelli del proprio broker, inserendo il prezzo XAUUSD del momento.
 
 La soglia del delta (5% del volume) è un punto di partenza non testato. L'etichetta descrive cosa è successo, non è un segnale di ingresso.
 
 ## Dati
 
-Perpetual `XAUUSDT` di Binance Futures. Non è il future GC del COMEX e non è lo spot del broker.
+Perpetual sull'oro. Non è il future GC del COMEX e non è lo spot del broker. Prezzo, candele passate, etichetta e prova sullo storico usano solo Binance `XAUUSDT`.
 
 | Uso | Indirizzo |
 | --- | --- |
 | Scambi e candele dal vivo | `wss://fstream.binance.com/market/ws/xauusdt@aggTrade/xauusdt@kline_1m` |
 | Candele passate | `GET https://fapi.binance.com/fapi/v1/klines` |
 | Scambi passati (ultime 48 ore) | `GET https://fapi.binance.com/fapi/v1/aggTrades` |
+| Bybit `XAUUSDT` | `wss://stream.bybit.com/v5/public/linear`, quantità in once |
+| OKX `XAU-USDT-SWAP` | `wss://ws.okx.com:8443/ws/v5/public`, 1 contratto = 0.001 once |
+| Bitget `XAUUSDT` | `wss://ws.bitget.com/v2/ws/public`, quantità in once |
+| Gate `XAU_USDT` | `wss://fx-ws.gateio.ws/v4/ws/usdt`, 1 contratto = 0.0001 once |
 
-Binance blocca alcuni paesi, tra cui gli Stati Uniti: da lì la pagina si apre ma resta senza dati.
+Gli altri quattro exchange si contano da quando si apre la pagina. Prima di sommarli, i loro prezzi vengono riallineati a Binance con la differenza media degli ultimi 30 secondi circa. BingX è escluso apposta: dichiara volumi enormi con pochissime posizioni aperte.
+
+## Prova sullo storico
+
+Candele da 5 minuti di Binance, che contengono già il volume comprato a mercato. Un trade al giorno per regola, entrata alla chiusura della candela del segnale, stop oltre il suo estremo opposto, obiettivo in multipli del rischio, uscita a orario, costo per trade impostabile. Se stop e obiettivo cadono negli stessi 5 minuti vale lo stop. La soglia del delta si sceglie sui primi due terzi del periodo e si controlla sull'ultimo terzo.
+
+Alcuni exchange bloccano certi paesi, tra cui gli Stati Uniti: da lì la pagina si apre, ma una parte dei dati manca.
 
 ## Prove
 

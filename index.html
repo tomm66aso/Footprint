@@ -45,6 +45,7 @@ h1{font-size:15px;font-weight:500;color:var(--mute);line-height:1.2}
 .seg button[aria-pressed=true]{background:var(--ink);color:#17181a;font-weight:600}
 .btn{border:1px solid var(--line);background:none;border-radius:6px;min-width:44px;height:44px;padding:0 12px;cursor:pointer}
 .btn:hover,.seg button:hover:not([aria-pressed=true]){background:#2a2d31}
+#zo,#zi{color:var(--ink)}
 #now{margin-inline-start:auto;background:var(--ink);color:#17181a;border-color:var(--ink);font-weight:600}
 #now[hidden]{display:none}
 
@@ -75,6 +76,40 @@ input,select{width:100%;height:44px;border:1px solid #5b6067;border-radius:6px;b
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;color:var(--ink);margin-top:6px}
 .chk input{width:20px;height:20px;flex:none;accent-color:var(--buy)}
 #offmsg{margin-top:6px;font-size:14px}
+#who{display:grid;gap:2px;margin:0;padding:0;list-style:none}
+#who li{display:grid;grid-template-columns:62px minmax(0,1fr) 46px 40px;gap:8px;align-items:center;font-size:15px;min-height:30px}
+#who .t{position:relative;height:14px;background:var(--panel)}
+#who .t::after{content:"";position:absolute;inset-block:-3px;left:50%;width:1px;background:var(--mute)}
+#who .t i{position:absolute;inset-block:0;min-width:1px}
+#who b{text-align:end;font-weight:600}#who s{text-decoration:none;color:var(--mute);text-align:end;font-size:14px}
+#who em{grid-column:2/-1;font-style:normal;color:var(--mute);font-size:14px}
+.big{width:100%;margin-top:12px;background:var(--ink);color:#17181a;border-color:var(--ink);font-weight:600}
+.big:hover{background:#fff!important}
+
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(760px,100vw);max-width:none;height:min(920px,100dvh);max-height:none;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog header{position:sticky;top:0;background:var(--bg);z-index:1;align-items:center;border-bottom:1px solid var(--line);padding-block:8px}
+dialog header h2{font-size:20px;line-height:1.2}
+#btset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 16px}
+#btgo{margin:0 16px 14px;width:calc(100% - 32px)}
+#bts{padding:0 16px 14px;color:var(--mute);font-size:15px}
+#btv{background:#ecebe6;color:#17181a;padding:18px 16px}
+#btv h3{font-size:28px;line-height:1.1;font-weight:700;text-wrap:balance}#btv p{margin-top:8px;font-size:16px;max-width:62ch}
+#btr section{border-top:0;padding-block:20px 0}
+.rl{display:grid;grid-template-columns:minmax(0,1fr) 46px 52px 62px;gap:2px 8px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;align-items:baseline}
+.rl:first-child{border-top:0}
+.rl>span{text-align:end}.rl>b{font-weight:600}.rl.h{color:var(--mute);font-size:13px;padding-block:0 6px}
+.rl .w{grid-column:1/-1;position:relative;height:12px;margin-top:5px}
+.w::before{content:"";position:absolute;inset-inline:0;top:5.5px;height:1px;background:var(--line)}
+.w u{position:absolute;inset-block:0;width:1px;background:var(--mute)}
+.w i{position:absolute;top:4.5px;height:3px;background:var(--mute)}
+.w b{position:absolute;top:1px;width:10px;height:10px;border-radius:50%;background:var(--ink);margin-left:-5px}
+#eq{width:100%;height:230px;display:block;touch-action:pan-y}
+#eqr{font-size:14px;color:var(--mute);min-height:21px}
+#btr table{width:100%;border-collapse:collapse;font-size:15px}#btr th{font-weight:500;color:var(--mute);font-size:13px;text-align:end;padding:4px 0}
+#btr td{text-align:end;padding:8px 0;border-top:1px solid var(--line)}#btr th:first-child,#btr td:first-child{text-align:start}
+#btr tr.on td{font-weight:700;background:#2a2d31}#btr tr.on td:first-child{box-shadow:-8px 0 #2a2d31}#btr tr.on td:last-child{box-shadow:8px 0 #2a2d31}
+@media(max-width:420px){#btset{grid-template-columns:1fr 1fr}}
 
 @media(min-width:980px){
  body{display:grid;grid-template-columns:minmax(0,1fr) 360px;grid-template-rows:auto auto minmax(0,1fr) auto auto;height:100dvh;overflow:hidden}
@@ -82,6 +117,7 @@ input,select{width:100%;height:44px;border:1px solid #5b6067;border-radius:6px;b
  aside{grid-column:2;grid-row:1/-1;overflow-y:auto;border-inline-start:1px solid var(--line)}
  #sig{padding-block:20px}#sig h2{font-size:30px}
 }
+@media(max-width:480px){.bar{gap:6px;padding-inline:12px}.seg button{min-width:38px;padding:0 8px}}
 @media(max-width:979px){
  body{display:flex;flex-direction:column}aside{display:contents}
  header{order:1}#sig{order:2}.bar{order:3}#wrap{order:4}#read{order:5}#key{order:6}section{order:7}
@@ -98,8 +134,10 @@ input,select{width:100%;height:44px;border:1px solid #5b6067;border-radius:6px;b
   <div class="seg" id="tf" role="group" aria-label="Durata candela">
     <button data-v="1">1m</button><button data-v="5">5m</button><button data-v="15">15m</button>
   </div>
-  <button class="btn" id="zo" aria-label="Più candele, meno dettaglio">−</button>
-  <button class="btn" id="zi" aria-label="Meno candele, più dettaglio">+</button>
+  <div class="seg" id="src" role="group" aria-label="Dati usati nel footprint">
+    <button data-v="0">Binance</button><button data-v="1">Tutti</button>
+  </div>
+  <div class="seg" role="group" aria-label="Zoom"><button id="zo" aria-label="Più candele, meno dettaglio">−</button><button id="zi" aria-label="Meno candele, più dettaglio">+</button></div>
   <button class="btn" id="now" hidden>Torna a ora</button>
 </div>
 
@@ -119,8 +157,20 @@ input,select{width:100%;height:44px;border:1px solid #5b6067;border-radius:6px;b
   <div id="sig" data-k="wait" aria-live="polite"><h2>In attesa dei dati</h2><p>Il range asiatico compare appena arriva lo storico.</p></div>
 
   <section>
+    <h3 id="whoh">Chi spinge adesso</h3>
+    <ul id="who"></ul>
+    <p id="whop" style="margin-top:8px;font-size:14px"></p>
+  </section>
+
+  <section>
     <h3>Rotture di oggi</h3>
     <ul id="ev"><li style="display:block"><span>Ancora nessuna.</span></li></ul>
+  </section>
+
+  <section>
+    <h3>L'etichetta funziona davvero?</h3>
+    <p>Ricalcola le rotture di ogni mattina da gennaio e misura quanto avrebbero reso, con e senza il filtro del delta.</p>
+    <button class="btn big" id="bto">Prova sullo storico</button>
   </section>
 
   <section>
@@ -157,10 +207,34 @@ input,select{width:100%;height:44px;border:1px solid #5b6067;border-radius:6px;b
 
   <section>
     <h3>Da dove arrivano i dati</h3>
-    <p>Dagli scambi del perpetual XAUUSDT su Binance. Non è il future GC del COMEX e non è lo spot del tuo broker: i volumi sono quelli di questo solo mercato.</p>
+    <p>Dagli scambi dei perpetual sull'oro di Binance, Bybit, OKX, Bitget e Gate. Non è il future GC del COMEX e non è lo spot del tuo broker.</p>
+    <p>I prezzi degli altri quattro sono riallineati a Binance prima di sommarli. I loro scambi si contano da quando apri la pagina: le candele precedenti hanno solo Binance.</p>
+    <p>L'etichetta della rottura usa sempre e solo Binance, così resta confrontabile con la prova sullo storico.</p>
     <p id="qual">Il controllo sui volumi parte dopo qualche minuto di dati completi.</p>
   </section>
 </aside>
+
+<dialog id="bt" aria-labelledby="btt">
+  <header><h2 id="btt">Prova sullo storico</h2><button class="btn" id="btx">Chiudi</button></header>
+  <div id="btset">
+    <label>Obiettivo<select id="oRR"><option value="1">1 volta il rischio</option><option value="1.5">1.5 volte</option><option value="2">2 volte</option><option value="3">3 volte</option><option value="0">Nessuno, esce a orario</option></select></label>
+    <label>Uscita entro le<input type="time" id="oX"></label>
+    <label>Costo per trade, $ l'oncia<input id="oC" inputmode="decimal" autocomplete="off"></label>
+  </div>
+  <button class="btn big" id="btgo">Scarica lo storico e calcola</button>
+  <p id="bts" role="status">Scarica da Binance le candele da 5 minuti dal 5 gennaio 2026. Sono qualche MB: meglio in Wi-Fi.</p>
+  <div id="btr" hidden>
+    <div id="btv"><h3></h3><p></p><p></p></div>
+    <section><h3>Quanto rende ogni regola</h3><div id="rls"></div>
+      <p style="font-size:14px;margin-top:6px">R è il rischio del trade: +1R vuol dire guadagnare quanto si rischiava. La linea è il margine di errore al 95%: se tocca lo zero, il risultato può essere caso.</p></section>
+    <section><h3>Il percorso, trade dopo trade</h3><svg id="eq" role="img" aria-label="Somma dei risultati nel tempo: rottura confermata e tutte le rotture"></svg><div id="eqr"></div></section>
+    <section><h3>Quale soglia di delta</h3><p id="thp"></p><div id="tht" style="margin-top:8px"></div><button class="btn" id="thb" style="margin-top:10px"></button></section>
+    <section style="padding-bottom:28px"><h3>Come è calcolata</h3>
+      <p>Usa gli orari e la candela del segnale impostati nella pagina. Un trade al giorno per regola, il primo valido. Entrata alla chiusura della candela, stop oltre il suo estremo opposto. Se stop e obiettivo cadono negli stessi 5 minuti, conta lo stop.</p>
+      <p id="btn2"></p>
+      <button class="btn big" id="btc">Copia i risultati</button></section>
+  </div>
+</dialog>
 
 <script>
 /*CORE-START: calcoli puri, senza pagina né rete */
@@ -182,13 +256,15 @@ const Core=(()=>{
   function addTrade(cells,p,q,sell){const b=bucket(p);let c=cells.get(b);if(!c)cells.set(b,c=[0,0]);c[sell?0:1]+=q}
 
   // unisce i minuti [t, t+tf) in una candela; b = volume comprato a mercato
-  function bar(mins,t,tf,withCells,step){
+  // all = somma anche gli altri exchange (m.x volumi, m.xc righe già riallineate)
+  function bar(mins,t,tf,withCells,step,all){
     let r=null,rows=withCells?new Map():null;
     for(let m=t;m<t+tf*MIN;m+=MIN){const k=mins.get(m);if(!k)continue;
       if(k.v!==undefined&&k.o!==undefined){
         if(!r)r={t,o:k.o,h:k.h,l:k.l,c:k.c,v:0,b:0,rows};
-        r.h=Math.max(r.h,k.h);r.l=Math.min(r.l,k.l);r.c=k.c;r.v+=k.v;r.b+=k.b}
-      if(rows&&k.cells)for(const[b,c]of k.cells){const x=Math.floor(b/step);let e=rows.get(x);if(!e)rows.set(x,e=[0,0]);e[0]+=c[0];e[1]+=c[1]}}
+        r.h=Math.max(r.h,k.h);r.l=Math.min(r.l,k.l);r.c=k.c;r.v+=k.v;r.b+=k.b;
+        if(all&&k.x)for(const i in k.x){r.v+=k.x[i][0];r.b+=k.x[i][1]}}
+      if(rows)for(const src of all?[k.cells,k.xc]:[k.cells])if(src)for(const[b,c]of src){const x=Math.floor(b/step);let e=rows.get(x);if(!e)rows.set(x,e=[0,0]);e[0]+=c[0];e[1]+=c[1]}}
     if(r)r.d=2*r.b-r.v;
     return r}
 
@@ -217,7 +293,7 @@ const Core=(()=>{
     let last=null,n=0;
     for(let m=aS;m<Math.min(aE,now);m+=MIN){const k=mins.get(m);if(!k||k.o===undefined)continue;n++;
       s.hi=s.hi===null?k.h:Math.max(s.hi,k.h);s.lo=s.lo===null?k.l:Math.min(s.lo,k.l);last=k.c}
-    s.cover=n/Math.max(1,(Math.min(aE,now)-aS)/MIN);
+    s.cover=n*(cfg.res||1)/Math.max(1,(Math.min(aE,now)-aS)/MIN);
     if(s.hi===null){s.phase='nodata';return s}
     if(now<aE){s.phase='asia';return s}
     s.phase=now<lE?'london':'after';
@@ -226,11 +302,56 @@ const Core=(()=>{
       const up=b.h>s.hi&&prev<=s.hi,dn=b.l<s.lo&&prev>=s.lo;
       if(up||dn){
         let dir=up&&dn?(b.c>s.hi?1:b.c<s.lo?-1:(b.h-s.hi>=s.lo-b.l?1:-1)):up?1:-1;
-        const e={t,end:t+w,dir,c:b.c,ext:dir>0?b.h:b.l,d:b.d,v:b.v,...classify(b,dir,s.hi,s.lo,cfg.thr)};
+        const e={t,end:t+w,dir,c:b.c,h:b.h,l:b.l,ext:dir>0?b.h:b.l,d:b.d,v:b.v,...classify(b,dir,s.hi,s.lo,cfg.thr)};
         if(t+w<=now)s.events.push(e);else s.live=e}
       prev=b.c}
     return s}
-  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session}
+  /* ---- altri exchange: scarto di prezzo rispetto a Binance, stimato con una media che dimentica in circa 30 secondi ---- */
+  function align(x,p,ref,T){
+    x.seen=(x.seen||0)+1;const a=x.seen<20?1/x.seen:1-Math.exp(-Math.max(0,T-x.alT)/3e4);
+    x.off=(x.off||0)+(p-ref-(x.off||0))*a;x.alT=Math.max(x.alT||0,T);return p-x.off}
+  // quota di delta di un exchange tra t0 e t1
+  function share(mins,id,t0,t1){let v=0,b=0;for(let m=t0;m<t1;m+=MIN){const k=mins.get(m);if(!k)continue;
+      if(id==='binance'){if(k.v!==undefined){v+=k.v;b+=k.b}}else if(k.x&&k.x[id]){v+=k.x[id][0];b+=k.x[id][1]}}
+    return{v,d:2*b-v,s:v?(2*b-v)/v:0}}
+
+  /* ---- prova sullo storico, su candele da 5 minuti ---- */
+  // entrata alla chiusura della candela del segnale, stop oltre l'estremo opposto, obiettivo in multipli del rischio
+  function simulate(m5,e,side,o){
+    const stop=side>0?e.l:e.h,risk=(e.c-stop)*side,end=at(localDay(e.t),o.exit);
+    if(!(risk>0)||e.end>=end)return null;
+    const tgt=o.rr?e.c+side*risk*o.rr:null;let out=null,last=e.c;
+    for(let t=e.end;t<end;t+=5*MIN){const b=m5.get(t);if(!b)continue;
+      if(side>0?b.l<=stop:b.h>=stop){out=side>0?Math.min(stop,b.o):Math.max(stop,b.o);break} // stesso intervallo: vale lo stop
+      if(tgt!==null&&(side>0?b.h>=tgt:b.l<=tgt)){out=tgt;break}
+      last=b.c}
+    return((out===null?last:out)-e.c)*side/risk-o.cost/risk}
+  function collect(m5,cfg,from,to,exit){
+    const days=[];let bad=0;
+    for(let d=localDay(from);d<=localDay(to);d+=DAY){const wd=new Date(d).getUTCDay();
+      if(wd===0||wd===6||at(d,exit)>to)continue;
+      const s=session(m5,{...cfg,res:5},at(d,cfg.lE));
+      if(s.hi===null||s.cover<.97){bad++;continue}
+      days.push({d,ev:s.events})}
+    return{days,bad}}
+  function stats(r){const n=r.length;if(!n)return{n,avg:0,sd:0,lo:0,hi:0,win:0,sum:0,dd:0};
+    const sum=r.reduce((a,b)=>a+b,0),avg=sum/n,sd=n>1?Math.sqrt(r.reduce((a,b)=>a+(b-avg)**2,0)/(n-1)):0,m=1.96*sd/Math.sqrt(n);
+    let c=0,top=0,dd=0;for(const x of r){c+=x;top=Math.max(top,c);dd=Math.max(dd,top-c)}
+    return{n,avg,sd,lo:avg-m,hi:avg+m,win:r.filter(x=>x>0).length/n,sum,dd}}
+  const RULES={
+    conf:[(e,t)=>e.out&&e.share>=t,1],fuori:[e=>e.out,1],deb:[(e,t)=>e.out&&e.share<t,1],
+    ass:[(e,t)=>!e.out&&e.share>=t,-1],rien:[e=>!e.out,-1]};
+  // per ogni regola, un solo trade al giorno: il primo che la soddisfa
+  function rule(m5,days,key,thr,o){const[ok,k]=RULES[key],tr=[];
+    for(const g of days){const e=g.ev.find(e=>ok(e,thr));if(!e)continue;const v=simulate(m5,e,e.dir*k,o);if(v!==null)tr.push({d:g.d,r:v})}
+    return{...stats(tr.map(x=>x.r)),tr}}
+  // differenza tra due gruppi, con margine di errore al 95%
+  function versus(a,b){const se=Math.sqrt((a.sd**2)/Math.max(1,a.n)+(b.sd**2)/Math.max(1,b.n)),d=a.avg-b.avg;return{d,lo:d-1.96*se,hi:d+1.96*se}}
+  function thresholds(m5,days,list,o){const cut=Math.floor(days.length*2/3),A=days.slice(0,cut),B=days.slice(cut);
+    const rows=list.map(t=>({t,a:rule(m5,A,'conf',t,o),b:rule(m5,B,'conf',t,o)}));
+    const best=rows.filter(x=>x.a.n>=20).sort((x,y)=>y.a.avg-x.a.avg)[0]||null;
+    return{rows,best,split:B.length?B[0].d:null}}
+  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,simulate,collect,stats,rule,versus,thresholds}
 })();
 /*CORE-END*/
 </script>
@@ -241,7 +362,7 @@ const SYM='XAUUSDT',REST='https://fapi.binance.com/fapi/v1/',
   WS='wss://fstream.binance.com/market/ws/xauusdt@aggTrade/xauusdt@kline_1m';
 
 /* ---- impostazioni ricordate su questo dispositivo ---- */
-const S={tf:5,colW:78,aS:'01:00',aE:'09:00',lE:'13:00',sTf:15,thr:5,stp:0,off:null,offAt:0,use:false};
+const S={all:true,rr:2,exit:'18:00',cost:.3,tf:5,colW:78,aS:'01:00',aE:'09:00',lE:'13:00',sTf:15,thr:5,stp:0,off:null,offAt:0,use:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('footprint-oro')||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem('footprint-oro',JSON.stringify(S))}catch{}};
 const cfg=()=>({aS:Core.toMin(S.aS),aE:Core.toMin(S.aE),lE:Core.toMin(S.lE),sTf:S.sTf,thr:S.thr/100});
@@ -261,7 +382,7 @@ function onTrade(d){
   if(maxId!==null&&d.a<=maxId)return;
   if(maxId===null){minId=d.a;cover=d.T}
   else if(fresh&&d.a>maxId+1){
-    if(d.a-maxId>60000){for(const m of mins.values())m.cells=new Map();gaps=[];minId=d.a;cover=d.T;exhausted=false}
+    if(d.a-maxId>60000){for(const m of mins.values()){m.cells=new Map()}gaps=[];minId=d.a;cover=d.T;exhausted=false}
     else gaps.push({next:maxId+1,to:d.a-1,t0:lastT,t1:d.T})}
   fresh=false;maxId=d.a;lastT=d.T;last=+d.p;put(d);dirty=true}
 
@@ -270,6 +391,39 @@ async function get(path){
   if(r.status===429||r.status===418){pausedTill=now()+1000*(+r.headers.get('Retry-After')||60);throw Error('limite')}
   if(!r.ok)throw Error('HTTP '+r.status);
   return r.json()}
+
+/* ---- gli altri exchange: solo flusso dal vivo ---- */
+const sec=()=>Math.floor(now()/1000);
+const X=[
+  {id:'bybit',n:'Bybit',url:'wss://stream.bybit.com/v5/public/linear',sub:()=>({op:'subscribe',args:['publicTrade.XAUUSDT']}),ping:()=>'{"op":"ping"}',
+    get:m=>m.topic==='publicTrade.XAUUSDT'?m.data.map(d=>[d.T,+d.p,+d.v,d.S==='Sell']):0},
+  {id:'okx',n:'OKX',url:'wss://ws.okx.com:8443/ws/v5/public',sub:()=>({op:'subscribe',args:[{channel:'trades',instId:'XAU-USDT-SWAP'}]}),ping:()=>'ping',
+    get:m=>m.arg?.channel==='trades'&&m.data?m.data.map(d=>[+d.ts,+d.px,d.sz*.001,d.side==='sell']):0},          // 1 contratto = 0.001 once
+  {id:'bitget',n:'Bitget',url:'wss://ws.bitget.com/v2/ws/public',sub:()=>({op:'subscribe',args:[{instType:'USDT-FUTURES',channel:'trade',instId:'XAUUSDT'}]}),ping:()=>'ping',
+    get:m=>m.action==='update'&&m.arg?.channel==='trade'?m.data.map(d=>[+d.ts,+d.price,+d.size,d.side==='sell']):0},
+  {id:'gate',n:'Gate',url:'wss://fx-ws.gateio.ws/v4/ws/usdt',sub:()=>({time:sec(),channel:'futures.trades',event:'subscribe',payload:['XAU_USDT']}),ping:()=>JSON.stringify({time:sec(),channel:'futures.ping'}),
+    get:m=>m.channel==='futures.trades'&&m.event==='update'?m.result.filter(d=>!d.is_internal).map(d=>[Math.round(d.create_time_ms<1e12?d.create_time_ms*1000:d.create_time_ms),+d.price,Math.abs(d.size)*1e-4,+d.size<0]):0} // 1 contratto = 0.0001 once
+];
+function xOpen(x){
+  let w;clearTimeout(x.tm);try{w=new WebSocket(x.url)}catch{return xAgain(x)}
+  x.ws=w;x.ok=false;x.msg=now();
+  w.onopen=()=>{if(w===x.ws)w.send(JSON.stringify(x.sub()))};
+  w.onmessage=e=>{if(w!==x.ws)return;x.msg=now();let m;try{m=JSON.parse(e.data)}catch{return}
+    const L=x.get(m);if(!L)return;
+    if(!x.ok){x.ok=true;x.try=0;const t=now();if(!x.start)x.start=t;const h=x.holes?.at(-1);if(h&&h[1]===Infinity)h[1]=t;x.from=t-1500}
+    if(last===null||!live)return;                       // senza Binance non c'è un prezzo a cui riallinearsi
+    for(const[T,p,q,sell]of L){if(T<x.from||T<(x.lastT||0)||!(q>0))continue;x.lastT=T;
+      const k=minute(Math.floor(T/MIN)*MIN);Core.addTrade(k.xc||(k.xc=new Map()),Core.align(x,p,last,T),q,sell);
+      const c=(k.x||(k.x={}))[x.id]||(k.x[x.id]=[0,0]);c[0]+=q;if(!sell)c[1]+=q}
+    dirty=true};
+  w.onclose=()=>{if(w===x.ws)xAgain(x)};w.onerror=()=>{}}
+function xAgain(x){if(x.ok)(x.holes||(x.holes=[])).push([x.msg,Infinity]);x.ok=false;x.ws=null;x.try=(x.try||0)+1;clearTimeout(x.tm);x.tm=setTimeout(()=>xOpen(x),Math.min(60000,1500*2**x.try));dirty=true}
+const xFull=(x,a,b)=>x.start&&x.start<=a&&!(x.holes||[]).some(h=>h[0]<b&&h[1]>a);  // ha tutti gli scambi tra a e b?
+setInterval(()=>{for(const x of X)if(x.ws&&x.ws.readyState===1){try{x.ws.send(x.ping())}catch{}if(now()-x.msg>60000){const w=x.ws;xAgain(x);try{w.close()}catch{}}}},20000);
+// chi spinge nella candela [a,b): Binance più gli exchange che l'hanno vista tutta
+function accord(a,b,dir){const L=[{n:'Binance',...Core.share(mins,'binance',a,b)}];
+  for(const x of X)if(xFull(x,a,Math.min(b,now())))L.push({n:x.n,...Core.share(mins,x.id,a,b)});
+  const P=L.filter(e=>e.v>0);return{tot:P.length,ok:P.filter(e=>e.s*dir>=.02).length}}
 
 async function klines(){
   const have=[...mins].reduce((a,[t,m])=>m.o!==undefined&&t>a?t:a,0);
@@ -282,10 +436,10 @@ async function klines(){
   dirty=true;conn()}
 
 /* scambi passati: prima i buchi, poi indietro fino alla candela più a sinistra che stai guardando */
-let busy=false,nextAt=0,sent=0,fails=0;
+let btBusy=false,busy=false,nextAt=0,sent=0,fails=0;
 const wantFrom=()=>S.colW>=26&&view.left?view.left:Infinity;
 async function pump(){
-  if(busy||now()<nextAt||now()<pausedTill||minId===null||hist==='err')return;
+  if(btBusy||busy||now()<nextAt||now()<pausedTill||minId===null||hist==='err')return;
   const g=gaps[0];
   if(!g&&(exhausted||cover<=wantFrom()||minId<=1))return;
   busy=true;
@@ -336,7 +490,7 @@ const shift=()=>S.use&&S.off!==null?S.off:0;
 const px=(p,d=2)=>(p+shift()).toFixed(d);
 const vol=v=>{v=Math.abs(v);return v>=10000?Math.round(v/1000)+'k':v>=1000?(v/1000).toFixed(1)+'k':v>=9.95||v===0?String(Math.round(v)):v.toFixed(1)};
 const sgn=v=>(v>=0?'+':'−')+vol(v);
-const pct=x=>(x>=0?'+':'−')+Math.abs(x*100).toFixed(0)+'%';
+const pct=x=>{const n=Math.round(Math.abs(x)*100);return n?(x>0?'+':'−')+n+'%':'0%'};
 const lastSlot=()=>Math.floor(now()/(S.tf*MIN))*S.tf*MIN;
 const maxOff=()=>{let f=Infinity;for(const[t,m]of mins)if(m.o!==undefined&&t<f)f=t;return f===Infinity?0:Math.max(0,(lastSlot()-f)/(S.tf*MIN)-2)};
 const complete=b=>(b.t>=cover||hist==='err'&&b.t+S.tf*MIN>cover)&&!gaps.some(g=>g.t0<b.t+S.tf*MIN&&g.t1>=b.t);
@@ -348,9 +502,9 @@ function draw(){
   const{W,H}=view;cx.font=`700 13px ${F}`;if(last!==null)AX=Math.max(58,Math.ceil(cx.measureText(px(last)).width)+10);
   const pw=W-AX,ph=H-FT-TOP,tfm=S.tf*MIN,cw=S.colW,mode=cw>=66?2:cw>=26?1:0;
   cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
-  const L=lastSlot(),X=t=>pw-((L-t)/tfm-off+1)*cw;   // bordo sinistro della candela
+  const L=lastSlot(),X0=t=>pw-((L-t)/tfm-off+1)*cw;   // bordo sinistro della candela
   const n0=Math.max(0,Math.floor(off)),n1=Math.ceil(off+pw/cw);
-  const bars=[];for(let n=n0;n<=n1;n++){const b=Core.bar(mins,L-n*tfm,S.tf);if(b)bars.push(b)}
+  const bars=[];for(let n=n0;n<=n1;n++){const b=Core.bar(mins,L-n*tfm,S.tf,false,0,S.all);if(b)bars.push(b)}
   view.left=L-n1*tfm;
   if(!bars.length)return;
   if(!$('msg').hidden)$('msg').hidden=true;
@@ -372,15 +526,15 @@ function draw(){
 
   cx.save();cx.beginPath();cx.rect(0,0,pw,H);cx.clip();
   // range asiatico
-  if(ses.hi!==null){const a=X(ses.aS),z=X(Math.min(ses.aE,L+tfm));
+  if(ses.hi!==null){const a=X0(ses.aS),z=X0(Math.min(ses.aE,L+tfm));
     cx.fillStyle='rgba(241,241,238,.07)';cx.fillRect(a,Y(ses.hi),z-a,Y(ses.lo)-Y(ses.hi))}
 
   if(last!==null){const y=Y(last);cx.strokeStyle='rgba(241,241,238,.75)';cx.lineWidth=1;cx.setLineDash([3,4]);cx.beginPath();cx.moveTo(0,y);cx.lineTo(pw,y);cx.stroke();cx.setLineDash([])}
 
   // scala dei colori comune alle candele visibili
   let mx=1;const F2=[];
-  for(const b of bars){const x=X(b.t),ok=mode&&complete(b);let f=null;
-    if(ok){f=Core.bar(mins,b.t,S.tf,true,step).rows;if(f.size)for(const c of f.values())mx=Math.max(mx,c[0],c[1]);else f=null}
+  for(const b of bars){const x=X0(b.t),ok=mode&&complete(b);let f=null;
+    if(ok){f=Core.bar(mins,b.t,S.tf,true,step,S.all).rows;if(f.size)for(const c of f.values())mx=Math.max(mx,c[0],c[1]);else f=null}
     F2.push([b,x,f])}
   for(const[b,x,f]of F2){
     const up=b.c>=b.o,col=up?'#338ced':'#eb6263';
@@ -414,9 +568,14 @@ function draw(){
     if(slot%k===0){cx.textAlign='center';cx.fillStyle=C.mute;cx.font=`12px ${F}`;cx.fillText(hm(b.t),x+cw/2,H-9)}
   }
 
+  // da dove i dati comprendono anche gli altri exchange
+  if(S.all){const on=X.filter(x=>x.start);if(on.length){const t=Math.ceil(Math.max(...on.map(x=>x.start))/tfm)*tfm,x=X0(t);
+    if(x>4&&x<pw-20&&t<=L){cx.fillStyle=C.mute;for(let y=TOP;y<TOP+ph;y+=7)cx.fillRect(Math.round(x),y,1,3);
+      cx.font=`12px ${F}`;cx.textAlign='right';cx.fillText('solo Binance ',x-3,TOP+8)}}}
+
   // livelli asiatici
   if(ses.hi!==null)for(const[p,name]of[[ses.hi,'Asia max'],[ses.lo,'Asia min']]){
-    const y=Y(p),x0=Math.max(0,X(ses.aS)),x1=Math.min(pw,X(ses.lE)),txt=`${name} ${px(p)}`;
+    const y=Y(p),x0=Math.max(0,X0(ses.aS)),x1=Math.min(pw,X0(ses.lE)),txt=`${name} ${px(p)}`;
     if(x0>=pw||x1<=0)continue;
     // se sono fuori vista entrambi dallo stesso lato, basta il più vicino
     if(name==='Asia max'?Y(ses.lo)<TOP-2:Y(ses.hi)>TOP+ph+2)continue;
@@ -427,7 +586,7 @@ function draw(){
     const lx=Math.max(2,x0+2);cx.fillStyle=C.ink;cx.fillRect(lx,ly-8,w,16);cx.fillStyle=C.bg;cx.fillText(out+txt,lx+5,ly+.5)}
 
   // etichette delle rotture, sulla candela in cui si decidono
-  const used=[];for(const e of ses.events){const t=Math.floor((e.end-1)/tfm)*tfm,x=X(t);if(x+cw<0||x>pw)continue;
+  const used=[];for(const e of ses.events){const t=Math.floor((e.end-1)/tfm)*tfm,x=X0(t);if(x+cw<0||x>pw)continue;
     const txt=(e.dir>0?'▲ ':'▼ ')+e.kind[0].toUpperCase()+e.kind.slice(1);cx.font=`700 12px ${F}`;
     const w=cx.measureText(txt).width+12,lx=Math.min(pw-w-2,Math.max(2,x-w-2));let y=Y(e.ext)-(e.dir>0?16:-16);
     for(let i=0;i<8&&used.some(u=>Math.abs(u[1]-y)<23&&lx<u[0]+u[2]&&u[0]<lx+w);i++)y-=e.dir*24;
@@ -440,11 +599,12 @@ function draw(){
   // prezzo attuale
   if(last!==null){const y=Y(last);if(y>TOP&&y<TOP+ph){cx.fillStyle=C.ink;cx.fillRect(pw,y-9,AX,18);cx.fillStyle=C.bg;cx.font=`700 13px ${F}`;cx.textAlign='left';cx.fillText(px(last),pw+4,y+.5)}}
   {cx.fillStyle=C.mute;cx.font=`12px ${F}`;cx.textAlign='left';cx.fillText('Delta',pw+7,H-FT+(mode?13.5:20));if(mode&&cw>=40)cx.fillText('Volume',pw+7,H-FT+31)}
-  view.Y=Y;view.st=st;view.X=X;view.mid=mid;view.rh=rh;view.ph=ph;
-  panel(ses);reading()}
+  view.Y=Y;view.st=st;view.mid=mid;view.rh=rh;view.ph=ph;
+  panel(ses);who();reading()}
 
 /* ---- testi ---- */
 const verso=d=>d>0?'al rialzo':'al ribasso';
+const acc=e=>{const a=accord(e.t,e.end,e.dir);return a.tot>1?` Accordo: ${a.ok} exchange su ${a.tot} spingono nella stessa direzione.`:''};
 const riga=e=>({confermata:`Chiude a ${px(e.c)}, fuori dal range, con delta ${sgn(e.d)} once (${pct(e.d/e.v)} del volume).`,
   assorbita:`Tocca ${px(e.ext)} con delta ${sgn(e.d)} once (${pct(e.d/e.v)}), poi richiude dentro a ${px(e.c)}.`,
   debole:`${e.out?'Chiude fuori a':'Tocca '+px(e.ext)+' e chiude a'} ${px(e.c)}, ma il delta è solo ${pct(e.d/e.v)} del volume.`})[e.kind];
@@ -456,25 +616,38 @@ function panel(s){
   else if(s.phase==='pre'){h='Prima dell\'Asia';p=`Il range asiatico parte alle ${S.aS}.`}
   else if(s.phase==='nodata'){h='Range asiatico non disponibile';p=hist==='err'?'Binance non manda lo storico a questa connessione. Prova da un\'altra rete o senza VPN.':'Aspetto lo storico di Binance.'}
   else if(s.phase==='asia'){h='Range asiatico in formazione';p=`Per ora ${R}. Si chiude alle ${S.aE}.`}
-  else if(s.live){h=`Rottura ${verso(s.live.dir)} in corso`;p=`Candela delle ${hm(s.live.t)}, si decide alle ${hm(s.live.end)}. Delta per ora ${pct(s.live.v?s.live.d/s.live.v:0)} del volume.`}
-  else if(e){k=e.kind+e.dir;h=`Rottura ${verso(e.dir)} ${e.kind}`;p=`Candela delle ${hm(e.t)}. ${riga(e)}`}
+  else if(s.live){h=`Rottura ${verso(s.live.dir)} in corso`;p=`Candela delle ${hm(s.live.t)}, si decide alle ${hm(s.live.end)}. Delta per ora ${pct(s.live.v?s.live.d/s.live.v:0)} del volume.${acc(s.live)}`}
+  else if(e){k=e.kind+e.dir;h=`Rottura ${verso(e.dir)} ${e.kind}`;p=`Candela delle ${hm(e.t)}. ${riga(e)}${acc(e)}`}
   else{h=s.phase==='after'?'Nessuna rottura stamattina':'Prezzo dentro il range';
     p=s.phase==='after'?`Range asiatico ${R}. Finestra di Londra chiusa alle ${S.lE}.`
       :last!==null?`Range ${R}. Mancano ${Math.max(0,s.hi-last).toFixed(1)} $ al massimo e ${Math.max(0,last-s.lo).toFixed(1)} $ al minimo.`:`Range ${R}.`}
   if(s.cover!==undefined&&s.cover<.97&&s.phase!=='asia'&&s.hi!==null)p+=' Attenzione: mancano alcuni minuti della notte.';
   const key=k+h+p;if(key!==pk){pk=key;const g=$('sig');g.dataset.k=k;g.firstElementChild.textContent=h;g.lastElementChild.textContent=p}
-  const li=s.events.length?s.events.map(e=>`<li><span>${hm(e.t)}</span><div><b>${e.dir>0?'▲ Rialzo':'▼ Ribasso'}, ${e.kind}</b><span>${riga(e)}</span></div></li>`).reverse().join(''):'<li style="display:block"><span>Ancora nessuna.</span></li>';
+  const li=s.events.length?s.events.map(e=>`<li><span>${hm(e.t)}</span><div><b>${e.dir>0?'▲ Rialzo':'▼ Ribasso'}, ${e.kind}</b><span>${riga(e)}${acc(e)}</span></div></li>`).reverse().join(''):'<li style="display:block"><span>Ancora nessuna.</span></li>';
   if(li!==ek){ek=li;$('ev').innerHTML=li}}
+
+// pannello: quota di delta per exchange nella candela del segnale in corso
+let wk='';
+function who(){
+  const w=S.sTf*MIN,a0=Math.floor(now()/w)*w,st=Math.ceil(Math.max(0,...X.map(x=>x.start||0))/MIN)*MIN,a=st>a0&&st<now()?st:a0,z=a0+w,R=[{n:'Binance',on:live,...Core.share(mins,'binance',a,z)}];
+  for(const x of X)R.push({n:x.n,on:x.ok,no:!x.start&&(x.try||0)>1,...Core.share(mins,x.id,a,z)});
+  const V=R.filter(e=>e.on&&e.v>0),up=V.filter(e=>e.s>=.02).length,dn=V.filter(e=>e.s<=-.02).length;
+  const t=V.length<2?'Chi spinge adesso':up>dn?`Comprano in ${up} su ${V.length}`:dn>up?`Vendono in ${dn} su ${V.length}`:'Nessuno prevale';
+  const h=R.map(e=>e.on&&e.v>0?`<li><span>${e.n}</span><div class="t"><i style="${e.d>=0?'left:50%':'right:50%'};width:${Math.min(50,Math.abs(e.s)/.4*50).toFixed(1)}%;background:var(--${e.d>=0?'buy':'sell'})"></i></div><b>${pct(e.s)}</b><s>${vol(e.v)}</s></li>`
+    :`<li><span>${e.n}</span><em>${e.on?'Collegato, nessuno scambio ancora':e.no?'Non raggiungibile da questa rete':'Collegamento…'}</em></li>`).join('');
+  const p=`Delta in percentuale del volume e once scambiate, ${a>a0?`dalle ${hm(a)}: prima di allora la pagina non era aperta`:`candela delle ${hm(a)}`}.`;
+  if(t+h+p!==wk){wk=t+h+p;$('whoh').textContent=t;$('who').innerHTML=h;$('whop').textContent=p}}
 
 let selRow=null;
 function reading(){
   const el=$('read');let h;
-  if(sel!==null){const b=Core.bar(mins,sel,S.tf);
+  if(sel!==null){const b=Core.bar(mins,sel,S.tf,false,0,S.all);
     if(b){h=`<b>${hm(b.t)}–${hm(b.t+S.tf*MIN)}</b> · Delta <b>${sgn(b.d)}</b> (${pct(b.v?b.d/b.v:0)}) · Volume <b>${vol(b.v)}</b> · Max <b>${px(b.h)}</b> · Min <b>${px(b.l)}</b>`;
-      if(S.colW>=26&&complete(b)){const f=Core.bar(mins,sel,S.tf,true,step).rows,P=Core.poc(f),st=step/10;
+      if(S.colW>=26&&complete(b)){const f=Core.bar(mins,sel,S.tf,true,step,S.all).rows,P=Core.poc(f),st=step/10;
         if(P!==null)h+=` · POC <b>${px(P*st,1)}</b>`;
         const c=selRow!==null&&f.get(Math.floor(selRow/st+1e-6));
         if(c)h+=`<br>Tra ${px(Math.floor(selRow/st+1e-6)*st,1)} e ${px((Math.floor(selRow/st+1e-6)+1)*st,1)}: vendite <b>${vol(c[0])}</b>, acquisti <b>${vol(c[1])}</b>`}}}
+  if(h&&S.all){const k=X.filter(x=>xFull(x,sel,Math.min(now(),sel+S.tf*MIN))).length;h+=k===X.length?'':k?`<br>Candela con Binance e ${k} altri exchange su ${X.length}.`:'<br>Candela con i soli dati di Binance.'}
   if(!h){h='Tocca una candela per leggere i suoi numeri.'}
   if(hist==='err'&&live&&minId!==null)h+=`<br>Binance non manda lo storico a questa connessione: il footprint parte dalle ${hm(cover)}.`;
   else if(live&&minId!==null&&(gaps.length||(cover>wantFrom()&&!exhausted)))h+=`<br>Carico il dettaglio dei prezzi, per ora dalle ${hm(gaps.length?gaps[0].t1:cover)}.`;
@@ -487,7 +660,8 @@ function quality(){let a=0,b=0,n=0;const lim=Math.floor(now()/MIN)*MIN;
   if(n>=3&&b>0){const r=a/b*100;$('qual').textContent=`Controllo in corso: su ${n} minuti completi il footprint ricostruisce il ${r.toFixed(1)}% del volume ufficiale di Binance.${Math.abs(r-100)>2?' Lo scarto è alto: prendi i numeri con cautela.':''}`}}
 
 /* ---- comandi ---- */
-const mark=()=>{for(const b of $('tf').children)b.setAttribute('aria-pressed',+b.dataset.v===S.tf)};
+const mark=()=>{for(const b of $('tf').children)b.setAttribute('aria-pressed',+b.dataset.v===S.tf);for(const b of $('src').children)b.setAttribute('aria-pressed',!!+b.dataset.v===S.all)};
+$('src').onclick=e=>{const v=e.target.dataset?.v;if(v===undefined)return;S.all=v==='1';mark();offText();save();dirty=true};
 const clampOff=()=>{off=Math.max(0,Math.min(maxOff(),off));$('now').hidden=off<.5;dirty=true};
 $('tf').onclick=e=>{const v=+e.target.dataset?.v;if(!v)return;off=off*S.tf/v;S.tf=v;sel=null;exhausted=false;mark();clampOff();save()};
 function zoom(f,ax=1){const pw=view.W-AX,n=off+(1-ax)*pw/S.colW;S.colW=Math.max(8,Math.min(150,S.colW*f));off=n-(1-ax)*pw/S.colW;exhausted=false;clampOff();save()}
@@ -518,7 +692,7 @@ $('sTf').onchange=e=>{S.sTf=+e.target.value;save();dirty=true};
 $('stp').onchange=e=>{S.stp=+e.target.value;save();dirty=true};
 $('thr').onchange=e=>{const v=num(e.target.value);S.thr=v===null?S.thr:Math.max(0,Math.min(50,v));e.target.value=S.thr;save();dirty=true};
 function offText(t){$('buse').checked=S.use;$('buse').disabled=S.off===null;
-  $('srcline').textContent=S.use&&S.off!==null?`XAUUSDT ${S.off>=0?'+':'−'}${Math.abs(S.off).toFixed(2)} $, prezzi broker`:'XAUUSDT perpetual, Binance';
+  $('srcline').textContent=S.use&&S.off!==null?`Binance ${S.off>=0?'+':'−'}${Math.abs(S.off).toFixed(2)} $, prezzi broker`:S.all?'Prezzo di Binance':'XAUUSDT perpetual, Binance';
   $('offmsg').textContent=t||(S.off===null?'':`Differenza salvata: ${S.off>=0?'+':'−'}${Math.abs(S.off).toFixed(2)} $ alle ${hm(S.offAt)}. Cambia nel tempo: riallinea ogni mattina.`)}
 $('bset').onclick=()=>{const v=num($('bp').value);
   if(v===null)return offText('Scrivi un prezzo, per esempio 3641.20.');
@@ -527,7 +701,73 @@ $('bset').onclick=()=>{const v=num($('bp').value);
   S.off=d;S.offAt=now();S.use=true;$('bp').value='';save();offText();dirty=true};
 $('buse').onchange=e=>{S.use=e.target.checked;save();offText();dirty=true};
 
+/* ---- prova sullo storico ---- */
+let m5=null,m5to=0;
+async function load5(tick){
+  const step=1500*5*MIN,s0=Date.UTC(2026,0,5),to=now(),Q=[];for(let a=s0;a<to;a+=step)Q.push(a);
+  const M=new Map(),n=Q.length;let done=0;
+  const one=async a=>{for(let k=0;;k++)try{return await get(`klines?symbol=${SYM}&interval=5m&startTime=${a}&limit=1500`)}
+    catch(e){if(k>=2)throw e;await new Promise(r=>setTimeout(r,Math.max(1200*(k+1),pausedTill-now())))}};
+  const work=async()=>{while(Q.length){const a=Q.shift();for(const k of await one(a))M.set(k[0],{o:+k[1],h:+k[2],l:+k[3],c:+k[4],v:+k[5],b:+k[9]});tick(++done/n)}};
+  await Promise.all([work(),work(),work(),work()]);
+  return[M,to]}
+const fr=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2)+'R',dm=d=>new Date(d).toLocaleDateString('it-IT',{timeZone:'UTC',day:'numeric',month:'short'}),
+  opt=()=>({rr:S.rr,exit:Core.toMin(S.exit),cost:S.cost});
+const NAMES={conf:['Confermata','a favore della rottura'],fuori:['Tutte le chiusure fuori','senza guardare il delta'],deb:['Debole, chiusa fuori','a favore della rottura'],ass:['Assorbita','contro la rottura'],rien:['Tutti i rientri','contro, senza guardare il delta']};
+let btTxt='';
+function btCalc(){
+  if(!m5)return;const c=cfg(),o=opt(),{days,bad}=Core.collect(m5,c,Date.UTC(2026,0,5),m5to,o.exit),R={};
+  for(const k in NAMES)R[k]=Core.rule(m5,days,k,c.thr,o);
+  const f=R.conf,w=R.deb,v=Core.versus(f,w),few=f.n<30;
+  const h=few?'Troppo pochi casi per decidere':f.lo>0?'La rottura confermata ha guadagnato':f.hi<0?'La rottura confermata ha perso':'Nessun vantaggio dimostrato';
+  const p1=`Su ${days.length} mattine, ${f.n} rotture confermate. Risultato medio ${fr(f.avg)} a trade, con margine di errore da ${fr(f.lo)} a ${fr(f.hi)}.`;
+  const p2=f.n<20||w.n<20?'Le rotture deboli o confermate sono troppo poche per dire se il delta aiuta.'
+    :v.lo>0?`Il delta aiuta: le confermate rendono ${fr(v.d)} più delle deboli.`
+    :v.hi<0?`Il delta peggiora le cose: le confermate rendono ${fr(v.d)} rispetto alle deboli.`
+    :`Il delta non aggiunge un vantaggio misurabile: la differenza tra confermate e deboli è ${fr(v.d)}, dentro il margine di errore.`;
+  const[a,b,d]=$('btv').children;a.textContent=h;b.textContent=p1;d.textContent=p2;
+  // regole, con margine di errore sulla stessa scala
+  const m=Math.max(.3,...Object.values(R).filter(r=>r.n>1).map(r=>Math.max(Math.abs(r.lo),Math.abs(r.hi)))),q=x=>50+Math.max(-1,Math.min(1,x/m))*50;
+  $('rls').innerHTML='<div class="rl h"><span style="text-align:start">Regola</span><span>Trade</span><span>Vinti</span><span>Media</span></div>'+Object.entries(R).map(([k,r])=>`<div class="rl"><b>${NAMES[k][0]}<br><span style="font-weight:400;color:var(--mute);font-size:14px">${NAMES[k][1]}</span></b><span>${r.n}</span><span>${r.n?Math.round(r.win*100)+'%':'–'}</span><span><b>${r.n?fr(r.avg):'–'}</b></span>${r.n>1?`<div class="w"><u style="left:50%"></u><i style="left:${q(r.lo)}%;width:${q(r.hi)-q(r.lo)}%"></i><b style="left:${q(r.avg)}%"></b></div>`:''}</div>`).join('');
+  btDays=days;btR=R;equity();
+  // soglie: si scelgono sui primi due terzi, si giudicano sull'ultimo terzo
+  const T=Core.thresholds(m5,days,[0,.025,.05,.075,.1,.15],o),B=T.best,pc=t=>+(t*100).toFixed(1)+'%';
+  $('thp').textContent=!B?'Servono più casi per scegliere una soglia.':`Sui mesi fino al ${dm(T.split-Core.DAY)} la migliore è ${pc(B.t)} (${fr(B.a.avg)}). Nei mesi dopo, che non ha visto, ha fatto ${B.b.n?fr(B.b.avg)+' su '+B.b.n+' trade':'nessun trade'}. ${B.b.n<15?'Sono pochi per fidarsi.':B.b.avg>0&&B.b.lo>0?'Ha tenuto anche lì.':B.b.avg>0?'È rimasta positiva, ma dentro il margine di errore.':'Non ha tenuto: sceglierla sarebbe adattarsi al passato.'}`;
+  $('tht').innerHTML=`<table><tr><th>Delta minimo</th><th>Trade</th><th>Primi mesi</th><th>Trade</th><th>Ultimi mesi</th></tr>${T.rows.map(r=>`<tr class="${r===B?'on':''}"><td>${pc(r.t)}</td><td>${r.a.n}</td><td>${r.a.n?fr(r.a.avg):'–'}</td><td>${r.b.n}</td><td>${r.b.n?fr(r.b.avg):'–'}</td></tr>`).join('')}</table>`;
+  const tb=$('thb');tb.hidden=!B||Math.abs(B.t-c.thr)<1e-9||!(B.a.avg>0&&B.b.avg>0);if(B){tb.textContent=`Usa ${pc(B.t)} nella pagina`;tb.onclick=()=>{S.thr=+(B.t*100).toFixed(1);$('thr').value=S.thr;save();dirty=true;btCalc()}}
+  $('btn2').textContent=`Periodo: ${days.length?dm(days[0].d)+' – '+dm(days.at(-1).d):'nessuno'}. Esclusi i weekend${bad?` e ${bad} mattine con dati incompleti`:''}. Non esclude festivi e giorni di notizie. Il delta è quello del solo perpetual Binance.`;
+  btTxt=['FOOTPRINT ORO, prova sullo storico',`Asia ${S.aS}-${S.aE}, Londra fino ${S.lE}, segnale ${S.sTf}m, delta minimo ${S.thr}%`,`Obiettivo ${S.rr||'nessuno'}, uscita ${S.exit}, costo ${S.cost}$. Mattine ${days.length}, scartate ${bad}`,
+    ...Object.entries(R).map(([k,r])=>`${NAMES[k][0]}: n ${r.n}, vinti ${Math.round(r.win*100)}%, media ${fr(r.avg)} [${fr(r.lo)}; ${fr(r.hi)}], somma ${fr(r.sum)}, calo max ${r.dd.toFixed(1)}R`),
+    `Confermate meno deboli: ${fr(v.d)} [${fr(v.lo)}; ${fr(v.hi)}]`,...T.rows.map(r=>`Soglia ${pc(r.t)}: primi n ${r.a.n} ${fr(r.a.avg)}, ultimi n ${r.b.n} ${fr(r.b.avg)}`)].join('\n');
+  $('btr').hidden=false}
+let btDays=[],btR=null;
+function equity(){
+  const sv=$('eq'),W=sv.clientWidth,H=230;if(!btR||!W||!btDays.length)return;
+  const path=k=>{let c=0,i=0;const t=btR[k].tr;return btDays.map(g=>{if(i<t.length&&t[i].d===g.d)c+=t[i++].r;return c})};
+  const A=path('conf'),B=path('fuori'),all=[...A,...B,0],hi=Math.max(...all),lo=Math.min(...all),pad=(hi-lo)*.08||1,n=btDays.length;
+  const PL=44,PR=8,x=i=>PL+(W-PL-PR)*(n>1?i/(n-1):0),y=v=>12+(H-40)*(1-(v-lo+pad)/(hi-lo+2*pad)),ln=a=>a.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join('');
+  const raw=(hi-lo)/4||1,mag=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].find(k=>k*mag>=raw)*mag;let g='';
+  for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)g+=`<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v)<1e-9?'#a9adb3':'#34373b'}"/><text x="${PL-7}" y="${y(v)+4}" text-anchor="end">${Math.abs(v)<1e-9?0:(v>0?'+':'−')+ +Math.abs(v).toFixed(1)}R</text>`;
+  let pm=-1;btDays.forEach((d,i)=>{const m=new Date(d.d).getUTCMonth();if(m!==pm){if(pm>=0&&(m%(W<520?3:2)===0)&&x(i)<W-24)g+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle">${new Date(d.d).toLocaleDateString('it-IT',{timeZone:'UTC',month:'short'})}</text>`;pm=m}});
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  sv.innerHTML=`<g fill="#a9adb3" font-size="12">${g}</g><path d="${ln(B)}" fill="none" stroke="#a9adb3" stroke-width="2"/><path d="${ln(A)}" fill="none" stroke="#f1f1ee" stroke-width="2.5"/><line id="eqx" y1="12" y2="${H-28}" stroke="#f1f1ee" stroke-dasharray="2 3" visibility="hidden"/>`;
+  const say=i=>{$('eqr').innerHTML=`${i===n-1?'Alla fine':dm(btDays[i].d)}: <b style="color:var(--ink)">confermate ${fr(A[i])}</b> (linea chiara), tutte le chiusure fuori ${fr(B[i])} (linea grigia).`};say(n-1);
+  sv.onpointermove=sv.onpointerdown=e=>{const i=Math.max(0,Math.min(n-1,Math.round((e.clientX-sv.getBoundingClientRect().left-PL)/(W-PL-PR)*(n-1)))),l=$('eqx');l.setAttribute('x1',x(i));l.setAttribute('x2',x(i));l.setAttribute('visibility','visible');say(i)};
+  sv.onpointerleave=()=>{$('eqx').setAttribute('visibility','hidden');say(n-1)}}
+$('bto').onclick=()=>{$('bt').showModal();if(m5)btCalc()};$('btx').onclick=()=>$('bt').close();
+$('bt').onclick=e=>{if(e.target===$('bt'))$('bt').close()};
+$('btgo').onclick=async()=>{const g=$('btgo'),s=$('bts');g.disabled=true;btBusy=true;
+  try{[m5,m5to]=await load5(q=>{s.textContent=`Scarico lo storico: ${Math.round(q*100)}%`});
+    s.textContent=`Storico caricato: ${m5.size.toLocaleString('it-IT')} candele da 5 minuti dal ${dm([...m5.keys()].reduce((a,b)=>b<a?b:a,Infinity))}.`;g.textContent='Aggiorna lo storico';btCalc()}
+  catch{s.textContent=now()<pausedTill?'Binance chiede di rallentare: riprova tra un minuto.':'Binance non manda lo storico a questa connessione. Prova da un\'altra rete o senza VPN.'}
+  g.disabled=false;btBusy=false};
+$('oRR').onchange=e=>{S.rr=+e.target.value;save();btCalc()};
+$('oX').onchange=e=>{if(!e.target.value||Core.toMin(e.target.value)<=Core.toMin(S.lE))return e.target.value=S.exit;S.exit=e.target.value;save();btCalc()};
+$('oC').onchange=e=>{const v=num(e.target.value);S.cost=v===null?S.cost:Math.max(0,Math.min(20,v));e.target.value=S.cost;save();btCalc()};
+$('btc').onclick=async()=>{const b=$('btc');try{await navigator.clipboard.writeText(btTxt);b.textContent='Copiati'}catch{b.textContent='Copia non riuscita'}setTimeout(()=>b.textContent='Copia i risultati',2000)};
+
 /* ---- avvio ---- */
+$('oRR').value=S.rr;$('oX').value=S.exit;$('oC').value=S.cost;
 for(const i of['aS','aE','lE','thr'])$(i).value=S[i];$('sTf').value=S.sTf;$('stp').value=S.stp;mark();offText();
 const ro=new ResizeObserver(size);ro.observe($('wrap'));size();document.fonts?.ready.then(()=>dirty=true);
 let lp=0,shown='';
@@ -539,10 +779,12 @@ setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines()},30000);
 setInterval(()=>{quality();if(live&&now()-lastMsg>45000)restart();
   const old=now()-50*36e5;for(const t of mins.keys())if(t<old)mins.delete(t)},5000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&now()-lastMsg>12000)restart()});
-addEventListener('online',restart);
-klines();open();
-window.__fp={mins,S,Core,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(now()-lastMsg>12000)restart();
+  for(const x of X)if(!x.ws||now()-x.msg>30000){const w=x.ws;if(w){xAgain(x);try{w.close()}catch{}}x.try=0;xOpen(x)}});
+addEventListener('online',()=>{restart();for(const x of X)if(!x.ok)xOpen(x)});
+klines();open();X.forEach(xOpen);
+new ResizeObserver(()=>equity()).observe($('eq'));
+window.__fp={mins,S,Core,X,accord,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
 }
 </script>
 </body>

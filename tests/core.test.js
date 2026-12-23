@@ -34,4 +34,32 @@ s=Core.session(build([{h:3650,l:3640,c:3649,s:.2}]),cfg,day+8*36e5+10*M);assert.
 s=Core.session(build([]),cfg,day+4*36e5);assert.equal(s.phase,'asia');
 s=Core.session(build([],U(2026,11,26)),cfg,U(2026,11,26,10));assert.equal(s.phase,'weekend');
 s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
+
+// ---- altri exchange ----
+// riallineamento: un exchange che quota 3.2 $ sopra finisce sulle righe di Binance
+{const x={id:'okx',n:'OKX'};let y;for(let i=0;i<200;i++)y=Core.align(x,3643.2+(i%2?.05:-.05),3640,i*500);assert(Math.abs(y-3640)<.12,'align '+y);assert.equal(x.n,'OKX');
+ const z=new Map([[0,{o:1,h:1,l:1,c:1,v:10,b:6,cells:new Map([[100,[4,6]]]),x:{okx:[5,1],gate:[2,2]},xc:new Map([[100,[4,1]],[101,[0,2]]])}]]);
+ let b=Core.bar(z,0,1,true,1);assert.deepEqual([b.v,b.d],[10,2]);assert.deepEqual([...b.rows],[[100,[4,6]]]);
+ b=Core.bar(z,0,1,true,1,true);assert.deepEqual([b.v,b.d],[17,1]);assert.deepEqual([...b.rows],[[100,[8,7]],[101,[0,2]]]);
+ assert.deepEqual(Core.share(z,'okx',0,M),{v:5,d:-3,s:-.6});assert.equal(Core.share(z,'binance',0,M).d,2);assert.equal(Core.share(z,'bybit',0,M).v,0)}
+// ---- prova sullo storico ----
+{const T=day+8*36e5,e={t:T,end:T+15*M,dir:1,c:3647,h:3648,l:3643,out:true,share:.1},o={rr:2,exit:1080,cost:0};
+ const mk=L=>new Map(L.map((x,i)=>[e.end+i*5*M,{o:x[0],h:x[1],l:x[2],c:x[3]}]));
+ // rischio 4: obiettivo 3655, stop 3643
+ assert.equal(Core.simulate(mk([[3647,3650,3646,3649],[3649,3656,3648,3655]]),e,1,o),2);
+ assert.equal(Core.simulate(mk([[3647,3650,3642,3649]]),e,1,o),-1);
+ assert.equal(Core.simulate(mk([[3647,3656,3642,3649]]),e,1,o),-1);                 // stesso intervallo: stop
+ assert.equal(Core.simulate(mk([[3641,3642,3640,3641]]),e,1,o),-1.5);               // salto oltre lo stop
+ assert.equal(Core.simulate(mk([[3647,3650,3646,3649]]),e,1,o),.5);                 // uscita a orario
+ assert.equal(Core.simulate(mk([[3647,3650,3646,3649]]),e,1,{...o,cost:.4}),.4);    // costo
+ assert.equal(Core.simulate(mk([[3647,3647,3644,3645]]),e,-1,o),2);                 // contro: rischio 1, obiettivo 3645
+ assert.equal(Core.simulate(mk([]),{...e,end:day+18*36e5},1,o),null);
+ const st=Core.stats([1,-1,2,-1]);assert.equal(st.avg,.25);assert.equal(st.win,.5);assert.equal(st.dd,1);assert(Math.abs(st.sd-1.5)<1e-12);
+ // raccolta: stesse etichette della sessione dal vivo, weekend esclusi, giornata non finita esclusa
+ const m5=new Map(),mk5=(d,brk)=>{for(let i=0;i<288;i++){const t=d+i*5*M-36e5;m5.set(t,{o:3640,h:3642,l:3638,c:3640,v:50,b:25})}
+   if(brk){const t=d+8*36e5;m5.set(t,{o:3640,h:3644,l:3640,c:3643,v:50,b:40});m5.set(t+5*M,{o:3643,h:3645,l:3643,c:3644,v:50,b:40});m5.set(t+10*M,{o:3644,h:3646,l:3644,c:3646,v:50,b:40});
+     for(let i=3;i<60;i++)m5.set(t+i*5*M,{o:3646,h:3646+i,l:3645,c:3646+i,v:50,b:30})}};
+ const lun=U(2026,11,14);for(let i=0;i<9;i++)mk5(lun+i*864e5,i%2===0);
+ const g=Core.collect(m5,cfg,lun,lun+8*864e5+12*36e5,1080);assert.equal(g.days.length,6);assert.equal(g.bad,0);
+ const r=Core.rule(m5,g.days,'conf',.05,o);assert.equal(r.n,3);assert.equal(r.avg,2);assert.equal(Core.rule(m5,g.days,'conf',.9,o).n,0);assert.equal(Core.rule(m5,g.days,'deb',.9,o).n,3);assert.equal(Core.rule(m5,g.days,'fuori',.9,o).n,3)}
 console.log('core ok');
