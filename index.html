@@ -1593,14 +1593,17 @@ function pick(k){tool=k;work=null;dsel=null;DR=DR.filter(d=>d.k!=='m');for(const
   bar2();dirty=true}
 $('pb').onclick=()=>{const o=document.body.classList.toggle('dt');$('pb').setAttribute('aria-expanded',o);if(o&&tool)pick(null),document.body.classList.add('dt'),$('pb').setAttribute('aria-expanded',true)};
 $('dt').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(k)pick(tool===k?null:k)};
+// rettangolo e misura prendono candele intere: il lato sinistro sta all'inizio della candela, il destro alla fine
+const whole=d=>d.k==='r'||d.k==='m',side2=(q,o)=>q.t0>=o?q.t0+view.tfm:q.t0;
+function pair(d,q){if(whole(d)){const A=d.A??=d.a.t-view.tfm/2;d.a.t=q.t0>=A?A:A+view.tfm;d.b={t:q.t0>=A?q.t0+view.tfm:q.t0,p:q.p}}else d.b={t:q.t,p:q.p}}
 const mk=(k,o)=>({id:now().toString(36)+Math.random().toString(36).slice(2,6),k,...o});
-function drawDown(x,y){const q=snap(x,y);if('trfm'.includes(tool)){if(work)work.b={t:q.t,p:q.p};else work=mk(tool,{a:{t:q.t,p:q.p},b:{t:q.t,p:q.p},fresh:true})}else work=one(q);overlay()}
+function drawDown(x,y){const q=snap(x,y);if('trfm'.includes(tool)){if(work)pair(work,q);else{work=mk(tool,{a:{t:q.t,p:q.p},b:{t:q.t,p:q.p},fresh:true});pair(work,q)}}else work=one(q);overlay()}
 function one(q){if(tool==='h')return mk('h',{p:q.p});if(tool==='v')return mk('v',{t:q.t0});
   const d=Math.max(.5,Math.round(view.ph/view.rh*view.st*.11*2)/2),z=tool==='L'?1:-1,room=(view.pw-Xt(q.t0))/view.cw-.25,rr=S.rr||2;let n=Math.max(2,Math.round(view.pw/view.cw*.4));if(room>=1.5)n=Math.min(n,room);return mk(tool,{t0:q.t0,t1:q.t0+n*view.tfm,e:q.p,s:rnd(q.p-z*d),g:rnd(q.p+z*d*rr)})}
-function drawMove(x,y){if(!work)return;const q=snap(x,y);if(work.a)work.b={t:q.t,p:q.p};else work={...one(q),id:work.id};overlay()}
+function drawMove(x,y){if(!work)return;const q=snap(x,y);if(work.a)pair(work,q);else work={...one(q),id:work.id};overlay()}
 function drawUp(x,y,n){if(!work)return;if(work.a&&work.fresh&&n<=10){work.fresh=false;bar2('Ora tocca il secondo punto');return overlay()}   // un tocco solo: aspetta il secondo
-  if(work.a&&work.a.t===work.b.t&&work.a.p===work.b.p){work=null;return overlay()}
-  delete work.fresh;const d=work;work=null;DR.push(d);tool=null;for(const b of $('dt').querySelectorAll('button'))b.setAttribute('aria-pressed',false);cv.classList.remove('tool');dsel=d.id;saveD();bar2();dirty=true}
+  if(work.a&&(work.a.p===work.b.p&&(whole(work)||work.a.t===work.b.t))&&!(work.k==='m'&&Math.abs(work.a.t-work.b.t)>view.tfm)){work=null;return overlay()}
+  delete work.fresh;delete work.A;const d=work;work=null;DR.push(d);tool=null;for(const b of $('dt').querySelectorAll('button'))b.setAttribute('aria-pressed',false);cv.classList.remove('tool');dsel=d.id;saveD();bar2();dirty=true}
 const desel=()=>{dsel=null;DR=DR.filter(d=>d.k!=='m');bar2();dirty=true};
 function del(id){const i=DR.findIndex(d=>d.id===id);if(i<0)return;const[d]=DR.splice(i,1);dsel=null;saveD();dirty=true;if(d.k==='m')return bar2();lost=[d,i];bar2('Disegno eliminato','undo');clearTimeout(del.t);del.t=setTimeout(()=>{lost=null;if(!tool&&!dsel)bar2()},6000)}
 // punti da trascinare di ogni disegno
@@ -1625,7 +1628,7 @@ function editMove(x,y){const{d,o,part}=G,q=snap(x,y);
   else if(part==='p')d.p=q.p;else if(part==='t')d.t=q.t0;
   else if(isP(d)){const z=sd(d),lim=(v,a)=>z*a>0?Math.max(v,d.e+.1):Math.min(v,d.e-.1);if(part==='t1')d.t1=Math.max(d.t0+view.tfm,q.t0+view.tfm);else if(part==='g')d.g=rnd(lim(q.p,1));else if(part==='s')d.s=rnd(lim(q.p,-1));
     else{const lo=Math.min(d.s,d.g)+.1,hi=Math.max(d.s,d.g)-.1;d.e=rnd(Math.max(lo,Math.min(hi,q.p)));d.t0=Math.min(q.t0,d.t1-view.tfm)}}
-  else if(part==='a'||part==='b')d[part]={t:q.t,p:q.p};else{d[part[0]].t=q.t;d[part[1]].p=q.p}
+  else{const T=part[0],U=part==='ab'||part==='ba'?part[1]:part,W=T==='a'?'b':'a';d[T].t=whole(d)?side2(q,Math.min(d[W].t,o[T].t>o[W].t?d[W].t:d[W].t-1)):q.t;d[U].p=q.p}
   delete d.out;bar2();overlay()}
 function endEdit(){saveD();dirty=true}
 // esito: quando è deciso resta scritto, perché i minuti vecchi si perdono dopo due giorni
