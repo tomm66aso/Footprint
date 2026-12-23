@@ -50,6 +50,14 @@ Perpetual sull'oro. Non è il future GC del COMEX e non è lo spot del broker. P
 
 Gli altri quattro exchange si contano da quando si apre la pagina. Prima di sommarli, i loro prezzi vengono riallineati a Binance con la differenza media degli ultimi 30 secondi circa. BingX è escluso apposta: dichiara volumi enormi con pochissime posizioni aperte.
 
+## Movimento e disegni sul footprint
+
+- Il grafico si trascina in ogni direzione, anche oltre l'ultima candela. Due dita allargano tempo e prezzo, trascinando la scala dei prezzi si stringe o si allarga, "Auto" la rimette a misura. Con il mouse: rotella per il tempo, rotella sulla scala (o con Maiusc) per il prezzo.
+- Strumenti: linea orizzontale, verticale, di tendenza, rettangolo, long, short, misura, Fibonacci. Le ancore si agganciano a massimi e minimi della candela e al range asiatico entro 7 pixel.
+- **Rettangolo e misura**: once scambiate e delta nel riquadro (solo Binance). Dove gli scambi non sono caricati il volume del minuto è distribuito sui prezzi toccati.
+- **Long e short**: lotti = rischio in dollari / (distanza dello stop × 100 once). L'esito parte dal minuto in cui il prezzo passa dall'entrata, si giudica dal minuto dopo; se stop e obiettivo cadono nello stesso minuto vale lo stop. Lo storico al minuto dura circa due giorni: l'esito deciso resta salvato.
+- I disegni stanno nel browser (`localStorage`, chiave `footprint-oro-disegni`), non passano da un dispositivo all'altro. Si vedono anche in Oggi e Ordini.
+
 ## Livelli, posizioni aperte, liquidazioni
 
 - **POC della notte**: stimato dalle candele da 1 minuto, distribuendo il volume di ogni minuto sui prezzi toccati.

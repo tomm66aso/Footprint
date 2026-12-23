@@ -143,4 +143,19 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  assert.equal(Core.ivFor(ch,now,2*36e5),.2);const h=20*36e5,g=Core.ivFor(ch,now,h);assert(g>.2&&g<.3);const a=ch[0].t-now,b=ch[1].t-now,w=.04*a+(.256**2*b-.04*a)*(h-a)/(b-a);assert(Math.abs(g-Math.sqrt(w/h))<1e-9);assert.equal(Core.ivFor([],now,h),null);
  assert(Math.abs(Core.move(3600,.25,D)-3600*.25/Math.sqrt(365))<1e-9);
  assert.deepEqual(Core.strikes(ch,now,3*D),[{k:3560,c:5,p:7},{k:3568,c:2,p:0},{k:3580,c:1,p:0}])}
+// ---- disegni ----
+{const k=(o,h,l,c)=>({o,h,l,c,v:10,b:6,cells:new Map([[Math.floor(l*10),[4,0]],[Math.floor(h*10),[0,6]]])});
+ const m=new Map([[0,k(100,101,99,100.5)],[M,k(100.5,103,100,102)],[2*M,k(102,106,101,105)],[3*M,k(105,105,94,95)]]);
+ const L={side:1,e:100,s:97,g:105.5,t0:0};
+ let q=Core.track(m,L,10*M);assert.deepEqual([q.st,q.f,q.t],['target',0,2*M]);assert(Math.abs(q.r-5.5/3)<1e-9);
+ assert.deepEqual((q=Core.track(m,{...L,g:110},10*M),[q.st,q.t,q.r]),['stop',3*M,-1]);
+ assert.equal(Core.track(m,{...L,g:110,s:90},10*M).st,'aperta');assert(Math.abs(Core.track(m,{...L,g:110,s:90},10*M).r+.5)<1e-9);
+ assert.equal(Core.track(m,{...L,e:120,s:119,g:125},10*M).st,'attesa');assert.equal(Core.track(m,{...L,t0:50*M},10*M).st,'attesa');assert.equal(Core.track(new Map(),L,M).st,'vuoto');
+ q=Core.track(m,{side:-1,e:105,s:107,g:96,t0:2*M},10*M);assert.deepEqual([q.st,q.t,q.r],['target',3*M,4.5]);
+ // stop e obiettivo nello stesso minuto: vale lo stop. Prezzo che salta oltre l'entrata tra due minuti: entrata presa
+ assert.equal(Core.track(new Map([[0,k(100,100,100,100)],[M,k(100,110,90,100)]]),{side:1,e:100,s:95,g:105,t0:0},M).st,'stop');
+ assert.equal(Core.track(new Map([[0,k(100,100.2,99.9,100)],[M,k(103,104,102,103)]]),{side:1,e:101,s:95,g:110,t0:0},M).f,M);
+ assert.deepEqual(Core.box(m,0,2*M,99,101.2,()=>true),{v:14,d:-2});assert.equal(Core.box(m,M,2*M,0,500,()=>true).v,10);
+ assert(Math.abs(Core.lots(100,5)-.2)<1e-12);assert.equal(Core.lots(100,0),0);
+ assert.equal(Core.segDist(0,5,-10,0,10,0),5);assert.equal(Core.segDist(13,4,-10,0,10,0),5)}
 console.log('core ok');
