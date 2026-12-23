@@ -113,7 +113,9 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  const q=Core.zones(m,5,5,0,19*M,()=>true);assert.equal(q.length,1);assert.deepEqual([q[0].side,q[0].lo,q[0].hi,q[0].t,q[0].end],[1,3600.5,3603,5*M,12*M]);
  assert.equal(Core.zones(m,5,5,0,19*M,()=>false).length,0)}
 // scala della heatmap: le righe normali restano sul fondo, i muri arrivano in cima
-{const v=[...Array(500)].map((_,i)=>40+i%30);v.push(900,1400);const a=Core.scale(v,1),b=Core.scale(v,2);assert(a.lo>55&&a.lo<110);assert(a.hi>=500);assert(b.lo>a.lo);assert.equal(Core.scale([],1),null);
+{const v=[...Array(500)].map((_,i)=>40+i%30);v.push(900,1400);const a=Core.scale(v,1),b=Core.scale(v,2);const f=(x,z)=>x<z.cut?0:Math.log(x/z.lo)/Math.log(z.hi/z.lo);assert(f(69,a)<.25);assert(f(900,a)>=1);assert.equal(f(65,b),0);assert.equal(b.hi,a.hi);
+ // libro vero del 23 dicembre: riga tipica 77 once, muri da 250 a 450
+ const w=[...Array(1000)].map((_,i)=>i<720?30+i*.115:i<930?113+(i-720)*.6:239+(i-930)*3),c1=Core.scale(w,1);assert(f(77,c1)<=0);assert(f(300,c1)>.7);assert.equal(Core.scale([],1),null);
  // letture centrate su prezzi diversi: la stessa riga di prezzo finisce sulla stessa riga
  const n=11,A=new Uint16Array(n),B=new Uint16Array(n);A[5]=100;B[4]=200;const c=Core.blend([{t:1,d:2,c0:100,p:1,n:3,v:A},{t:3,d:2,c0:101,p:2,n:2,v:B}],n);assert.equal(c.v[5],150);assert.deepEqual([c.t,c.d,c.c0,c.p,c.n],[3,4,100,2,2])}
 console.log('core ok');

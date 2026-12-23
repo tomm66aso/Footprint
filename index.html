@@ -480,8 +480,9 @@ const Core=(()=>{
   // scambio aggressivo: se colpisce un muro, lo consuma
   function hitWall(st,p,q,sell,t){const w=st.get((sell?'b':'a')+row(p));if(w)w.H.push([t,q])}
 
-  // scala della heatmap: sotto lo resta il fondo, a hi il colore è pieno. Logaritmica: un muro vale decine di volte una riga normale
-  function scale(vals,level){if(!vals.length)return null;const v=[...vals].sort((a,b)=>a-b),md=v[v.length>>1],hi=Math.max(v[Math.floor(v.length*.997)],12*md),lo=md*[.7,1.8,4.5][level];return{lo,hi:Math.max(hi,lo*4)}}
+  // scala della heatmap, presa dalle righe che si vedono: da lo (fondo) a hi (colore pieno), logaritmica. Sotto cut la riga resta spenta
+  function scale(vals,level){if(!vals.length)return null;const v=[...vals].sort((a,b)=>a-b),P=x=>v[Math.floor(v.length*x)],lo=Math.max(.01,P(level?.72:.3));
+    return{lo,hi:Math.max(P(.992),P(.72)*2.2,P(.5)*2.5),cut:level===2?P(.93):0}}
   // media di più letture, anche se centrate su prezzi diversi
   function blend(L,n){const c0=L[0].c0,s=new Float64Array(n);for(const c of L){const d=c0-c.c0;for(let i=0;i<n;i++){const j=i+d;if(j>=0&&j<n)s[i]+=c.v[j]}}
     return{t:L.at(-1).t,d:L.reduce((a,c)=>a+c.d,0),c0,p:L.at(-1).p,n:L.at(-1).n,v:Uint16Array.from(s,x=>Math.round(x/L.length))}}
@@ -1053,10 +1054,10 @@ function heat(){
     for(let j=0,k=z;j<nr;j++){let a=0;for(let i=0;i<fr;i++,k++)if(k>=0&&k<HN)a+=c.v[k];sum[b*nr+j]+=a}}
   const vals=[];for(let b=0;b<nb;b++)if(cnt[b])for(let j=0;j<nr;j++){const v=sum[b*nr+j]/=cnt[b];if(v>0&&(b*nr+j)%5===0)vals.push(v)}
   const sc=Core.scale(vals,S.hc);
-  if(sc){hsc=hsc?{lo:hsc.lo+(sc.lo-hsc.lo)*.25,hi:hsc.hi+(sc.hi-hsc.hi)*.25}:sc;const ll=Math.log(hsc.lo),kk=255/(Math.log(hsc.hi)-ll);
+  if(sc){hsc=hsc?{lo:hsc.lo+(sc.lo-hsc.lo)*.25,hi:hsc.hi+(sc.hi-hsc.hi)*.25,cut:hsc.cut+(sc.cut-hsc.cut)*.25}:sc;const ll=Math.log(hsc.lo),kk=255/(Math.log(hsc.hi)-ll);
     const im=new ImageData(nb,nr);let nx=-1;
     for(let b=nb-1,pv;b>=0;b--){let s=b;if(cnt[b])nx=b;else if(nx>=0&&(nx-b)*bt<=dur1[nx]*1.5+bt)s=nx;else{for(pv=b;pv>=0&&!cnt[pv]&&(b-pv)*bt<5000;)pv--;if(pv<0||!cnt[pv])continue;s=pv}   // una lettura vale per il tempo che copre, oltre resta vuoto
-      for(let j=0;j<nr;j++){const v=sum[s*nr+j],q=v>0?Math.max(0,Math.min(255,Math.round((Math.log(v)-ll)*kk)))*4:0,o=((nr-1-j)*nb+b)*4;im.data[o]=LUT[q];im.data[o+1]=LUT[q+1];im.data[o+2]=LUT[q+2];im.data[o+3]=255}}
+      for(let j=0;j<nr;j++){const v=sum[s*nr+j],q=v>0&&v>=hsc.cut?Math.max(0,Math.min(255,Math.round((Math.log(v)-ll)*kk)))*4:0,o=((nr-1-j)*nb+b)*4;im.data[o]=LUT[q];im.data[o+1]=LUT[q+1];im.data[o+2]=LUT[q+2];im.data[o+3]=255}}
     off2.width=nb;off2.height=nr;off2.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(off2,0,0,pw,ph)}
   // libro alla fine del grafico: barre per prezzo, rosse in vendita e blu in acquisto
   const lc=CO.at(-1),bs={5:2,10:5,20:10,40:20}[R]*(ph/({5:50}[R]||40)<8?2:1);   // decimi di dollaro per barra

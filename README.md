@@ -54,7 +54,7 @@ Si apre dalla linguetta in alto o con `#ordini` in fondo all'indirizzo. I libri 
 
 - Gate è escluso: tiene blocchi quasi uguali, tra 800 e 1300 once, ogni 2 $, che coprirebbero tutto il resto.
 - Bitget è escluso: il canale dal vivo mostra 200 livelli, circa 5 $ attorno al prezzo, e i blocchi grossi si spostano ogni pochi secondi (letture del 23 dicembre 2026). Creerebbe muri finti e una fascia più chiara solo vicino al prezzo.
-- **Heatmap**: letture a passi di 0.1 $ fino a 40 $ sopra e sotto il prezzo (sul grafico le righe si uniscono quando sarebbero più sottili di 3 pixel), somma dei tre exchange, con i prezzi riallineati a Binance. Scala logaritmica: il fondo è un multiplo della riga tipica (0.7, 1.8 o 4.5 volte secondo Tutti, Medi, Solo grossi).
+- **Heatmap**: letture a passi di 0.1 $ fino a 40 $ sopra e sotto il prezzo (sul grafico le righe si uniscono quando sarebbero più sottili di 3 pixel), somma dei tre exchange, con i prezzi riallineati a Binance. Scala logaritmica presa dalle righe visibili: il colore parte dal 28% più grande (Medi) o dal 70% (Tutti) e arriva pieno all'1% più grande. Solo grossi tiene i colori di Medi e mostra il 7% più grande.
 - **Cerchi e barre in basso**: once scambiate, comprate e vendute a mercato. Prima dell'apertura della pagina c'è solo Binance.
 - **Barre a destra**: libro all'istante in cui finisce il grafico.
 - **Muro**: in un solo exchange, almeno 6 volte la sua riga tipica e almeno 20 once, fermo da almeno un minuto.
