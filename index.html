@@ -219,7 +219,7 @@ dialog header h2{font-size:20px;line-height:1.2}
     <svg id="ntg" class="mini" height="96" role="img" aria-label="Ampiezza del range asiatico nelle ultime mattine"></svg><div class="lab"><span id="ntr"></span></div>
   </section>
   <section class="og">
-    <h3>Movimento atteso oggi</h3>
+    <h3>Quanto si muove oggi</h3>
     <dl id="em" class="dl"></dl><p id="emp" style="margin-top:8px;font-size:14px"></p>
   </section>
   <section class="og">
@@ -1324,7 +1324,8 @@ const cone=t=>IV0&&IV0.d===day0()&&open0()!==null?Core.move(open0(),IV0.iv,t-day
 const gapX=()=>CH&&CH.length&&last!==null?Math.round(last-CH[0].F):0;            // distanza tra l'oro tokenizzato di Bybit e il perpetual di Binance
 function oggi(){
   const{W,H:HH}=view,g=tx,wide=W>640;g.font=`700 13px ${F}`;const ax=last===null?58:Math.max(58,Math.ceil(g.measureText(px(last)).width)+10),bw=wide?128:62,pw=W-ax-bw,TP=26,FTH=24,ph=HH-FTH-TP;
-  g.fillStyle=C.bg;g.fillRect(0,0,W,HH);const ses=Core.session(mins,cfg(),now()),lev=levels(ses);panel(ses);ladder(ses,lev);notte(ses);atteso();dati();opzioni();fondi();
+  g.fillStyle=C.bg;g.fillRect(0,0,W,HH);let ses=Core.session(mins,cfg(),now());const lev=levels(ses);panel(ses);ladder(ses,lev);notte(ses);atteso();dati();opzioni();fondi();
+  if(ses.aS<day0()){const T=Core.trade(now()),c=cfg();ses={...ses,aS:Core.at(T,c.aS),aE:Core.at(T,c.aE),lE:Core.at(T,c.lE),hi:null,lo:null}}   // tra le 23:00 e mezzanotte la notte da disegnare è la prossima
   if(last===null||ph<80)return;$('msg').hidden=true;
   const a=day0(),z=a+864e5,Xh=t=>(t-a)/864e5*pw,p0=open0()??last,sg=cone(z),P=[[a,p0]];let hi=Math.max(p0,last),lo=Math.min(p0,last);
   for(let m=a;m<now();m+=MIN){const k=mins.get(m);if(!k||k.c===undefined)continue;P.push([Math.min(now(),m+MIN),k.c]);hi=Math.max(hi,k.h);lo=Math.min(lo,k.l)}
@@ -1387,9 +1388,9 @@ function mini(id,rid,D,kind,say,y0){
 const ink=t=>`<b style="color:var(--ink);font-weight:600">${t}</b>`;
 function notte(s){
   if(!PAST||!PAST.asia.length){put3('ntp',hist==='err'?'Binance non manda lo storico a questa connessione.':'Aspetto lo storico di Binance.');$('ntg').toggleAttribute('hidden',true);return}
-  const A=PAST.asia.slice(-22),V=A.map(d=>d.r),m=Core.median(V),r=s.hi!==null&&s.phase!=='weekend'?s.hi-s.lo:null,n=V.length+1,done=s.phase!=='asia';let t='Range della notte',p='';
-  if(r!==null){const under=V.filter(v=>v<r).length,o=under===0?`la più stretta delle ultime ${n}`:under===V.length?`la più larga delle ultime ${n}`:under<V.length*.25?'più stretta del solito':under>=V.length*.75?'più larga del solito':'nella norma';
-    t=done?`Notte ${o}`:'Range della notte, in formazione';p=`${ink(r.toFixed(1)+' $')} tra massimo e minimo asiatico. Di solito sono ${ink(m.toFixed(0)+' $')}, la mediana delle ${V.length} mattine prima.`}
+  const A=PAST.asia.filter(d=>d.d<Core.localDay(now())).slice(-22),V=A.map(d=>d.r),m=Core.median(V),r=s.hi!==null&&s.phase!=='weekend'?s.hi-s.lo:null,n=V.length+1,done=s.phase!=='asia';let t='Range della notte',p='';
+  if(r!==null){const under=V.filter(v=>v<r).length,o=under===0?`La notte più stretta delle ultime ${n}`:under===V.length?`La notte più larga delle ultime ${n}`:under<V.length*.25?'Notte più stretta del solito':under>=V.length*.75?'Notte più larga del solito':'Notte nella norma';
+    t=done?o:'Range della notte, in formazione';p=`${ink(r.toFixed(1)+' $')} tra massimo e minimo asiatico. Di solito sono ${ink(m.toFixed(0)+' $')}, la mediana delle ${V.length} mattine prima.`}
   else p=`Di solito il range asiatico è ${ink(m.toFixed(0)+' $')}, la mediana delle ultime ${V.length} mattine.`;
   if($('nth').textContent!==t)$('nth').textContent=t;put3('ntp',p);
   mini('ntg','ntr',[...A.map(d=>({l:dN(d.d),v:d.r})),...(r!==null?[{l:'oggi',v:r}]:[])],'bar',d=>`${d.l}: ${ink(d.v.toFixed(1)+' $')}. Linea tratteggiata: mediana.`,0)}
@@ -1399,6 +1400,7 @@ function atteso(){
   if(sg&&p0!==null)h+=`<dt>Dalle opzioni, in 24 ore</dt><dd>±${sg.toFixed(0)} $</dd><dt>Banda dalle 23:00</dt><dd>${px(p0-sg,0)} – ${px(p0+sg,0)}</dd><dt>Volatilità annua</dt><dd>${(IV0.now*100).toFixed(0)}%</dd>`;
   if(hi>lo)h+=`<dt>Oggi, dal minimo al massimo</dt><dd>${(hi-lo).toFixed(1)} $</dd>`;
   if(PAST?.day.length>=8)h+=`<dt>Di solito, a giornata finita</dt><dd>${Core.median(PAST.day.slice(-22).map(d=>d.r)).toFixed(0)} $</dd>`;
+  if(U15){let v=0;for(let m=a;m<now();m+=MIN)v+=mins.get(m)?.v||0;const q=Core.relVol(U15,v,a,now());if(q)h+=`<dt>Volume finora, rispetto al solito</dt><dd>${fmtX(q)}</dd>`}
   if(chErr&&!CH)t='Bybit non manda le opzioni a questa connessione: il cono non c\'è.';else if(sg)t='Il numero delle opzioni è una deviazione standard: in teoria due giorni su tre il prezzo chiude dentro la banda. L\'ampiezza della giornata è un\'altra misura e di solito è più grande.';
   put3('em',h);put3('emp',t)}
 function dati(){
