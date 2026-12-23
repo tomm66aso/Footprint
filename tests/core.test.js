@@ -252,3 +252,15 @@ assert.equal(Core.statoP(M,Core.giornoP(D,oggi,Core.at(oggi,20)),y,T,y.T,Core.at
 // stop o obiettivo: con tempo infinito vale la proporzione delle distanze, con poco tempo nessuno dei due
 const c=Core.duello(20,10,500);assert(Math.abs(c.ob-1/3)<1e-3&&Math.abs(c.st-2/3)<1e-3);const c2=Core.duello(20,10,2);assert(c2.ob<.001&&c2.st<.001);const c3=Core.duello(20,10,12);assert(c3.ob+c3.st<1&&c3.ob<c3.st);
 console.log('probabilità ok')}
+
+/* ---- dieci anni di storia, verso della giornata, stop largo, numeri tondi ---- */
+{const u=require('zlib').gunzipSync(fs.readFileSync(require('path').join(__dirname,'../storia/oro-m15.bin.gz'))),D=Core.leggiStoria(u.buffer.slice(u.byteOffset,u.byteOffset+u.length)),cc={aS:60,aE:540,lE:780,sTf:15,thr:.05};
+assert.equal(D.c.reduce((a,v)=>a+(v>0),0),230400);const k=Core.fascia(D,U(2012,4,15,5),U(2012,4,15,5,15));assert.deepEqual([k.o,k.h,k.l,k.c],[1554.08,1554.63,1553.97,1554.5]);   // la prima riga del file di partenza: 8:00 del server
+const z=Core.fascia(D,U(2022,2,4,21,45),U(2022,2,4,22));assert.deepEqual([z.o,z.h,z.l,z.c],[1968.56,1970.16,1968.14,1969.74]);assert.throws(()=>Core.leggiStoria(new ArrayBuffer(64)));
+const fino=Core.trade(D.fino)+864e5,K=Core.contesto(D,cc,fino),V=Core.versi(D,fino,K),s=Core.stats(V.map(x=>x.r));assert.equal(V.length,1725);assert(Math.abs(s.avg-.0528)<.001&&s.lo>.02);assert(Math.abs(V.filter(x=>x.r>0).length/V.length-.514)<.001);
+const R={liv:'asia',mod:'ritest',lato:0,tf:15,en:8,rr:2,mg:0,sl:.5,da:540,a:780,ex:1050},X=Core.cerca(D,R,cc,fino,K,.05);assert(X.length>600);for(const x of X.slice(0,50)){assert(Math.abs(x.risk-.5*K.get(x.d).mg)<1e-6);assert.equal(x.f.spinta,null)}
+assert.equal(Core.evento(D,R,U(2020,4,12),cc).st,'senza');const q=Core.conto(X,2),w=Core.conto(X,2,x=>x.risk*.1);assert(Math.abs(q.media-w.media-.1)<1e-9);
+// il verso non guarda avanti: alle 11 è deciso e poi non cambia
+const d=U(2020,4,12),v0=Core.verso(D,d,Core.at(d,600),K),v1=Core.verso(D,d,Core.at(d,660),K),v2=Core.verso(D,d,Infinity,K);assert.equal(v0.st,'presto');assert.equal(v1.st,v2.st);assert.equal(v1.e,v2.e);assert.equal(v1.m,0);assert(v2.chiuso&&!v1.chiuso);
+assert.deepEqual([[3599.5,1],[3600,1],[3597,1],[3596.5,1],[3601,1],[3600.5,-1],[3604,-1],[3610.8,-1],[3609,-1],[3589.2,1]].map(([a,b])=>Core.tondo(a,b)),[3600,3600,3600,null,null,3600,null,3610,null,3590]);
+console.log('dieci anni ok')}

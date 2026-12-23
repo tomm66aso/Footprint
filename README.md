@@ -16,6 +16,7 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
 | `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
 | `setup.js` | i setup scritti dall'utente, i casi passati, la prova dell'occhio |
+| `dieci.js` | dieci anni di candele M15 per provare i setup, verso della giornata, stop vicino ai numeri tondi |
 | `mappa.js` | mappa delle probabilità sul grafico a candele: ventaglio, targhe, elenco, verifica |
 | `momenti.js`, `tratti.js` | la parte alta della dashboard: preparo, opero, in trade, rivedo; piano, limiti, trade segnati |
 
@@ -42,6 +43,16 @@ Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per ved
 - Ingresso alla chiusura della candela. Stop: estremo raggiunto (falsa rottura), altro lato della candela (rottura), estremo del ritorno. L'esito si misura su candele da 5 minuti; nello stesso intervallo vale lo stop. Spread e commissioni esclusi.
 - **Il tuo occhio**: i casi escono in ordine mescolato, senza data e con i prezzi in dollari dall'ingresso. Si confrontano quelli presi con tutti gli altri; da 20 presi e 20 lasciati compare anche il margine di errore.
 - **Cosa cambia il risultato**: sette condizioni note già all'ingresso. Sono tante prove sugli stessi dati: una differenza può uscire anche per caso.
+
+## Dieci anni di storia
+
+`storia/oro-m15.bin.gz` (meno di 1 MB) contiene le candele M15 di XAUUSD dal 15 maggio 2012 al 4 marzo 2022, da ejtraderLabs/historical-data, licenza Apache 2.0: vedi `storia/LEGGIMI.md`. La pagina lo scarica solo quando serve.
+- Ogni setup si prova su questi anni: casi, media in R con il costo di un trade riportato alla grandezza delle giornate di allora, risultato anno per anno. Il giudizio guarda il margine di errore al 95%: **regge** se sta tutto sopra zero, **perde** se sta tutto sotto, altrimenti **non guadagna**.
+- "Ultimo anno" e "2012 – 2022" cambiano i casi da sfogliare. Su questi anni non ci sono acquisti e vendite, quindi niente delta, e niente M5.
+- Lo stop può stare sulla candela oppure a una parte del range tipico di giornata (mediana dei 20 giorni prima).
+- **Verso della giornata**: alle 11:00, se il prezzo è nel terzo alto o basso del range dalle 23:00, si misura quanto continua fino alle 17:30. 2012-2022: 1.725 giorni, giusto il 51%, in media +5.3% del range tipico (±2.4).
+- **Numeri tondi**: avviso se lo stop è fino a 3 $ oltre un multiplo di 50, o 1 $ oltre un multiplo di 10.
+- Mancano gli anni tra marzo 2022 e dicembre 2025.
 
 ## Grafico (`#grafico`)
 

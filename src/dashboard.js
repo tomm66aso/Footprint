@@ -1,5 +1,5 @@
 /* ---- dashboard da comporre: più disposizioni, ognuna è un elenco di [riquadro, colonne, righe] ---- */
-const DK='footprint-oro-dash',PRIMA=[['cas',3,4],['fat',3,4],['sim',3,4],['ore',3,4],['sen',4,3],['chi',4,3],['liv',4,3],['foo',8,6],['usa',4,3],['ord',4,3]],MODELLI={
+const DK='footprint-oro-dash',PRIMA=[['ver',3,4],['cas',3,4],['fat',3,4],['sim',3,4],['ore',4,3],['sen',4,3],['chi',4,3],['foo',8,9],['liv',4,3],['usa',4,3],['ord',4,3]],PRIMA1='cas,3,4 fat,3,4 sim,3,4 ore,3,4 sen,4,3 chi,4,3 liv,4,3 foo,8,6 usa,4,3 ord,4,3',MODELLI={
   Oggi:PRIMA,
   Mattina:[['let',4,2],['not',2,2],['att',2,2],['ora',2,2],['vol',2,2],['foo',8,6],['sen',4,3],['chi',4,3],['ord',4,3],['usa',4,3],['liv',4,3]],
   Londra:[['foo',8,6],['let',4,3],['chi',4,3],['pos',4,3],['rot',4,3],['ord',4,3]],
@@ -10,6 +10,8 @@ let DL=readL(DK,null);if(!DL||!Array.isArray(DL.L)||!DL.L.filter(okL).length)DL=
 DL.L=DL.L.filter(okL);
 // chi aveva già le sue disposizioni trova la nuova davanti, le altre restano
 if(!DL.m2){DL.m2=1;if(!DL.L.some(l=>l.w.some(x=>x[0]==='cas')))DL.L.unshift({n:DL.L.some(l=>l.n==='Oggi')?'Nuova':'Oggi',w:copia(PRIMA)});DL.i=0;writeL(DK,DL)}
+// il verso della giornata: chi non ha toccato la disposizione di partenza la trova rifatta, agli altri si aggiunge davanti
+if(!DL.m3){DL.m3=1;const l=DL.L.find(l=>l.w.some(x=>x[0]==='cas'));if(l&&!l.w.some(x=>x[0]==='ver'))l.w=l.w.map(x=>x.join()).join(' ')===PRIMA1?copia(PRIMA):[['ver',3,4],...l.w];writeL(DK,DL)}
 for(const l of DL.L)l.w=l.w.filter((x,i,A)=>RQ[x[0]]&&A.findIndex(y=>y[0]===x[0])===i);DL.i=Math.max(0,Math.min(DL.L.length-1,DL.i|0));
 const saveDL=()=>writeL(DK,DL),LA=()=>DL.L[DL.i],CO={on:false,prima:null};
 const haW=(...k)=>S.view==='db'&&LA().w.some(x=>k.includes(x[0]));
