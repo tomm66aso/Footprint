@@ -241,6 +241,7 @@ dialog header h2{font-size:20px;line-height:1.2}
     <p>Dagli scambi dei perpetual sull'oro di Binance, Bybit, OKX, Bitget e Gate. Non è il future GC del COMEX e non è lo spot del tuo broker.</p>
     <p>I prezzi degli altri quattro sono riallineati a Binance prima di sommarli. I loro scambi si contano da quando apri la pagina: le candele precedenti hanno solo Binance.</p>
     <p>Liquidazioni da Binance, Bybit e OKX, da quando apri la pagina. Binance ne trasmette al massimo una al secondo, quindi il totale è per difetto. Gate e Bitget non dicono chiaramente chi è stato liquidato e restano fuori.</p>
+    <p>Posizioni aperte da Binance, Bybit, OKX e Bitget. Gate è escluso: il suo dato oscilla da solo e mostrerebbe movimenti che non ci sono.</p>
     <p>Il POC della notte è stimato dalle candele da 1 minuto. I livelli di ieri vanno dalle 23:00 alle 23:00 e, con il delta cumulativo, usano solo Binance.</p>
     <p>L'etichetta della rottura usa sempre e solo Binance, così resta confrontabile con la prova sullo storico.</p>
     <pre id="ctl" hidden style="font:13px/1.5 ui-monospace,monospace;overflow-x:auto;color:var(--mute)"></pre>
@@ -491,7 +492,7 @@ const X=[
     more:()=>[{op:'subscribe',args:[{instType:'USDT-FUTURES',channel:'ticker',instId:'XAUUSDT'}]}],oi:m=>m.arg?.channel==='ticker'&&m.data?+m.data[0].holdingAmount:0,
     get:m=>m.action==='update'&&m.arg?.channel==='trade'?m.data.map(d=>[+d.ts,+d.price,+d.size,d.side==='sell']):0},
   {id:'gate',n:'Gate',url:'wss://fx-ws.gateio.ws/v4/ws/usdt',sub:()=>({time:sec(),channel:'futures.trades',event:'subscribe',payload:['XAU_USDT']}),ping:()=>JSON.stringify({time:sec(),channel:'futures.ping'}),
-    more:()=>[{time:sec(),channel:'futures.tickers',event:'subscribe',payload:['XAU_USDT']}],oi:m=>m.channel==='futures.tickers'&&m.event==='update'?+m.result[0].total_size*.5e-4:0, // conta entrambi i lati
+    more:()=>[],oi:()=>0, // niente posizioni aperte: total_size sale con gli scambi e poi torna indietro di colpo, falsa i 15 minuti
     get:m=>m.channel==='futures.trades'&&m.event==='update'?m.result.filter(d=>!d.is_internal).map(d=>[Math.round(d.create_time_ms<1e12?d.create_time_ms*1000:d.create_time_ms),+d.price,Math.abs(d.size)*1e-4,+d.size<0]):0} // 1 contratto = 0.0001 once
 ];
 function xOpen(x){

@@ -38,7 +38,7 @@ Gli altri quattro exchange si contano da quando si apre la pagina. Prima di somm
 
 - **POC della notte**: stimato dalle candele da 1 minuto, distribuendo il volume di ogni minuto sui prezzi toccati.
 - **Ieri**: dalle 23:00 alle 23:00, ora italiana. Il lunedì vale il venerdì.
-- **Posizioni aperte**: Binance (`openInterest`, `openInterestHist`, un mese di storico), Bybit, OKX, Bitget e Gate dal vivo. Bybit e Gate contano entrambi i lati e vengono dimezzati. La variazione usa solo gli exchange con il dato a inizio e fine candela; sotto la variazione tipica (mediana) la pagina dice "posizioni quasi ferme".
+- **Posizioni aperte**: Binance (`openInterest`, `openInterestHist`, un mese di storico), Bybit, OKX e Bitget dal vivo. Bybit conta entrambi i lati e viene dimezzato. Gate è escluso: `total_size` sale con gli scambi e poi torna indietro di colpo, verificato dal vivo il 23 dicembre 2026. Aprendo la pagina con `#controllo` si vedono gli ultimi valori ricevuti da ogni exchange. La variazione usa solo gli exchange con il dato a inizio e fine candela; sotto la variazione tipica (mediana) la pagina dice "posizioni quasi ferme".
 - **Liquidazioni**: Binance (`forceOrder`, al massimo una al secondo), Bybit (`allLiquidation`), OKX (`liquidation-orders`). Gate e Bitget sono esclusi: la loro documentazione non chiarisce quale lato è stato liquidato.
 
 ## Prova sullo storico
