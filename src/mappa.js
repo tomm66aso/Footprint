@@ -15,8 +15,8 @@ function mappa(){const t=ora(),p=pz(),no=x=>PB.q={no:x};if(p===null)return no('A
 // livelli noti a quell'ora; quelli allo stesso prezzo diventano uno solo
 function livelliM(d,t,p){const c=cfg(),o=Core.fascia(D5,Core.at(d,-60),RP.on?Math.floor(t/P5)*P5:t),y=Core.giornata(D5,Core.prima(d)),a=t>=Core.at(d,c.aE)?Core.fascia(D5,Core.at(d,c.aS),Core.at(d,c.aE)):null,w=Core.livello(D5,'sett',d,c)?.A,L=[];
   const add=(v,n,e)=>{const x=L.find(q=>q.e===e&&Math.abs(q.p-v)<.05);x?x.N.push(n):L.push({p:v,N:[n],e})};
-  for(const[k,n]of[[o&&{h:Math.max(o.h,p),l:Math.min(o.l,p)},'Oggi'],[a,'Asia'],[y,'Ieri'],[w,'Settimana scorsa']])if(k){add(k.h,n,'max');add(k.l,n,'min')}
-  return L.map(x=>({p:x.p,n:(x.N.length>1?x.N.slice(0,-1).join(', ')+' e '+x.N.at(-1).toLowerCase().replace('asia','Asia'):x.N[0])+' '+x.e,s:(x.N[0]==='Settimana scorsa'?'Sett.':x.N[0])+' '+x.e}))}
+  for(const[k,n]of[[o&&{h:Math.max(o.h,p),l:Math.min(o.l,p)},'Oggi'],[a,'Asia'],[y,'Ieri'],[w,'Sett. scorsa']])if(k){add(k.h,n,'max');add(k.l,n,'min')}
+  return L.map(x=>({p:x.p,n:(x.N.length>1?x.N.slice(0,-1).join(', ')+' e '+x.N.at(-1).toLowerCase().replace('asia','Asia'):x.N[0])+' '+x.e,s:(x.N[0]==='Sett. scorsa'?'Sett.':x.N[0])+' '+x.e}))}
 // linee e rettangoli tuoi: del rettangolo conta il bordo più vicino
 const bordo=(d,p)=>{if(d.k==='h')return d.p;if(d.k!=='r')return null;const h=Math.max(d.a.p,d.b.p),l=Math.min(d.a.p,d.b.p);return p>=h?h:p<=l?l:null};
 const mieiM=p=>S.dh?[]:(work?[...DR,work]:DR).map(d=>({p:bordo(d,p),n:d.n||(d.k==='h'?'La tua linea':'Il tuo rettangolo'),s:d.n||(d.k==='h'?'Linea':'Rettangolo'),c:colD(d)})).filter(o=>o.p!==null);
