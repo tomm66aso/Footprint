@@ -1,11 +1,26 @@
 # Footprint oro
 
-Footprint dal vivo sull'oro, con il range asiatico e la lettura della rottura di Londra. È una sola pagina (`index.html`), senza server e senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget e Gate.
+Footprint dal vivo sull'oro, con il range asiatico e la lettura della rottura di Londra. È una sola pagina (`index.html`), senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget, Gate e CFTC. Solo tassi e calendario USA passano da una piccola funzione (`api/oggi.js`), perché quei siti non si leggono dal browser.
+
+## Scheda Oggi
+
+Si apre dalla linguetta in alto o con `#oggi`. La giornata va dalle 23:00 alle 23:00, ora italiana.
+
+- **Cono**: movimento atteso dalle opzioni sull'oro di Bybit (`XAUT`). Parte dal prezzo delle 23:00 e cresce con la radice del tempo: prezzo × volatilità × √(ore / anno). La volatilità è quella al prezzo corrente, interpolata a 24 ore tra le scadenze, presa alla prima apertura della giornata e poi ferma (salvata nel browser).
+- **Barre a destra**: once di opzioni aperte per strike, scadenze entro 8 giorni, spostate della distanza tra l'oro di Bybit e il perpetual di Binance. È un mercato piccolo, circa 6.000 once il 23 dicembre 2026: non sono i muri del COMEX.
+- **Range della notte**: confronto con le 22 mattine feriali precedenti, su candele da 15 minuti di Binance.
+- **Dati USA**: BLS, BEA, Census e riunioni della Fed. Mancano le richieste di disoccupazione e gli indici ISM. Le date della Fed 2027 sono scritte in `api/oggi.js` e vanno riviste a mano.
+- **Fondi**: posizioni nette dei gestori sul future COMEX, report CFTC `72hh-3qpy`, tre anni.
+- **Tassi reali**: Treasury a 10 anni indicizzato all'inflazione, un anno.
 
 ## Cosa mostra
 
 - Footprint a 1, 5 e 15 minuti: vendite aggressive a sinistra, acquisti aggressivi a destra, delta, volume, POC, imbalance 3 a 1.
 - Range asiatico (di base 01:00–09:00, ora italiana) e finestra di Londra (fino alle 13:00).
+- Striscia delle ultime 24 ore in alto: si tocca per saltare a un orario.
+- Volume per prezzo dalle 23:00 (solo Binance), con POC e area di valore al 70% su righe da 1 $. Usa gli scambi dove sono già caricati, altrimenti distribuisce il volume del minuto sui prezzi toccati.
+- Volume di ogni candela rispetto al solito: mediana dello stesso quarto d'ora nei giorni feriali dell'ultimo mese.
+- **Spinta assorbita**: almeno un terzo degli acquisti nel quarto più alto della candela, lì una volta e mezzo le vendite, chiusura nella metà bassa, volume sopra il solito. Sui minimi il contrario. Non provata sullo storico.
 - Un'etichetta per ogni rottura del range, decisa alla chiusura della candela a 15 minuti:
   - **confermata**: chiude fuori e il delta spinge nella stessa direzione oltre la soglia;
   - **assorbita**: il delta spinge, ma la candela richiude dentro il range;
@@ -76,6 +91,7 @@ I calcoli stanno nel blocco `CORE` di `index.html`. Per provarli:
 
 ```
 node tests/core.test.js index.html
+node tests/api.test.js
 ```
 
 Per vedere la pagina in locale basta aprire `index.html` nel browser.
@@ -84,4 +100,4 @@ Per vedere la pagina in locale basta aprire `index.html` nel browser.
 
 Sito: https://footprint-oro.vercel.app
 
-Il progetto Vercel `footprint-oro` copia `index.html` da `main` a ogni deploy. L'aggiornamento non è automatico: dopo una modifica serve un nuovo deploy da Vercel (Redeploy). Per renderlo automatico, l'app GitHub di Vercel deve avere accesso a questo repo.
+Il progetto Vercel `footprint-oro` scarica questo repo da `main` e lancia `build.sh`, che prepara la pagina e la funzione `/api/oggi`. L'aggiornamento non è automatico: dopo una modifica serve un nuovo deploy da Vercel (Redeploy). Per renderlo automatico, l'app GitHub di Vercel deve avere accesso a questo repo.

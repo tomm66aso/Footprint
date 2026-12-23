@@ -11,3 +11,6 @@ const c = A.census('<table><tr><th>Indicator</th></tr><tr><td><a href="x">Advanc
 assert.deepEqual(c.map(e => [iso(e.t), e.n]), [['2027-01-15T13:30:00.000Z', 'Vendite al dettaglio']]);
 assert.deepEqual(A.rates('<entry><d:NEW_DATE m:type="Edm.DateTime">2026-12-21T00:00:00</d:NEW_DATE><d:TC_10YEAR m:type="Edm.Double">2.87</d:TC_10YEAR></entry>'), [['2026-12-21', 2.87]]);
 console.log('api ok');
+const h = A.blsPage('<table><tr><th>Reference Month</th></tr><tr><td>December 2026</td><td>Jan. 08, 2027</td><td>08:30 AM</td></tr><tr><td>June 2027</td><td>Jul. 02, 2027</td><td>08:30 AM</td></tr></table>', 0);
+assert.deepEqual(h.map(e => [iso(e.t), e.s]), [['2027-01-08T13:30:00.000Z', 'NFP'], ['2027-07-02T12:30:00.000Z', 'NFP']]);
+console.log('date BLS ok');

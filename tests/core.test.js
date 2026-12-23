@@ -118,4 +118,29 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  const w=[...Array(1000)].map((_,i)=>i<720?30+i*.115:i<930?113+(i-720)*.6:239+(i-930)*3),c1=Core.scale(w,1);assert(f(77,c1)<=0);assert(f(300,c1)>.7);assert.equal(Core.scale([],1),null);
  // letture centrate su prezzi diversi: la stessa riga di prezzo finisce sulla stessa riga
  const n=11,A=new Uint16Array(n),B=new Uint16Array(n);A[5]=100;B[4]=200;const c=Core.blend([{t:1,d:2,c0:100,p:1,n:3,v:A},{t:3,d:2,c0:101,p:2,n:2,v:B}],n);assert.equal(c.v[5],150);assert.deepEqual([c.t,c.d,c.c0,c.p,c.n],[3,4,100,2,2])}
+// ---- volume per prezzo, confronto col solito, opzioni ----
+{const D=864e5,iso=t=>new Date(t).toISOString();
+ const mk=(l,h,v,b,cells)=>({o:l,h,l,c:h,v,b,cells:cells||new Map()});
+ const m=new Map([[0,mk(100,101.9,20,12)],[M,mk(100,100.5,9,9,new Map([[1003,[3,6]]]))]]);
+ const P=Core.profile(m,0,2*M,10,t=>t===M),tot=[...P.values()].reduce((a,c)=>a+c[0]+c[1],0);assert(Math.abs(tot-29)<1e-9);assert.deepEqual(P.get(100).map(x=>+x.toFixed(6)),[4+3,6+6]);assert.deepEqual(P.get(101).map(x=>+x.toFixed(6)),[4,6]);
+ const V=Core.value(new Map([[1,[1,1]],[2,[5,5]],[3,[20,20]],[4,[10,10]],[5,[2,2]],[6,[1,1]]]));assert.deepEqual([V.poc,V.lo,V.hi],[3,3,4]);assert.equal(Core.value(new Map()),null);
+ assert.equal(Core.median([3,1,2]),2);assert.equal(Core.median([4,1,2,3]),2.5);assert.equal(Core.median([]),null);
+ // venti giorni feriali: volume 30 a ogni quarto d'ora, 90 dalle 15:00 alle 16:00 italiane; notte larga 10, giornata larga 40
+ const now=Date.UTC(2026,11,23,14,20),m15=new Map();for(let t=Core.at(Core.localDay(now)-29*D,0);t<now;t+=9e5){const h=Math.floor((t+Core.off(t))%D/36e5);m15.set(t,{o:0,c:0,h:h>=1&&h<9?3610:h===17?3640:3605,l:3600,v:h===15?90:30,b:1})}
+ const U=Core.usual(m15,now);assert.equal(U[4*15],90);assert.equal(U[4*14],30);
+ const t15=Core.at(Core.localDay(now),900);assert(Math.abs(Core.relVol(U,60,t15,t15+5*M)-2)<1e-9);assert(Math.abs(Core.relVol(U,15,t15,t15+2.5*M)-1)<1e-9);
+ assert(Math.abs(Core.relVol(U,60,t15-5*M,t15+5*M)-60/40)<1e-9);assert.equal(Core.relVol(Core.usual(new Map(),now),5,t15,t15+M),null);
+ const pp=Core.past(m15,{aS:60,aE:540},now);assert.equal(pp.asia.length,pp.day.length);assert(pp.asia.length>=19&&pp.asia.length<=21);assert(pp.asia.every(x=>x.r===10&&new Date(x.d).getUTCDay()%6));assert(pp.day.every(x=>x.r===40));
+ // assorbimento: acquisti sui massimi, chiusura in basso
+ const R=new Map();for(let k=0;k<20;k++)R.set(36000+k,[5,k>=15?20:4]);
+ assert.equal(Core.absorbed({o:3600.5,h:3602,l:3600,c:3600.4,rows:R}),1);assert.equal(Core.absorbed({o:3600.5,h:3602,l:3600,c:3601.8,rows:R}),0);
+ const R2=new Map();for(let k=0;k<20;k++)R2.set(36000+k,[k<5?20:4,5]);assert.equal(Core.absorbed({o:3601,h:3602,l:3600,c:3601.6,rows:R2}),-1);
+ // opzioni
+ assert.equal(iso(Core.expiry('25DEC26')),'2026-12-25T08:00:00.000Z');assert.equal(iso(Core.expiry('8JAN27')),'2027-01-08T08:00:00.000Z');assert.equal(Core.expiry('XX'),null);
+ const o=(e,k,cp,oi,iv)=>({symbol:`XAUT-${e}-${k}-${cp}-USDT`,openInterest:String(oi),markIv:String(iv),underlyingPrice:'3568'});
+ const ch=Core.chain([o('25DEC26',3560,'C',5,.9),o('25DEC26',3560,'P',7,.24),o('25DEC26',3580,'C',1,.28),o('25DEC26',3580,'P',0,.9),o('24DEC26',3568,'C',2,.2),o('1JAN27',3568,'C',4,.3),o('1DEC26',3568,'C',4,.3)],now);
+ assert.equal(ch.length,3);assert(Math.abs(Core.atm(ch[1])-(.24+.04*8/20))<1e-9);
+ assert.equal(Core.ivFor(ch,now,2*36e5),.2);const h=20*36e5,g=Core.ivFor(ch,now,h);assert(g>.2&&g<.3);const a=ch[0].t-now,b=ch[1].t-now,w=.04*a+(.256**2*b-.04*a)*(h-a)/(b-a);assert(Math.abs(g-Math.sqrt(w/h))<1e-9);assert.equal(Core.ivFor([],now,h),null);
+ assert(Math.abs(Core.move(3600,.25,D)-3600*.25/Math.sqrt(365))<1e-9);
+ assert.deepEqual(Core.strikes(ch,now,3*D),[{k:3560,c:5,p:7},{k:3568,c:2,p:0},{k:3580,c:1,p:0}])}
 console.log('core ok');
