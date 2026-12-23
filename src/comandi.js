@@ -4,7 +4,7 @@ const V={get cw(){return S.view==='gr'?S.gcw:S.colW},set cw(v){if(S.view==='gr')
 const VS={fp:{off:0,man:null,sel:null},gr:{off:0,man:null,sel:null}};
 const mark=()=>{for(const b of $('tf').children)b.setAttribute('aria-pressed',+b.dataset.v===S.tf);for(const b of $('gtf').children)b.setAttribute('aria-pressed',+b.dataset.v===S.gtf);for(const b of $('src').children)b.setAttribute('aria-pressed',!!+b.dataset.v===S.all)};
 $('src').onclick=e=>{const v=e.target.dataset?.v;if(v===undefined)return;S.all=(v==='1')===S.all&&matchMedia('(max-width:480px)').matches?!S.all:v==='1';mark();offText();save();dirty=true};
-const clampOff=()=>{const pw=Math.max(0,view.pw||view.W-AX),mn=S.view!=='hm'?-pw/V.cw*.75:0;off=Math.max(mn,Math.min(maxOff(),off));if(S.view!=='hm')$('now').hidden=off<.5||RP.on;$('au').hidden=!man;dirty=true};
+const clampOff=()=>{const pw=Math.max(0,view.pw||view.W-AX),mn=S.view!=='hm'?-pw/V.cw*.75:0;off=Math.max(mn,Math.min(maxOff(),off));if(S.view!=='hm')$('now').hidden=off<(S.view==='gr'&&PB.casa<0?PB.casa+4:.5)||RP.on;$('au').hidden=!man;dirty=true};
 $('tf').onclick=e=>{const v=+e.target.dataset?.v;if(!v)return;off=off*S.tf/v;S.tf=v;sel=null;man=null;exhausted=false;mark();clampOff();save()};
 // cambio di durata sulle candele: il momento al bordo destro resta lo stesso
 $('gtf').onclick=e=>{const v=+e.target.dataset?.v;if(!v||v===S.gtf)return;const t=off>1&&view.A?IT(view.A.length-1-off):null;S.gtf=v;sel=null;man=null;mark();save();if(t!==null&&!RP.on){const A=serie(v);off=A.length&&t>A[0][0]?A.length-1-Core.lowerT(A,t):0}else if(off>0)off=0;clampOff();if(RP.on)giudica();replayBar()};

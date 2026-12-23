@@ -233,3 +233,22 @@ const g1=Core.gia(D,U(2026,11,22),T(U(2026,11,22),12),.2);assert(g1.n>40);assert
 const o=Core.perOra(D,U(2026,11,22));assert.equal(o[17],40);assert.equal(o[4],20);assert.equal(o[0],1);
 const sm=Core.simili(D,U(2026,11,22),T(U(2026,11,22),12),K);assert.equal(sm.L.length,8);assert.equal(sm.L[0].p.length,44);assert(sm.L[0].s<.01);assert.equal(sm.su+sm.giu,0);
 console.log('setup ok')}
+
+/* ---- probabilità ---- */
+{let s=5;const R=()=>(s=(s*16807)%2147483647)/2147483647,N=()=>Math.sqrt(-2*Math.log(R()))*Math.cos(6.2831853*R());
+const da=U(2026,0,5),oggi=U(2026,6,8),D=Core.anno(da,oggi+864e5);let p=3600,v=1;
+for(let t=da;t<oggi+12*36e5;t+=3e5){const h=(t/36e5)%24,b=(.5+1.5*Math.exp(-((h-13.5)**2)/8))*(v=Math.exp(.995*Math.log(v)+.05*N()));let o=p,H=p,L=p;for(let k=0;k<20;k++){p+=N()*b*.45;H=Math.max(H,p);L=Math.min(L,p)}Core.metti5(D,[t,o,H,L,p,100,50])}
+const liv=(D,d)=>{const y=Core.giornata(D,Core.prima(d));return y?[[y.h,0],[y.l,0]]:[]},Z=Core.studioP(D,oggi,liv),m=Z.G.length,M=Core.imparaP(Z);
+assert.equal(Z.G.at(-1).d,Core.prima(oggi));assert(M.k[0]<M.k[1]);
+// quello che dice succede davvero, entro qualche punto
+for(const o of[0,1]){const P=Core.provaP(Z,o);assert(P.n>5000);for(const f of P.S)if(f.n>500)assert(Math.abs(f.p-f.y)<.08,`diceva ${f.p}, successo ${f.y}`)}
+// si impara solo dal passato: se il futuro cambia, i pesi di allora restano uguali
+const i=m-15,E=Core.anno(da,oggi+864e5),z=Math.round((Core.at(Z.G[i].d,-60)-da)/3e5);for(const k of'ohlcvb'){E[k].set(D[k]);E[k].fill(k==='v'?1:200000,z)}
+assert.deepEqual(Core.imparaP(Core.studioP(E,oggi,liv),i),Core.imparaP(Z,i));
+// un momento preciso: più lontano è il livello, meno è probabile; più tempo c'è, più è probabile
+const t=Core.at(oggi,615),g=Core.giornoP(D,oggi,t),y=Z.G.at(-1),T=Core.tipicoP(Z.G,m),st=Core.statoP(M,g,y,T,y.T,t),z23=Core.at(oggi,1380),z17=Core.at(oggi,1050);
+assert.equal(g.s,45);let q=1;for(const d of[.1,1,3,6,10,20,40,80]){const a=st.tocca(d,z23);assert(a<=q&&a>0);assert(st.tocca(d,z17)<=a);assert.equal(a,st.tocca(-d,z23));q=a}
+assert.equal(Core.statoP(M,Core.giornoP(D,oggi,Core.at(oggi,20)),y,T,y.T,Core.at(oggi,20)),null);
+// stop o obiettivo: con tempo infinito vale la proporzione delle distanze, con poco tempo nessuno dei due
+const c=Core.duello(20,10,500);assert(Math.abs(c.ob-1/3)<1e-3&&Math.abs(c.st-2/3)<1e-3);const c2=Core.duello(20,10,2);assert(c2.ob<.001&&c2.st<.001);const c3=Core.duello(20,10,12);assert(c3.ob+c3.st<1&&c3.ob<c3.st);
+console.log('probabilità ok')}

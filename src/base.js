@@ -4,7 +4,7 @@ const SYM='XAUUSDT',REST='https://fapi.binance.com/fapi/v1/',
 
 /* ---- impostazioni ricordate su questo dispositivo ---- */
 const S={tema:'scuro',view:'db',rk:100,num:false,vp:true,ab:true,hw:5,hr:10,hB:true,hZ:true,hW:true,hc:1,lv:true,cv:true,lq:true,all:true,rr:2,exit:'18:00',cost:.3,tf:5,colW:78,
-  gtf:15,gcw:12,gA:true,gV:true,gL:true,gW:false,gD:true,wtf:5,wgt:60,dst:{},
+  gtf:15,gcw:12,gA:true,gV:true,gL:true,gW:false,gD:true,gP:true,gPh:0,wtf:5,wgt:60,dst:{},
   aS:'01:00',aE:'09:00',lE:'13:00',sTf:15,thr:5,stp:0,off:null,offAt:0,use:false};
 const readL=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},writeL=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 Object.assign(S,readL('footprint-oro',{}));if(S.view==='og')S.view='db';

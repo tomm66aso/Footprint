@@ -97,6 +97,7 @@
     <canvas id="hv" class="hm" tabindex="0" role="img" aria-label="Heatmap degli ordini in attesa nel tempo. Frecce per scorrere, Fine per tornare a ora."></canvas>
     <canvas id="cv" class="gr fp" tabindex="0" role="img" aria-label="Grafico del prezzo. Frecce per scorrere, più e meno per lo zoom, Fine per tornare a ora."></canvas>
     <canvas id="ov" class="gr fp" aria-hidden="true"></canvas>
+    <div id="pmb" class="gr" role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div>
     <button class="btn gr fp" id="au" hidden aria-label="Torna alla scala dei prezzi automatica">Auto</button>
     <div id="dh" class="gr fp" role="status" hidden></div>
     <div id="sty" class="gr fp" role="group" aria-label="Modifica il disegno" hidden></div>
@@ -121,11 +122,14 @@
   <section class="fp"><h3 id="whoh">Chi spinge adesso</h3><ul id="who" class="two"></ul><p id="whop"></p></section>
   <section class="fp"><h3 id="dieh">Chi c'è dietro</h3><dl id="dl" class="dl"></dl><svg id="oi" role="img" aria-label="Posizioni aperte su Binance dall'inizio della notte" hidden></svg><p id="diep"></p></section>
 
+  <section class="gr" id="pbs" hidden><h3 id="pbh">Probabilità</h3><ul id="pbl"></ul><p id="pbp"></p>
+    <details id="pbr"><summary>Quanto ci prende</summary><div id="pbt"></div></details></section>
   <section class="gr fp"><h3>I tuoi disegni</h3><div id="drl"></div><button class="btn" id="drx" hidden>Cancella tutti</button></section>
   <section class="gr fp live"><h3>Livelli di oggi</h3><dl id="lad" class="tri"></dl><p id="ladp">Compaiono appena arriva lo storico.</p></section>
   <section class="fp"><h3>Rotture di oggi</h3><ul id="ev" class="el"><li class="solo">Ancora nessuna.</li></ul></section>
 
   <section class="gr"><h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="cGP">Mappa delle probabilità</label>
     <label class="chk"><input type="checkbox" id="cGA">Range asiatico di ogni giorno</label>
     <label class="chk"><input type="checkbox" id="cGL">Massimo e minimo di ieri</label>
     <label class="chk"><input type="checkbox" id="cGV">Volume</label>
@@ -151,6 +155,11 @@
       <p><b>Trascina</b> il grafico in ogni direzione, anche oltre l'ultima candela. <b>Con due dita</b> allarghi tempo e prezzo. Trascina la <b>scala dei prezzi</b> per stringerla o allargarla: <b>Auto</b> rimette tutto a misura.</p>
       <p><b>Disegni:</b> scegli lo strumento e tocca il grafico. Tocca un disegno per spostarlo o cambiarne colore, spessore, tratto e testo. Vicino a massimi e minimi il punto si aggancia da solo. Li ritrovi su tutti i timeframe e nel footprint.</p>
       <p><b>Avvisi:</b> suonano mentre la pagina è aperta, anche in un'altra scheda.</p></details>
+    <details class="gr"><summary>Mappa delle probabilità</summary>
+      <p><b>Targhe:</b> quante volte su cento il prezzo arriva a quel livello prima dell'orario scritto in alto. Tocca l'orario per passare dalle 23:00 alle 17:30. Vale anche per le tue linee orizzontali e per i rettangoli.</p>
+      <p><b>Ventaglio:</b> dove può trovarsi il prezzo. La parte scura copre metà dei casi, tutta l'area 8 su 10.</p>
+      <p><b>Long e short:</b> la percentuale dice chi viene toccato per primo, obiettivo o stop.</p>
+      <p>Il modello guarda quanto manca alla fine della giornata, quanto si muove l'oro a quell'ora e quanto si è mosso oggi e ieri. Non sa la direzione: da che parte andare lo decidi tu. Nel replay usa solo i giorni prima di quello che stai guardando.</p></details>
     <details class="gr"><summary>Replay</summary>
       <p>Scegli un giorno, oppure tocca la candela da cui ripartire. Il futuro sparisce e le candele si formano minuto per minuto. Puoi cambiare timeframe a metà: il momento resta lo stesso.</p>
       <p><b>Long e Short</b> aprono un trade al prezzo di quel momento, con stop a una candela tipica. Sposta stop e obiettivo prima di far ripartire: il rischio si misura su quello stop. Se stop e obiettivo cadono nello stesso minuto, vale lo stop.</p></details>

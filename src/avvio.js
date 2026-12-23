@@ -2,7 +2,7 @@
 $('rk').value=S.rk;$('rk').onchange=e=>{const v=num(e.target.value);S.rk=v===null?S.rk:Math.max(1,Math.min(1e6,v));e.target.value=S.rk;save();bar2();dirty=true};
 $('oRR').value=S.rr;$('oX').value=S.exit;$('oC').value=S.cost;
 for(const i of['aS','aE','lE','thr'])$(i).value=S[i];$('sTf').value=S.sTf;$('stp').value=S.stp;
-for(const[i,k]of[['cLv','lv'],['cCv','cv'],['cLq','lq'],['cNm','num'],['cVp','vp'],['cAb','ab'],['hB','hB'],['hZ','hZ'],['hW','hW'],['cGA','gA'],['cGL','gL'],['cGV','gV'],['cGD','gD'],['cGW','gW']]){$(i).checked=S[k];$(i).onchange=e=>{S[k]=e.target.checked;save();dirty=true}}
+for(const[i,k]of[['cLv','lv'],['cCv','cv'],['cLq','lq'],['cNm','num'],['cVp','vp'],['cAb','ab'],['hB','hB'],['hZ','hZ'],['hW','hW'],['cGA','gA'],['cGL','gL'],['cGV','gV'],['cGD','gD'],['cGW','gW'],['cGP','gP']]){$(i).checked=S[k];$(i).onchange=e=>{S[k]=e.target.checked;save();dirty=true}}
 if(![1,3,5,15,30,60].includes(S.tf))S.tf=5;if(!TFN[S.gtf])S.gtf=15;
 mark();mark2();mark3();offText();occhio();monta();show(DAHASH(location.hash)||(HASH[S.view]?S.view:'db'),1);
 new ResizeObserver(size).observe($('wrap'));

@@ -16,6 +16,7 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
 | `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
 | `setup.js` | i setup scritti dall'utente, i casi passati, la prova dell'occhio |
+| `mappa.js` | mappa delle probabilità sul grafico a candele: ventaglio, targhe, elenco, verifica |
 | `momenti.js`, `tratti.js` | la parte alta della dashboard: preparo, opero, in trade, rivedo; piano, limiti, trade segnati |
 
 Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per vedere la pagina: `sh pagina.sh . index.html`.
@@ -49,6 +50,14 @@ Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per ved
 - **Disegni**: linee, canale, rettangolo, Fibonacci, testo, misura, long e short. Colore, spessore, tratto, testo, blocco, copia, avviso al tocco. Le ancore si agganciano a massimi e minimi entro 7 pixel. Sono gli stessi nel footprint.
 - Gli avvisi suonano solo a pagina aperta.
 - Sul passato, volume e delta di un rettangolo sono stimati dalle candele: il volume è distribuito sui prezzi toccati.
+
+### Mappa delle probabilità
+Solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità** (o da "Cosa mostrare"). Footprint e ordini non la mostrano.
+- **Cosa dice**: la probabilità che il prezzo arrivi a un livello entro le 23:00 (o le 17:30). Vale per massimi e minimi di oggi, Asia, ieri e settimana scorsa, per le linee orizzontali e per i rettangoli. Su long e short dice chi viene toccato per primo, obiettivo o stop.
+- **Come lo calcola** (`core.js`, da `giornoP` a `provaP`): la giornata è divisa in 96 quarti d'ora. L'ampiezza che resta viene dal profilo tipico degli ultimi 40 giorni e da quanto si è mosso il prezzo nell'ultima ora, oggi e ieri. La distanza del livello in ampiezze dà una probabilità, corretta con una logistica su quello che è successo davvero.
+- **Non sa la direzione** e non sa dei dati USA in arrivo.
+- **Verifica**: ogni giorno impara solo da quelli prima. Su dati veri, 23 dicembre 2026: 45.182 previsioni su 216 giorni, dette e successe entro 4 punti in ogni fascia del 10%. La pagina rifà il conto da sola in "Quanto ci prende".
+- Prima dell'1:00, dopo le 22:30 e nel weekend non risponde. Nel replay parte da fine febbraio 2026.
 
 ## Footprint e ordini
 

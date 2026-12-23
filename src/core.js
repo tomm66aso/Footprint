@@ -376,6 +376,60 @@ const Core=(()=>{
     return{L,m,mg,su:L.filter(x=>x.p.at(-1)>mg*.1).length,giu:L.filter(x=>x.p.at(-1)<-mg*.1).length}}
   // ampiezza tipica di ogni ora italiana, dalle 23, ultimi n giorni
   function perOra(D,d,n=60){const G=feriali(D,0,d-DAY).slice(-n),O=[];for(let h=0;h<24;h++){const V=[];for(const g of G){const b=fascia(D,at(g,(h-1)*60),at(g,h*60));if(b)V.push(b.h-b.l)}O.push(V.length?median(V):0)}return O}
-  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra}
+  /* ---- probabilità: quanto può ancora muoversi il prezzo, e quindi quali livelli può toccare ----
+     la giornata va dalle 23:00 alle 23:00 in 96 quarti d'ora. Per ogni giorno si impara solo da quelli prima:
+     così la prova sul passato vale quanto una previsione fatta allora. Nessuna direzione: solo distanza e ampiezza */
+  const NQ=96,QU=15*MIN,PG=20;                               // PG: giorni minimi per il profilo tipico
+  const sigm=u=>1/(1+Math.exp(-Math.max(-30,Math.min(30,u)))),dotP=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s},somma=(a,i,j)=>{let s=0;for(let k=Math.max(0,i);k<j;k++)s+=a[k];return s};
+  const Phi=z=>{const t=1/(1+.2316419*Math.abs(z)),p=.3989423*Math.exp(-z*z/2)*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p};
+  function risolvi(A,b){const n=b.length,M=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(M[j][i])>Math.abs(M[p][i]))p=j;[M[i],M[p]]=[M[p],M[i]];for(let j=0;j<n;j++)if(j!==i){const f=M[j][i]/M[i][i];for(let k=i;k<=n;k++)M[j][k]-=f*M[i][k]}}return M.map((r,i)=>r[n]/r[i])}
+  // un giorno in quarti d'ora: varianza di ognuno (dall'ampiezza), massimi, minimi, chiusure; ora = fin dove si può guardare
+  function giornoP(D,d,ora=Infinity){const a=at(d,-60),N=()=>new Float64Array(NQ),g={d,a,r:N(),h:N(),l:N(),c:N(),n:0,s:0};
+    for(let s=0;s<NQ&&a+(s+1)*QU<=ora;s++){const k=fascia(D,a+s*QU,a+(s+1)*QU);g.s=s+1;if(!k){g.c[s]=s?g.c[s-1]:0;continue}g.n++;g.r[s]=Math.max(.01,(k.h-k.l)**2/(4*Math.LN2));g.h[s]=k.h;g.l[s]=k.l;g.c[s]=k.c}
+    g.ok=g.n>=94;return g}
+  // profilo tipico: mediana di ogni quarto d'ora negli ultimi 40 giorni buoni, un po' smussata
+  function tipicoP(G,i){const P=[];for(let j=i-1;j>=0&&P.length<40;j--)if(G[j].ok)P.push(G[j].r);if(P.length<PG)return null;const t=[];for(let s=0;s<NQ;s++)t.push(median(P.map(r=>r[s])));return t.map((v,s)=>(v*2+(t[s-1]??v)+(t[s+1]??v))/4)}
+  const segniP=(r,T,ri,Ti,s)=>[1,Math.log(Math.max(1e-6,somma(r,s-4,s))/somma(T,s-4,s)),Math.log(somma(r,0,s)/somma(T,0,s)),Math.log(somma(ri,0,NQ)/somma(Ti,0,NQ)),s/NQ];
+  const DAL=8,AL=88;                                          // si parte dall'1:00 e ci si ferma alle 21:00
+  // normale -> probabilità grezza di toccare un prezzo a distanza d con ampiezza g; poi corretta con quello che è successo davvero
+  const grezza=(d,g)=>Math.min(.995,Math.max(.002,2*(1-Phi(d/g)))),lg=p=>Math.log(p/(1-p)),corr=(u,l)=>sigm(u[0]+u[1]*l+u[2]*l*l/5);
+  // passi di Newton: se un passo peggiora si torna indietro a metà, altrimenti in certi giorni la correzione scappa via
+  function logistica(R,n){const{l:RL,y:RY}=R;let w=[0,1,0],old=null,best=1/0;for(let it=0;it<40;it++){
+      let L=.5*((w[1]-1)**2+w[2]**2),g0=0,g1=0,g2=0,a=0,b=0,c=0,e=0,f=0,h=0;for(let q=0;q<n;q++){const x=RL[q],z=x*x/5,t=w[0]+w[1]*x+w[2]*z,p=1/(1+Math.exp(-t)),v=p*(1-p),u=RY[q]-p,vx=v*x,vz=v*z,m=RY[q]?-t:t;L+=m>30?m:Math.log1p(Math.exp(m));g0+=u;g1+=x*u;g2+=z*u;a+=v;b+=vx;c+=vz;e+=vx*x;f+=vx*z;h+=vz*z}
+      if(old&&!(L<=best+1e-7)){w=w.map((v,k)=>(v+old[k])/2);if(Math.max(...w.map((v,k)=>Math.abs(v-old[k])))<1e-6)return old;continue}
+      best=L;old=w;const d=risolvi([[a+1e-6,b,c],[b,e+1,f],[c,f,h+1]],[g0,g1-(w[1]-1),g2-w[2]]);w=w.map((v,k)=>v+d[k]);if(Math.max(...d.map(Math.abs))<1e-5)break}return w}
+  // stop o obiettivo, chi viene toccato prima entro il tempo che resta: a distanza dell'obiettivo, b dello stop. Senza direzione
+  function duello(a,b,g){const L=a+b,k=Math.PI**2*g*g/(2*L*L),F=x=>{let s=x/L;for(let n=1;n<200;n++){const e=Math.exp(-n*n*k);if(e<1e-7)break;s+=(n%2?-2:2)/(n*Math.PI)*Math.sin(n*Math.PI*x/L)*e}return Math.max(0,Math.min(1,s))};return{ob:F(b),st:F(a)}}
+  /* studio di tutti i giorni prima di oggi. liv(D,g) dà i livelli noti di quel giorno: [prezzo, da quale quarto d'ora] */
+  function studioP(D,oggi,liv){const G=feriali(D,0,oggi-DAY).map(d=>giornoP(D,d)),R={i:[],o:[],l:[],y:[]},Z={G,W:[],R,K:[],fine:[]};
+    let A=Array.from({length:5},(_,i)=>Array.from({length:5},(_,j)=>i&&i===j?1:0)),b=[0,0,0,0,0],n=0,Ti=null;
+    G.forEach((g,i)=>{const T=tipicoP(G,i),p=G[i-1];g.T=T;Z.W.push(n>=400?risolvi(A,b):null);
+      if(T&&Ti&&g.ok&&p.ok){const w=Z.W[i],L=liv(D,g.d);
+        for(let s=DAL;s<=AL;s+=4){const x=segniP(g.r,T,p.r,Ti,s),y=Math.log(Math.max(1e-6,somma(g.r,s,NQ))/somma(T,s,NQ));
+          if(w){const e=g.c[s-1],m=Math.exp(dotP(w,x)),v=[];let H=0,B=1/0;for(let k=0;k<s;k++)if(g.h[k]){H=Math.max(H,g.h[k]);B=Math.min(B,g.l[k])}
+            const u=Math.floor(e/10+1e-9)*10;v.push(H,B,u,u-10,u+10,u+20);for(const q of L)if(s>=q[1])v.push(q[0]);   // livelli veri e prezzi tondi, come una linea qualsiasi
+            for(const[z,o]of s<74?[[NQ,0],[74,1]]:[[NQ,0]]){const sg=Math.sqrt(somma(T,s,z)*m);let h=-1/0,l=1/0;for(let k=s;k<z;k++)if(g.h[k]){h=Math.max(h,g.h[k]);l=Math.min(l,g.l[k])}
+              Z.K.push(Math.abs(g.c[z-1]-e)/sg);
+              for(const q of v){const d=Math.abs(q-e);if(d<.05||d>4*sg)continue;R.i.push(i);R.o.push(o);R.l.push(lg(grezza(d,sg)));R.y.push(q>e?h>=q?1:0:l<=q?1:0)}}}
+          for(let j=0;j<5;j++){b[j]+=x[j]*y;for(let k=0;k<5;k++)A[j][k]+=x[j]*x[k]}n++}}
+      Ti=T;Z.fine.push([R.y.length,Z.K.length])});
+    Z.w=n>=400?risolvi(A,b):null;return Z}
+  // quello che si sapeva alla vigilia del giorno i: pesi dell'ampiezza, correzione, larghezza delle due fasce
+  function imparaP(Z,i=Z.G.length){const w=i<Z.G.length?Z.W[i]:Z.w,[n,m]=i?Z.fine[i-1]:[0,0];if(!w||n<4000)return null;const q=Z.K.slice(0,m).sort((a,b)=>a-b),u=logistica(Z.R,n);
+    return{w,u,k:[q[Math.floor(m*.5)],q[Math.floor(m*.8)]],n:i}}
+  // stato di un momento preciso: g è la giornata fino a lì, p quella prima
+  function statoP(M,g,p,T,Ti,ora){const s=g.s;if(!M||!T||!Ti||!p?.ok||s<DAL||ora>=g.a+NQ*QU)return null;const m=Math.exp(dotP(M.w,segniP(g.r,T,p.r,Ti,s)));
+    // varianza che resta da adesso a z: il quarto d'ora in corso conta per la parte che manca
+    const amp=z=>{const q=(ora-g.a)/QU,e=Math.min(NQ,(z-g.a)/QU);let v=0;for(let k=Math.floor(q);k<e;k++)v+=T[k]*(Math.min(e,k+1)-Math.max(q,k));return Math.sqrt(Math.max(1e-9,v*m))};
+    return{m,amp,k:M.k,tocca:(d,z)=>{const g=amp(z);return d>=5*g?.002:corr(M.u,lg(grezza(Math.abs(d),g)))},duello:(a,b,z)=>duello(a,b,amp(z))}}
+  /* la prova: ogni previsione usa solo i giorni prima. Per ogni fascia: quanto diceva, quanto è successo, margine contando i giorni.
+     o: 0 entro le 23:00, 1 entro le 17:30; nb fasce; passo: ogni quanti giorni impara di nuovo; ult: riassunto degli ultimi giorni */
+  function provaP(Z,o=0,nb=5,passo=10,ult=20){const R=Z.R,S=Array.from({length:nb},()=>({n:0,p:0,y:0,g:new Map()})),gg=[];let M=null,n0=-1,n=0;const E=[];
+    for(let i=1;i<Z.G.length;i++){if(i>=n0){const q=imparaP(Z,i);if(!q)continue;M=q;n0=i+passo}const a=Z.fine[i-1][0],b=Z.fine[i][0];if(a===b)continue;let gp=0,gy=0,gn=0;
+      for(let k=a;k<b;k++){if(R.o[k]!==o)continue;const p=corr(M.u,R.l[k]),y=R.y[k],f=S[Math.min(nb-1,Math.floor(p*nb))],q=f.g.get(i)||[0,0];f.n++;f.p+=p;f.y+=y;q[0]+=y;q[1]++;f.g.set(i,q);gp+=p;gy+=y;gn++}
+      n+=gn;gg.push(i);E.push([gp,gy,gn])}
+    const U=E.slice(-ult).reduce((a,e)=>[a[0]+e[0],a[1]+e[1],a[2]+e[2]],[0,0,0]);
+    return{n,giorni:gg.length,ult:U[2]?{p:U[0]/U[2],y:U[1]/U[2],n:Math.min(ult,E.length)}:null,S:S.map(f=>{if(!f.n)return null;const y=f.y/f.n;let v=0;for(const[a,b]of f.g.values())v+=(a-y*b)**2;return{n:f.n,p:f.p/f.n,y,e:1.96*Math.sqrt(v)/f.n}})}}
+  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello}
 })();
 /*CORE-END*/

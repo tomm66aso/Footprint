@@ -68,7 +68,7 @@ function editMove(x,y){const{d,o,part}=G,q=snap(x,y);if(d.lk||d.rp&&d.out)return
   else if(isP(d)){const z=sd(d),lim=(v,a)=>z*a>0?Math.max(v,d.e+.1):Math.min(v,d.e-.1);if(part==='t1')d.t1=Math.max(dopo(d.t0),dopo(q.t0));else if(part==='g')d.g=rnd(lim(q.p,1));else if(part==='s')d.s=d.rp&&RP.t>d.f?q.p:rnd(lim(q.p,-1));   // in replay, a trade partito, lo stop si può portare in guadagno
     else{const lo=Math.min(d.s,d.g)+.1,hi=Math.max(d.s,d.g)-.1;d.e=rnd(Math.max(lo,Math.min(hi,q.p)));d.t0=Math.min(q.t0,dopo(d.t1,-1))}}
   else{const T=part[0],U=part==='ab'||part==='ba'?part[1]:part,W=T==='a'?'b':'a';d[T].t=whole(d)?side2(q,Math.min(d[W].t,o[T].t>o[W].t?d[W].t:d[W].t-1)):q.t;d[U].p=q.p}
-  delete d.out;bar2();overlay()}
+  delete d.out;bar2();overlay();if(S.gP&&isP(d))dirty=true}
 function endEdit(){saveD();dirty=true;if(RP.on)giudica()}
 
 /* esito, volume e delta: dai minuti in memoria se bastano, altrimenti dalle candele caricate */
@@ -107,7 +107,7 @@ function pannello(d){const e=$('sty'),b=document.body;if(!d){if(!e.hidden){e.hid
       <div class="due"><div class="seg" role="group" aria-label="Spessore">${[1,2,3].map(w=>`<button data-w="${w}" ${on(w===d.w)} aria-label="${['Sottile','Media','Spessa'][w-1]}"><i style="border-width:${[1,2.5,5][w-1]}px"></i></button>`).join('')}</div><div class="seg" role="group" aria-label="Tratto">${['solid','dashed','dotted'].map((s,i)=>`<button data-s="${i}" ${on(i===d.s)} aria-label="${['Continuo','Tratteggiato','Punteggiato'][i]}"><i style="border-top-style:${s}"></i></button>`).join('')}</div></div>
       <div class="${d.k==='h'?'due':''}">${d.k==='h'?f('p','Prezzo'):''}<label>Testo<input data-t="n" maxlength="60" autocomplete="off"></label></div>`)
       +`<div class="fondo">${ALR(d)?`<button class="btn" data-a="al" ${on(d.al)}>${d.al?'Avviso attivo':'Avvisami'}</button>`:''}${'tc'.includes(d.k)?`<button class="btn" data-a="ex" ${on(d.ex)}>Prolunga</button>`:''}${P?'':'<button class="btn" data-a="def">Usa sempre</button>'}<button class="btn" data-a="del">${RP.pos===d.id?'Chiudi trade':'Elimina'}</button></div>`}
-  e.hidden=false;put3(e.querySelector('p'),descr(d)+(P?`: ${esT(d)}`:''));for(const i of e.querySelectorAll('[data-t]'))if(document.activeElement!==i)i.value=i.dataset.t==='n'?d.n||'':px(d[i.dataset.t]);
+  e.hidden=false;put3(e.querySelector('p'),descr(d)+(P?`: ${esT(d)}`:'')+probT(d));for(const i of e.querySelectorAll('[data-t]'))if(document.activeElement!==i)i.value=i.dataset.t==='n'?d.n||'':px(d[i.dataset.t]);
   if(!wide.matches&&!b.classList.contains('sty'))scrollTo(0,0);b.classList.add('sty');if(!wide.matches){const h=e.offsetHeight+'px';if(b.style.getPropertyValue('--sh')!==h)b.style.setProperty('--sh',h)}}
 $('sty').onclick=e=>{const b=e.target.closest('button'),d=byId(dsel);if(!b||!d)return;const q=b.dataset,a=q.a;
   if(q.c)d.c=q.c;else if(q.w)d.w=+q.w;else if(q.s)d.s=+q.s;else if(a==='lk')d.lk=d.lk?0:1;else if(a==='ok')return desel();else if(a==='del')return del(d.id);
@@ -142,15 +142,15 @@ function paint(g,X,Y,o){
   for(const d of work&&!o.lite?[...DR,work]:DR){
     const on=!o.lite&&(d.id===dsel||d===work),c=colD(d),linea=()=>{g.strokeStyle=c;g.lineWidth=GROSSO[(d.w||2)-1]+(on?.75:0);g.setLineDash(isP(d)?[]:TRATTO[d.s]||[])};linea();
     const camp=(x,y)=>{if(!d.al||o.lite)return;g.setLineDash([]);g.beginPath();g.arc(x,y,4,0,7);g.fillStyle=c;g.fill();g.lineWidth=2;g.strokeStyle=C.bg;g.stroke()};
-    if(d.k==='h'){const y=Y(d.p);if(y<top||y>bot)continue;g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();if(o.lite)chip(g,px(d.p,1),pw-2,y,c,C.penInk,pw,'right');else if(d.n)scritta(g,d.n,pw-10,y-11,c,'right');camp(pw-6,y)}
+    if(d.k==='h'){const y=Y(d.p);if(y<top||y>bot)continue;g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();if(o.lite)chip(g,px(d.p,1),pw-2,y,c,C.penInk,pw,'right');else if(d.n&&!(gr()&&S.gP&&PB.q?.st))scritta(g,d.n,pw-10,y-11,c,'right');camp(pw-6,y)}
     else if(d.k==='v'){const x=Xc(X,d,cw);if(x<0||x>pw)continue;g.beginPath();g.moveTo(x,top);g.lineTo(x,bot);g.stroke();g.setLineDash([]);if(!o.lite)chip(g,d.n||dT(d.t),x,bot-10,c,C.penInk,pw,'center')}
     else if(d.k==='x'){if(o.lite||!d.n)continue;const x=X(d.t),y=Y(d.p),z=[12,14,18][(d.w||2)-1];if(y<top||y>bot||x>pw)continue;g.setLineDash([]);g.font=`600 ${z}px ${F}`;d._w=g.measureText(d.n).width+4;if(on){g.fillStyle=ia(.12);g.fillRect(x-4,y-z*.75,d._w+4,z*1.5)}g.lineWidth=4;g.strokeStyle=ba(.8);g.textAlign='left';g.textBaseline='middle';g.strokeText(d.n,x,y);g.fillStyle=c;g.fillText(d.n,x,y)}
     else if(isP(d)){const a=X(d.t0),b=Math.max(a+3,X(d.t1)),ye=Y(d.e),ys=Y(d.s),yg=Y(d.g);if(b<0||a>pw)continue;const y0=Y(d.s0??d.s);g.setLineDash([]);
       g.fillStyle=`rgba(${C.okA},.2)`;g.fillRect(a,Math.min(ye,yg),b-a,Math.abs(yg-ye));g.fillStyle=`rgba(${C.sellA},.2)`;g.fillRect(a,Math.min(ye,y0),b-a,Math.abs(y0-ye));
       for(const[y,k]of[[yg,C.ok],[ys,C.sell],[ye,C.ink]]){g.strokeStyle=k;g.lineWidth=on?2:1.25;g.beginPath();g.moveTo(a,y);g.lineTo(b,y);g.stroke()}
-      if(!o.lite){const x=Math.max(2,Math.min(a+4,pw-150)),z=yg<ye?-1:1,big=Math.abs(yg-ye)>26,bs=Math.abs(y0-ye)>26,D=(p,q)=>`${Math.abs(p-q).toFixed(1)} $`,vivo=!d.out||!d.rp;
-        if(vivo){chip(g,`Obiettivo ${D(d.g,d.e)}, ${rrOf(d).toFixed(1)}R`,x,yg+z*(big?-11:11),C.okF,'#fff',pw);chip(g,`Stop ${D(d.s,d.e)}`,x,ys-z*(bs?-11:11),C.sellF,'#fff',pw)}
-        const t=d===work?`${NOME[d.k]} ${px(d.e,1)}`:`${NOME[d.k]}, ${lt(d)} lotti: ${esT(d)}`;chip(g,t,x+(on&&!d.rp?12:0),ye,C.ans,C.ansInk,pw)}
+      if(!o.lite){const pm=gr()&&S.gP&&PB.q?.st&&a+290>pw&&a>170,x=pm?a-8:Math.max(2,Math.min(a+4,pw-150)),al=pm?'right':'left',z=yg<ye?-1:1,big=Math.abs(yg-ye)>26,bs=Math.abs(y0-ye)>26,D=(p,q)=>`${Math.abs(p-q).toFixed(1)} $`,vivo=!d.out||!d.rp,dm=duelloM(d);
+        if(vivo){chip(g,`Obiettivo ${D(d.g,d.e)}, ${rrOf(d).toFixed(1)}R${dm?`: ${pcP(dm.ob)}`:''}`,x,yg+z*(big?-11:11),C.okF,'#fff',pw,al);chip(g,`Stop ${D(d.s,d.e)}${dm?`: ${pcP(dm.st)}`:''}`,x,ys-z*(bs?-11:11),C.sellF,'#fff',pw,al)}
+        const t=d===work?`${NOME[d.k]} ${px(d.e,1)}`:`${NOME[d.k]}, ${lt(d)} lotti: ${esT(d)}`;chip(g,t,x+(on&&!d.rp&&!pm?12:0),ye,C.ans,C.ansInk,pw,al)}
       const q=d===work?null:esito(d);if(q&&(q.st==='stop'||q.st==='target')){const x=cw?X(slotAt(q.t))+cw/2:X(q.t),y=q.st==='stop'?ys:yg;g.beginPath();g.arc(x,y,5,0,7);g.fillStyle=q.st==='stop'?C.sell:C.ok;g.fill();g.lineWidth=2;g.strokeStyle=C.ink;g.stroke()}}
     else{const x0=X(d.a.t),y0=Y(d.a.p),x1=X(d.b.t),y1=Y(d.b.p),l=Math.min(x0,x1),q=Math.max(x0,x1),u=Math.min(y0,y1),z=Math.max(y0,y1);if(q<-200&&!d.ex||l>pw)continue;
       if(d.k==='t'||d.k==='c'){const L=lungo(d,x0,y0,x1,y1,pw),k=d.k==='c'?Y(d.o)-Y(0):0;if(k){g.setLineDash([]);g.fillStyle=tinta(c,.09);g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(L[2],L[3]);g.lineTo(L[2],L[3]+k);g.lineTo(L[0],L[1]+k);g.fill();linea()}
@@ -167,7 +167,7 @@ function paint(g,X,Y,o){
   g.restore()}
 function overlay(){
   const{W,H}=view,g=ox;g.clearRect(0,0,W,H);if(!view.Y||S.view!=='fp'&&!gr())return;const{pw,ph,xa}=view,bot=TOP+ph;
-  g.save();g.beginPath();g.rect(0,0,pw,bot);g.clip();paint(g,Xt,view.Y,{pw,top:0,ph:bot});
+  g.save();g.beginPath();g.rect(0,0,pw,bot);g.clip();paint(g,Xt,view.Y,{pw,top:0,ph:bot});if(gr()&&S.gP)targhe(g);
   if(hov){g.strokeStyle=ia(.5);g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(0,hov[1]+.5);g.lineTo(pw,hov[1]+.5);const x=RP.pick&&gr()?Xt(slotAt(Tx(hov[0])))+view.cw:Math.round(Xt(slotAt(Tx(hov[0])))+view.cw/2)+.5;g.moveTo(x,0);g.lineTo(x,bot);g.stroke();g.setLineDash([]);if(RP.pick&&gr()){g.fillStyle=ba(.6);g.fillRect(x,0,pw-x,bot)}}
   g.restore();
   // prezzi dei disegni sulla scala
