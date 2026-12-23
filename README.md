@@ -51,13 +51,13 @@ Si apre dalla linguetta in alto o con `#ordini` in fondo all'indirizzo. I libri 
 | Binance | `wss://fstream.binance.com/public/ws/xauusdt@depth@500ms`, più `GET /fapi/v1/depth` per la base |
 | Bybit | `orderbook.1000.XAUUSDT` |
 | OKX | `books`, `XAU-USDT-SWAP` |
-| Bitget | `books`, `XAUUSDT` |
 
 - Gate è escluso: tiene blocchi quasi uguali, tra 800 e 1300 once, ogni 2 $, che coprirebbero tutto il resto.
-- **Heatmap**: righe da 0.5 $, somma dei quattro exchange, con i prezzi riallineati a Binance.
-- **Muro**: in un solo exchange, almeno 6 volte la sua riga tipica e almeno 20 once, fermo da almeno 20 secondi.
-- **Mangiato**: gli scambi a quel prezzo spiegano almeno metà della sparizione. **Ritirato**: sparito senza scambi, con il prezzo a meno di 5 $.
-- **Scambio grosso**: l'1% più grande tra quelli visti da quando la pagina è aperta, minimo 5 once. Gli scambi dello stesso lato entro 150 ms contano come uno.
+- Bitget è escluso: il canale dal vivo mostra 200 livelli, circa 5 $ attorno al prezzo, e i blocchi grossi si spostano ogni pochi secondi (letture del 23 dicembre 2026). Creerebbe muri finti e una fascia più chiara solo vicino al prezzo.
+- **Heatmap**: righe da 0.5 $, somma dei tre exchange, con i prezzi riallineati a Binance.
+- **Muro**: in un solo exchange, almeno 6 volte la sua riga tipica e almeno 20 once, fermo da almeno un minuto.
+- **Mangiato**: gli scambi dell'ultimo minuto a quel prezzo spiegano almeno metà della sparizione. **Ritirato**: sparito senza scambi, con il prezzo a meno di 5 $, e non ricomparso entro 2 $ sullo stesso lato.
+- **Scambio grosso**: l'1% più grande tra quelli visti da quando la pagina è aperta, minimo 5 once. Gli scambi dello stesso lato entro 150 ms contano come uno. Il grafico mostra i 40 maggiori del periodo.
 - **Zona di imbalance**: tre o più imbalance in fila in una candela da 5 minuti di Binance. Finisce quando il prezzo la attraversa.
 
 Le soglie sono punti di partenza, non provati sullo storico. Aprendo `#controllo` dopo la scheda Ordini si vedono i migliori prezzi e i muri di ogni libro.

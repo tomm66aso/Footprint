@@ -207,9 +207,9 @@ dialog header h2{font-size:20px;line-height:1.2}
   <section class="hm">
     <h3>Come leggere gli ordini</h3>
     <p>Più una riga è chiara, più once aspettano a quel prezzo. Sopra il prezzo sono vendite, sotto sono acquisti.</p>
-    <p><b style="color:var(--ink)">Muro:</b> almeno 6 volte la riga tipica di quell'exchange, minimo 20 once, fermo da almeno 20 secondi.</p>
-    <p><b style="color:var(--ink)">Mangiato:</b> gli scambi a quel prezzo spiegano almeno metà della sparizione. <b style="color:var(--ink)">Ritirato:</b> è sparito senza scambi, con il prezzo a meno di 5 dollari.</p>
-    <p><b style="color:var(--ink)">Scambio grosso:</b> tra l'1% più grande di quelli visti da quando hai aperto la pagina.</p>
+    <p><b style="color:var(--ink)">Muro:</b> almeno 6 volte la riga tipica di quell'exchange, minimo 20 once, fermo da almeno un minuto.</p>
+    <p><b style="color:var(--ink)">Mangiato:</b> gli scambi dell'ultimo minuto a quel prezzo spiegano almeno metà della sparizione. <b style="color:var(--ink)">Ritirato:</b> è sparito senza scambi, con il prezzo a meno di 5 dollari, e non è ricomparso lì vicino.</p>
+    <p><b style="color:var(--ink)">Scambio grosso:</b> tra l'1% più grande di quelli visti da quando hai aperto la pagina. Il grafico mostra i 40 maggiori del periodo.</p>
     <p><b style="color:var(--ink)">Zona di imbalance:</b> tre o più imbalance in fila in una candela da 5 minuti. Finisce quando il prezzo la attraversa.</p>
     <p>Sono descrizioni, non segnali: queste regole non sono state provate sullo storico.</p>
   </section>
@@ -217,7 +217,7 @@ dialog header h2{font-size:20px;line-height:1.2}
     <h3>Da dove arrivano gli ordini</h3>
     <p id="bks"></p>
     <p>Si raccolgono da quando apri questa scheda e si perdono chiudendo la pagina. Consumano più dati: meglio in Wi-Fi.</p>
-    <p>Gate è escluso: tiene blocchi quasi uguali ogni due dollari, che coprirebbero tutto il resto. Gli ordini del COMEX non si vedono.</p>
+    <p>Gate e Bitget sono esclusi: Gate tiene blocchi quasi uguali ogni due dollari, Bitget sposta i suoi ogni pochi secondi e mostra solo cinque dollari attorno al prezzo. Creerebbero muri finti. Gli ordini del COMEX non si vedono.</p>
     <pre id="ctl2" hidden style="font:13px/1.5 ui-monospace,monospace;overflow-x:auto;color:var(--mute)"></pre>
   </section>
 
@@ -445,20 +445,23 @@ const Core=(()=>{
   /* ---- ordini in attesa ---- */
   const row=p=>Math.floor(p*2+1e-6);                 // righe da 0.5 $
   // muri di un exchange, nei suoi prezzi. nat: {a:Map(riga->once), b:...}; st: muri già seguiti
+  const WALL=60000;                                    // un muro conta dopo un minuto fermo
   function walls(st,nat,mid,t){
     const ev=[],all=[],D=k=>(k+.5)/2-mid;
     for(const s of['a','b'])for(const[k,q]of nat[s])if(Math.abs(D(k))<=25)all.push(q);
     if(all.length<10)return ev;all.sort((x,y)=>x-y);const thr=Math.max(6*all[all.length>>1],20);
-    for(const s of['a','b'])for(const[k,q]of nat[s])if(q>=thr&&Math.abs(D(k))<=25&&!st.has(s+k))st.set(s+k,{s,k,peak:q,q,t0:t,hit:0,low:0});
-    for(const[id,w]of st){const q=nat[w.s].get(w.k)||0,d=w.s==='a'?D(w.k):-D(w.k);w.q=q;w.peak=Math.max(w.peak,q);
-      if(q>=.4*w.peak){w.low=0;w.d=d;continue}
+    for(const s of['a','b'])for(const[k,q]of nat[s])if(q>=thr&&Math.abs(D(k))<=25&&!st.has(s+k))st.set(s+k,{s,k,ref:q,q,t0:t,H:[],low:0});
+    for(const[id,w]of st){const q=nat[w.s].get(w.k)||0,d=w.s==='a'?D(w.k):-D(w.k);w.q=q;while(w.H.length&&w.H[0][0]<t-WALL)w.H.shift();
+      if(q>=.4*w.ref){w.low=0;w.d=d;w.ref+=(q-w.ref)*.1;continue}   // misura normale del muro, non il picco di un istante
       if(++w.low<2)continue;                          // due letture di fila: non un vuoto di un istante
-      st.delete(id);if(t-w.t0<20000)continue;         // durato meno di 20 secondi: non era un muro
-      const eaten=w.hit>=.5*(w.peak-q);
-      if(eaten||(w.d??d)<=5)ev.push({t,s:w.s,k:w.k,q:w.peak,hit:w.hit,eaten,d:Math.max(0,w.d??d),age:t-w.t0})}
+      st.delete(id);if(t-w.t0<WALL)continue;          // durato meno di un minuto: non era un muro
+      const hit=w.H.reduce((a,h)=>a+h[1],0),eaten=hit>=.5*(w.ref-q);
+      // spostato: lo stesso ordine è appena ricomparso entro 2 $ sullo stesso lato
+      if(!eaten&&[...st.values()].some(o=>o.s===w.s&&Math.abs(o.k-w.k)<=4&&o.q>=.6*w.ref&&t-o.t0<=1e4))continue;
+      if(eaten||(w.d??d)<=5)ev.push({t,s:w.s,k:w.k,q:w.ref,hit,eaten,d:Math.max(0,w.d??d),age:t-w.t0})}
     return ev}
   // scambio aggressivo: se colpisce un muro, lo consuma
-  function hitWall(st,p,q,sell){const w=st.get((sell?'b':'a')+row(p));if(w)w.hit+=q}
+  function hitWall(st,p,q,sell,t){const w=st.get((sell?'b':'a')+row(p));if(w)w.H.push([t,q])}
 
   // tre o più imbalance dello stesso lato su righe consecutive
   function stacks(rows,min=3){const I=imbalances(rows),K=[...rows.keys()].sort((a,b)=>a-b),out=[];
@@ -509,7 +512,7 @@ const Core=(()=>{
     const rows=list.map(t=>({t,a:rule(m5,A,'conf',t,o),b:rule(m5,B,'conf',t,o)}));
     const best=rows.filter(x=>x.a.n>=20).sort((x,y)=>y.a.avg-x.a.avg)[0]||null;
     return{rows,best,split:B.length?B[0].d:null}}
-  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds}
+  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL}
 })();
 /*CORE-END*/
 </script>
@@ -667,6 +670,7 @@ function conn(){
 
 /* ---- libri ordini ---- */
 const put2=(M,L,k)=>{for(const l of L){const q=l[1]*k;q>0?M.set(+l[0],q):M.delete(+l[0])}};
+// Gate e Bitget restano fuori: i loro blocchi grossi vengono riscritti di continuo, e Bitget trasmette solo 5 $ attorno al prezzo
 const BK=[
   {id:'binance',n:'Binance',url:['wss://fstream.binance.com/public/ws/xauusdt@depth@500ms'],
     async start(b){b.buf=[];b.part=false;try{const d=await get(`depth?symbol=${SYM}&limit=1000`);const B=b.buf;b.buf=null;if(!B)return;b.bid.clear();b.ask.clear();put2(b.bid,d.bids,1);put2(b.ask,d.asks,1);b.u=0;
@@ -676,9 +680,7 @@ const BK=[
   {id:'bybit',n:'Bybit',url:['wss://stream.bybit.com/v5/public/linear'],sub:{op:'subscribe',args:['orderbook.1000.XAUUSDT']},ping:'{"op":"ping"}',
     on(b,m){if(!m.topic?.startsWith('orderbook'))return;if(m.type==='snapshot'){b.bid.clear();b.ask.clear();b.ok=true}put2(b.bid,m.data.b,1);put2(b.ask,m.data.a,1)}},
   {id:'okx',n:'OKX',url:null,sub:{op:'subscribe',args:[{channel:'books',instId:'XAU-USDT-SWAP'}]},ping:'ping',
-    on(b,m){if(m.arg?.channel!=='books'||!m.data)return;const d=m.data[0];if(m.action==='snapshot'){b.bid.clear();b.ask.clear();b.ok=true}else if(d.prevSeqId!==b.u)return'resync';b.u=d.seqId;put2(b.bid,d.bids,.001);put2(b.ask,d.asks,.001)}},
-  {id:'bitget',n:'Bitget',url:['wss://ws.bitget.com/v2/ws/public'],sub:{op:'subscribe',args:[{instType:'USDT-FUTURES',channel:'books',instId:'XAUUSDT'}]},ping:'ping',
-    on(b,m){if(m.arg?.channel!=='books'||!m.data)return;const d=m.data[0];if(m.action==='snapshot'){b.bid.clear();b.ask.clear();b.ok=true}else if(d.pseq&&b.u&&d.pseq!==b.u)return'resync';b.u=d.seq;put2(b.bid,d.bids,1);put2(b.ask,d.asks,1)}}
+    on(b,m){if(m.arg?.channel!=='books'||!m.data)return;const d=m.data[0];if(m.action==='snapshot'){b.bid.clear();b.ask.clear();b.ok=true}else if(d.prevSeqId!==b.u)return'resync';b.u=d.seqId;put2(b.bid,d.bids,.001);put2(b.ask,d.asks,.001)}}
 ];
 for(const b of BK)Object.assign(b,{bid:new Map(),ask:new Map(),W:new Map(),ok:false,try:0,sh:0,x:0});
 const HN=161,H=[],gone=[],big=[];           // H: una colonna ogni 2 secondi, 161 righe da 0.5 $ attorno al prezzo
@@ -720,7 +722,7 @@ const CL={},sizes=[];let bigThr=25;
 function closeC(c){sizes.push(c.q);if(sizes.length>3000)sizes.splice(0,500);if(c.q>=5){big.push({t:c.t,p:c.pq/c.q,q:c.q,sell:c.sell,id:c.id});if(big.length>4000)big.splice(0,500)}
   if(sizes.length>=200&&sizes.length%25===0)bigThr=Math.max(5,[...sizes].sort((a,b)=>a-b)[Math.floor(sizes.length*.99)])}
 function aggr(id,T,pn,p,q,sell){
-  const b=BK.find(b=>b.id===id);if(b&&b.ok)Core.hitWall(b.W,pn,q,sell);
+  const b=BK.find(b=>b.id===id);if(b&&b.ok)Core.hitWall(b.W,pn,q,sell,now());
   const k=id+sell,c=CL[k];if(c&&T-c.t1<=150){c.q+=q;c.pq+=p*q;c.t1=T;return}
   if(c)closeC(c);CL[k]={id,sell,t:T,t1:T,q,pq:p*q}}
 
@@ -1007,8 +1009,9 @@ function heat(){
   for(const[w,c]of[[4.5,'rgba(23,24,26,.75)'],[2,C.ink]]){g.beginPath();let pt=0;L.forEach(([t,p],i)=>{i&&t-pt<3*MIN?g.lineTo(Xh(t),Y(p)):g.moveTo(Xh(t),Y(p));pt=t});g.lineWidth=w;g.strokeStyle=c;g.lineJoin='round';g.stroke()}
   // da dove ci sono gli ordini
   if(H.length&&Xh(H[0].t)>30){const x=Xh(H[0].t);g.fillStyle=C.mute;for(let y=0;y<ph;y+=7)g.fillRect(Math.round(x),y,1,3);const t='ordini da qui';g.font=`12px ${F}`;g.textAlign='left';const w=g.measureText(t).width+10,lx=Math.min(pw-w,x);g.fillStyle='#34373b';g.fillRect(lx,2,w,17);g.fillStyle=C.ink;g.fillText(t,lx+5,11)}
-  if(S.hB)for(const b of big){if(b.q<bigThr||b.t<T0||b.t>T1)continue;const z=Math.min(17,3+3*Math.sqrt(b.q/bigThr));g.beginPath();g.arc(Xh(b.t),Y(b.p),z,0,7);g.fillStyle=b.sell?'rgba(235,98,99,.85)':'rgba(51,140,237,.85)';g.fill();g.lineWidth=1.25;g.strokeStyle=C.ink;g.stroke()}
-  if(S.hW)for(const e of gone){if(e.t<T0||e.t>T1)continue;const x=Xh(e.t),y=Y(e.p);if(e.eaten){g.fillStyle=C.bg;g.fillRect(x-6,y-6,12,12);g.fillStyle=C.ink;g.fillRect(x-4.5,y-4.5,9,9)}
+  bigV=top40(big.filter(b=>b.q>=bigThr&&b.t>=T0&&b.t<=T1&&Math.abs(b.p-hC)<=R));goneV=top40(gone.filter(e=>e.t>=T0&&e.t<=T1&&Math.abs(e.p-hC)<=R));
+  if(S.hB)for(const b of bigV){const z=Math.min(17,3+3*Math.sqrt(b.q/bigThr));g.beginPath();g.arc(Xh(b.t),Y(b.p),z,0,7);g.fillStyle=b.sell?'rgba(235,98,99,.85)':'rgba(51,140,237,.85)';g.fill();g.lineWidth=1.25;g.strokeStyle=C.ink;g.stroke()}
+  if(S.hW)for(const e of goneV){const x=Xh(e.t),y=Y(e.p);if(e.eaten){g.fillStyle=C.bg;g.fillRect(x-6,y-6,12,12);g.fillStyle=C.ink;g.fillRect(x-4.5,y-4.5,9,9)}
     else for(const[w,c]of[[5.5,C.bg],[2.5,C.ink]]){g.beginPath();g.moveTo(x-5,y-5);g.lineTo(x+5,y+5);g.moveTo(x+5,y-5);g.lineTo(x-5,y+5);g.lineWidth=w;g.strokeStyle=c;g.stroke()}}
   // i muri più grossi, scritti accanto al prezzo a cui stanno
   if(!hoff){const U=[];g.font=`600 12px ${F}`;g.textAlign='right';for(const w of wallsNow()){const y=Y(w.p);if(y<10||y>ph-10||U.length>=6||U.some(u=>Math.abs(u-y)<18)||Math.abs(y-Y(last))<14)continue;U.push(y);
@@ -1018,14 +1021,15 @@ function heat(){
   const y=Y(last);if(y>0&&y<ph){g.fillStyle=C.ink;g.fillRect(pw,y-9,ax,18);g.fillStyle=C.bg;g.font=`700 13px ${F}`;g.textAlign='left';g.fillText(px(last),pw+4,y+.5)}
   hread()}
 
-const wallsNow=()=>BK.flatMap(b=>b.ok?[...b.W.values()].filter(w=>now()-w.t0>=20000&&w.low===0).map(w=>({n:b.n,s:w.s,q:w.q,p:(w.k+.5)/2-b.sh,nat:w.k/2,t0:w.t0})):[]).sort((a,b)=>b.q-a.q);
+let bigV=[],goneV=[];const top40=a=>a.length<=40?a:[...a].sort((x,y)=>y.q-x.q).slice(0,40).sort((x,y)=>x.t-y.t);
+const wallsNow=()=>BK.flatMap(b=>b.ok?[...b.W.values()].filter(w=>now()-w.t0>=Core.WALL&&w.low===0).map(w=>({n:b.n,s:w.s,q:w.q,p:(w.k+.5)/2-b.sh,nat:w.k/2,t0:w.t0})):[]).sort((a,b)=>b.q-a.q);
 const dur=x=>x<9e4?Math.round(x/1000)+' s':x<54e5?Math.round(x/6e4)+' min':(x/36e5).toFixed(1)+' h';
 let ok1='',ok2='',ok3='',ok4='';
 const setH=(id,h,k)=>{if(h!==k)$(id).innerHTML=h;return h};
 function orders(ses){
   const L=wallsNow().slice(0,6);
   ok1=setH('mu',L.map((w,i)=>{const z=i?'':' style="border-top:0"';return`<dt${z}>${px(w.p,1)}</dt><dd class="m"${z}>${w.s==='a'?'vendita':'acquisto'}, ${w.n}, da ${dur(now()-w.t0)}</dd><dd class="q"${z}>${vol(w.q)} once</dd>`}).join(''),ok1);
-  const mt=L.length?'Prezzi sulla scala di Binance: gli altri exchange quotano un po\' diverso, quindi un muro a 3600 può comparire a 3601.':H.length?'Nessun muro in questo momento.':'Raccolgo i primi ordini…';if($('mup').textContent!==mt)$('mup').textContent=mt;
+  const mt=L.length?'Prezzi sulla scala di Binance: gli altri exchange quotano un po\' diverso, quindi un muro a 3600 può comparire a 3601.':H.length?now()-hFrom<Core.WALL+4000?'Serve un minuto per riconoscere i primi.':'Nessun muro in questo momento.':'Raccolgo i primi ordini…';if($('mup').textContent!==mt)$('mup').textContent=mt;
   ok2=setH('mv',gone.length?gone.slice(-8).reverse().map(e=>`<li><span>${hm(e.t)}</span><div><b>${px(e.p,1)}, ${e.eaten?'mangiato':'ritirato'}</b><span>${vol(e.q)} once in ${e.s==='a'?'vendita':'acquisto'} su ${e.n}, ${e.eaten?`${vol(e.hit)} scambiate lì`:`con il prezzo a ${e.d.toFixed(1)} $`}</span></div></li>`).join(''):'<li style="display:block"><span>Ancora nessuno.</span></li>',ok2);
   const c=H.at(-1),near=p=>{let s=0;if(c){const k=Core.row(p);for(let i=k-2;i<=k+2;i++){const j=i-c.c0+80;if(j<0||j>=HN)return null;s+=c.v[j]}}return c?s:null};
   const A=ses.hi!==null&&ses.phase!=='weekend'?[['Massimo',ses.hi],['Minimo',ses.lo]]:[];
@@ -1036,7 +1040,7 @@ function hread(){
   let h='Tocca il grafico per leggere quante once aspettano a quel prezzo.';
   if(hsel){const c=H.find(c=>Math.abs(c.t-hsel.t)<=2500*Math.max(1,S.hw/15)),k=Core.row(hsel.p),q=c&&c.v[k-c.c0+80],d=(t,p)=>Math.hypot((t-hsel.t)/hg.ms*hg.pw,(p-hsel.p)/hg.R*hg.ph/2);
     h=`<b>${hm(hsel.t)}</b> · tra ${px(k/2,1)} e ${px(k/2+.5,1)}: ${q===undefined?'nessuna lettura degli ordini':`<b>${vol(q)}</b> once in attesa`}`;
-    const b=S.hB&&big.filter(b=>b.q>=bigThr&&d(b.t,b.p)<20).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0],e=S.hW&&gone.filter(e=>d(e.t,e.p)<20).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0];
+    const b=S.hB&&bigV.filter(b=>d(b.t,b.p)<20).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0],e=S.hW&&goneV.filter(e=>d(e.t,e.p)<20).sort((a,z)=>d(a.t,a.p)-d(z.t,z.p))[0];
     if(b)h+=`<br>Scambio grosso: <b>${vol(b.q)}</b> once ${b.sell?'vendute':'comprate'} su ${exn(b.id)}.`;
     if(e)h+=`<br>Muro di <b>${vol(e.q)}</b> once su ${e.n}, ${e.eaten?'mangiato':'ritirato'}.`}
   if($('hread').innerHTML!==h)$('hread').innerHTML=h}

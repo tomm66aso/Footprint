@@ -86,18 +86,23 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
 {const mk=(wall)=>{const a=new Map(),b=new Map();for(let k=7200;k<7240;k++)a.set(k,5);for(let k=7160;k<7200;k++)b.set(k,5);if(wall)a.set(7210,wall);return{a,b}};
  assert.equal(Core.row(3600),7200);assert.equal(Core.row(3600.49),7200);assert.equal(Core.row(3600.5),7201);assert.equal(Core.row(3599.99),7199);
  // mangiato: gli scambi spiegano la sparizione
- let st=new Map(),ev=[];for(let t=0;t<=30;t+=2)ev.push(...Core.walls(st,mk(100),3600,t*1000));assert.equal(st.size,1);assert.equal(ev.length,0);
- Core.hitWall(st,3605.2,70,false);Core.hitWall(st,3605.2,500,true);Core.hitWall(st,3604.9,500,false);   // lato o riga sbagliati non contano
- assert.equal(st.get('a7210').hit,70);
- ev.push(...Core.walls(st,mk(0),3600,32000));assert.equal(ev.length,0);ev.push(...Core.walls(st,mk(0),3600,34000));
+ let st=new Map(),ev=[];for(let t=0;t<=70;t+=2)ev.push(...Core.walls(st,mk(100),3600,t*1000));assert.equal(st.size,1);assert.equal(ev.length,0);
+ Core.hitWall(st,3605.2,70,false,71000);Core.hitWall(st,3605.2,500,true,71000);Core.hitWall(st,3604.9,500,false,71000);   // lato o riga sbagliati non contano
+ assert.deepEqual(st.get('a7210').H,[[71000,70]]);
+ ev.push(...Core.walls(st,mk(0),3600,72000));assert.equal(ev.length,0);ev.push(...Core.walls(st,mk(0),3600,74000));
  assert.equal(ev.length,1);assert.deepEqual([ev[0].eaten,ev[0].q,ev[0].s,ev[0].k],[true,100,'a',7210]);
  // ritirato: nessuno scambio
  const run=(mid,sec)=>{const st=new Map(),o=[];for(let t=0;t<=sec;t+=2)o.push(...Core.walls(st,mk(100),mid,t*1000));for(let i=1;i<4;i++)o.push(...Core.walls(st,mk(0),mid,(sec+i*2)*1000));return o};
- let o=run(3602,40);assert.equal(o.length,1);assert.equal(o[0].eaten,false);assert(Math.abs(o[0].d-3.25)<1e-9);
- assert.equal(run(3595,40).length,0);     // troppo lontano dal prezzo: non interessa
- assert.equal(run(3602,10).length,0);     // durato troppo poco
+ let o=run(3602,70);assert.equal(o.length,1);assert.equal(o[0].eaten,false);assert(Math.abs(o[0].d-3.25)<1e-9);
+ assert.equal(run(3595,70).length,0);     // troppo lontano dal prezzo: non interessa
+ assert.equal(run(3602,50).length,0);     // durato troppo poco
  // un vuoto di una sola lettura non fa sparire il muro
  st=new Map();for(let t=0;t<30;t+=2)Core.walls(st,mk(100),3602,t*1000);assert.equal(Core.walls(st,mk(0),3602,30000).length,0);Core.walls(st,mk(90),3602,32000);assert.equal(Core.walls(st,mk(0),3602,34000).length,0);assert.equal(st.size,1);
+ // spostato di mezzo dollaro: non è un ritiro. Scambi vecchi di oltre un minuto: non lo hanno mangiato
+ {const mv=(k,q)=>{const n=mk(0);n.a.set(k,q);return n};let st=new Map(),o=[];for(let t=0;t<=70;t+=2)o.push(...Core.walls(st,mk(100),3602,t*1000));for(let t=72;t<80;t+=2)o.push(...Core.walls(st,mv(7211,95),3602,t*1000));assert.equal(o.length,0);
+  st=new Map();o=[];for(let t=0;t<=200;t+=2){if(t===60)Core.hitWall(st,3605.2,90,false,60000);o.push(...Core.walls(st,mk(t<=190?100:0),3602,t*1000))}assert.equal(o.length,1);assert.equal(o[0].eaten,false);
+  // un picco di una lettura non diventa la misura del muro
+  st=new Map();o=[];for(let t=0;t<=80;t+=2)o.push(...Core.walls(st,mk(t===40?900:100),3602,t*1000));assert.equal(o.length,0);assert.equal(st.size,1)}
  // righe tutte uguali: nessun muro
  st=new Map();const g={a:new Map([...Array(40)].map((_,i)=>[7200+i,90])),b:new Map([...Array(40)].map((_,i)=>[7160+i,90]))};Core.walls(st,g,3600,0);assert.equal(st.size,0)}
 // ---- zone di imbalance ----
