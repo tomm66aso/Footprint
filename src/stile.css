@@ -193,7 +193,7 @@ body.comp .w>.b{pointer-events:none;opacity:.6}body.comp .str .num>:last-child{d
 .lr{display:flex;justify-content:space-between;font-size:13px;line-height:1.6}.lr span{color:var(--mute)}.lb{height:5px;border-radius:3px;background:var(--up);margin:3px 0 7px}.lb i{display:block;height:100%;border-radius:3px;background:var(--mio)}
 
 /* ---- setup e casi passati ---- */
-#sued{border:0;display:grid;gap:12px}#sued>:last-child{padding:0}
+#sued{border:0}#sued>:last-child{padding:0}#sued #sum{width:fit-content;margin:12px 0}
 #casi{gap:22px}#casi .sx{display:flex;flex-direction:column;gap:12px}#casi .dx{display:grid;gap:12px;align-content:start}
 #sul,#sum{align-self:start;max-width:100%;overflow-x:auto;scrollbar-width:none}#sul button,#sum button{white-space:nowrap;padding:0 13px;flex:none}#sul .piu{font-size:19px;padding:0;width:38px}
 .snome{display:flex;align-items:center;gap:14px}#sun{flex:1;border-color:transparent;background:none;padding:0;height:46px;font-size:clamp(24px,2.6vw,34px);font-weight:700;font-stretch:114%;letter-spacing:-.02em}#sun:hover{border-bottom-color:var(--edge);border-radius:0}.snome .chk{white-space:nowrap;color:var(--mute);font-size:14px}
