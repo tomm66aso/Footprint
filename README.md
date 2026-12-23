@@ -14,6 +14,7 @@ Footprint dal vivo sull'oro, con il range asiatico e la lettura della rottura di
 - Livelli: massimo e minimo asiatico, POC della notte, massimo e minimo di ieri. Delta cumulativo dall'inizio dell'Asia.
 - Chi c'è dietro ogni rottura: posizioni aperte che crescono (gente nuova) o calano (chi chiude), e liquidazioni.
 - **Prova sullo storico**: ricalcola le rotture di ogni mattina dal 5 gennaio 2026 e misura quanto avrebbero reso, con e senza il filtro del delta.
+- **Scheda Ordini**, un secondo grafico separato dal footprint: heatmap degli ordini in attesa, muri mangiati o ritirati, scambi grossi, zone di imbalance.
 - Prezzi spostati su quelli del proprio broker, inserendo il prezzo XAUUSD del momento.
 
 La soglia del delta (5% del volume) è un punto di partenza non testato. L'etichetta descrive cosa è successo, non è un segnale di ingresso.
@@ -40,6 +41,26 @@ Gli altri quattro exchange si contano da quando si apre la pagina. Prima di somm
 - **Ieri**: dalle 23:00 alle 23:00, ora italiana. Il lunedì vale il venerdì.
 - **Posizioni aperte**: Binance (`openInterest`, `openInterestHist`, un mese di storico), Bybit, OKX e Bitget dal vivo. Bybit conta entrambi i lati e viene dimezzato. Gate è escluso: `total_size` sale con gli scambi e poi torna indietro di colpo, verificato dal vivo il 23 dicembre 2026. Aprendo la pagina con `#controllo` si vedono gli ultimi valori ricevuti da ogni exchange. La variazione usa solo gli exchange con il dato a inizio e fine candela; sotto la variazione tipica (mediana) la pagina dice "posizioni quasi ferme".
 - **Liquidazioni**: Binance (`forceOrder`, al massimo una al secondo), Bybit (`allLiquidation`), OKX (`liquidation-orders`). Gate e Bitget sono esclusi: la loro documentazione non chiarisce quale lato è stato liquidato.
+
+## Scheda Ordini
+
+Si apre dalla linguetta in alto o con `#ordini` in fondo all'indirizzo. I libri ordini si raccolgono solo da quando si apre la scheda, si leggono ogni 2 secondi, coprono fino a 40 $ sopra e sotto il prezzo e si perdono chiudendo la pagina.
+
+| Exchange | Canale |
+| --- | --- |
+| Binance | `wss://fstream.binance.com/public/ws/xauusdt@depth@500ms`, più `GET /fapi/v1/depth` per la base |
+| Bybit | `orderbook.1000.XAUUSDT` |
+| OKX | `books`, `XAU-USDT-SWAP` |
+| Bitget | `books`, `XAUUSDT` |
+
+- Gate è escluso: tiene blocchi quasi uguali, tra 800 e 1300 once, ogni 2 $, che coprirebbero tutto il resto.
+- **Heatmap**: righe da 0.5 $, somma dei quattro exchange, con i prezzi riallineati a Binance.
+- **Muro**: in un solo exchange, almeno 6 volte la sua riga tipica e almeno 20 once, fermo da almeno 20 secondi.
+- **Mangiato**: gli scambi a quel prezzo spiegano almeno metà della sparizione. **Ritirato**: sparito senza scambi, con il prezzo a meno di 5 $.
+- **Scambio grosso**: l'1% più grande tra quelli visti da quando la pagina è aperta, minimo 5 once. Gli scambi dello stesso lato entro 150 ms contano come uno.
+- **Zona di imbalance**: tre o più imbalance in fila in una candela da 5 minuti di Binance. Finisce quando il prezzo la attraversa.
+
+Le soglie sono punti di partenza, non provati sullo storico. Aprendo `#controllo` dopo la scheda Ordini si vedono i migliori prezzi e i muri di ogni libro.
 
 ## Prova sullo storico
 

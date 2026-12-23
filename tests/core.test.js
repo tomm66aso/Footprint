@@ -82,4 +82,29 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  assert.equal(Core.behind(1,{n:1,pct:.01},.002),'compratori');assert.equal(Core.behind(-1,{n:1,pct:.01},.002),'venditori');assert.equal(Core.behind(1,{n:1,pct:-.01},.002),'short');assert.equal(Core.behind(-1,{n:1,pct:-.01},.002),'long');assert.equal(Core.behind(1,{n:1,pct:.001},.002),'ferme');assert.equal(Core.behind(1,{n:0,pct:0},.002),null);
  const B=[];for(let i=0;i<=60;i++)B.push([i*5*M,100*(1+(i%2)*.004)]);assert(Math.abs(Core.typical(B,5*M)-.004)<1e-4);assert.equal(Core.typical(B.slice(0,5),5*M),null);
  const q=Core.liqSum(new Map([[0,{lq:[{q:2,buy:true},{q:3,buy:false}]}],[M,{}],[2*M,{lq:[{q:9,buy:true}]}]]),0,2*M);assert.deepEqual(q,{sh:2,lg:3})}
+// ---- ordini in attesa ----
+{const mk=(wall)=>{const a=new Map(),b=new Map();for(let k=7200;k<7240;k++)a.set(k,5);for(let k=7160;k<7200;k++)b.set(k,5);if(wall)a.set(7210,wall);return{a,b}};
+ assert.equal(Core.row(3600),7200);assert.equal(Core.row(3600.49),7200);assert.equal(Core.row(3600.5),7201);assert.equal(Core.row(3599.99),7199);
+ // mangiato: gli scambi spiegano la sparizione
+ let st=new Map(),ev=[];for(let t=0;t<=30;t+=2)ev.push(...Core.walls(st,mk(100),3600,t*1000));assert.equal(st.size,1);assert.equal(ev.length,0);
+ Core.hitWall(st,3605.2,70,false);Core.hitWall(st,3605.2,500,true);Core.hitWall(st,3604.9,500,false);   // lato o riga sbagliati non contano
+ assert.equal(st.get('a7210').hit,70);
+ ev.push(...Core.walls(st,mk(0),3600,32000));assert.equal(ev.length,0);ev.push(...Core.walls(st,mk(0),3600,34000));
+ assert.equal(ev.length,1);assert.deepEqual([ev[0].eaten,ev[0].q,ev[0].s,ev[0].k],[true,100,'a',7210]);
+ // ritirato: nessuno scambio
+ const run=(mid,sec)=>{const st=new Map(),o=[];for(let t=0;t<=sec;t+=2)o.push(...Core.walls(st,mk(100),mid,t*1000));for(let i=1;i<4;i++)o.push(...Core.walls(st,mk(0),mid,(sec+i*2)*1000));return o};
+ let o=run(3602,40);assert.equal(o.length,1);assert.equal(o[0].eaten,false);assert(Math.abs(o[0].d-3.25)<1e-9);
+ assert.equal(run(3595,40).length,0);     // troppo lontano dal prezzo: non interessa
+ assert.equal(run(3602,10).length,0);     // durato troppo poco
+ // un vuoto di una sola lettura non fa sparire il muro
+ st=new Map();for(let t=0;t<30;t+=2)Core.walls(st,mk(100),3602,t*1000);assert.equal(Core.walls(st,mk(0),3602,30000).length,0);Core.walls(st,mk(90),3602,32000);assert.equal(Core.walls(st,mk(0),3602,34000).length,0);assert.equal(st.size,1);
+ // righe tutte uguali: nessun muro
+ st=new Map();const g={a:new Map([...Array(40)].map((_,i)=>[7200+i,90])),b:new Map([...Array(40)].map((_,i)=>[7160+i,90]))};Core.walls(st,g,3600,0);assert.equal(st.size,0)}
+// ---- zone di imbalance ----
+{const R=new Map();for(let k=0;k<6;k++)R.set(k,[10,40]);R.set(6,[40,10]);     // acquisti 4 a 1 dalla riga 1 alla 5
+ const z=Core.stacks(R);assert.deepEqual(z,[{side:1,lo:1,hi:6}]);assert.equal(Core.stacks(new Map([[1,[10,40]],[2,[10,40]],[3,[10,10]]])).length,0);
+ const m=new Map(),cells=new Map();for(let k=0;k<6;k++)cells.set(36000+k*5,[10,40]);
+ for(let i=0;i<20;i++)m.set(i*M,{o:3602,h:3603,l:i===12?3600.2:3601,c:3602,v:10,b:5,cells:i===0?cells:new Map()});
+ const q=Core.zones(m,5,5,0,19*M,()=>true);assert.equal(q.length,1);assert.deepEqual([q[0].side,q[0].lo,q[0].hi,q[0].t,q[0].end],[1,3600.5,3603,5*M,12*M]);
+ assert.equal(Core.zones(m,5,5,0,19*M,()=>false).length,0)}
 console.log('core ok');
