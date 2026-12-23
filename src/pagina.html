@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="it" data-tema="scuro">
+<head>
+<meta charset="utf-8">
+<title>Oro dal vivo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1012">
+<meta name="description" content="L'oro dal vivo: dashboard da comporre, grafico con replay e disegni, footprint e ordini in attesa del perpetual XAUUSDT.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1012'/%3E%3Cpath fill='%23ee6060' d='M5 6h10v6H5zM5 20h10v6H5z'/%3E%3Cpath fill='%233d8ff0' d='M17 6h10v6H17zM17 20h10v6H17z'/%3E%3Cpath fill='none' stroke='%23f1f3f0' stroke-width='2' d='M5 13h22v6H5z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Archivo+Narrow:wght@400..700&display=swap">
+<!--STILE-->
+</head>
+<body data-view="db">
+<nav id="tabs" aria-label="Sezioni">
+  <button data-v="db"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2h8v10H2zM13 2h7v6h-7zM13 11h7v9h-7zM2 15h8v5H2z"/></svg><span>Dashboard</span></button>
+  <button data-v="gr"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3v16M3 7h4v7H3zM11 2v14M9 5h4v6H9zM17 6v14M15 9h4v7h-4z"/></svg><span>Grafico</span></button>
+  <button data-v="fp"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 3h8v4H2zM12 3h8v4h-8zM2 9h8v4H2zM12 9h8v4h-8zM2 15h8v4H2zM12 15h8v4h-8z"/></svg><span>Footprint</span></button>
+  <button data-v="hm"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 4h18M2 8h11M2 12h15M2 16h7M2 20h13"/></svg><span>Ordini</span></button>
+  <button id="impo" aria-haspopup="dialog"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h9M17 6h3M2 16h3M11 16h9"/><circle cx="14" cy="6" r="3"/><circle cx="8" cy="16" r="3"/></svg><span>Opzioni</span></button>
+</nav>
+
+<header>
+  <h1 class="vh">Oro dal vivo</h1>
+  <div id="pr"><span id="price">–</span><span id="chg"></span></div>
+  <div id="lay" class="db" role="group" aria-label="Disposizioni salvate"></div>
+  <div class="bar gr fp hm">
+    <div class="seg gr" id="gtf" role="group" aria-label="Durata delle candele"><button data-v="1">M1</button><button data-v="3">M3</button><button data-v="5">M5</button><button data-v="15">M15</button><button data-v="30">M30</button><button data-v="60">H1</button><button data-v="240">H4</button><button data-v="1440">D</button><button data-v="10080">W</button></div>
+    <div class="seg hm" id="hw" role="group" aria-label="Quanto tempo mostrare"><button data-v="5">5m</button><button data-v="15">15m</button><button data-v="60">1h</button><button data-v="240">4h</button><button data-v="720">12h</button></div>
+    <div class="seg hm" id="hr" role="group" aria-label="Quanti dollari sopra e sotto il prezzo"><button data-v="1" aria-label="Più dollari, meno dettaglio">−</button><button data-v="-1" aria-label="Meno dollari, più dettaglio">+</button></div>
+    <div class="seg fp" id="tf" role="group" aria-label="Durata delle candele"><button data-v="1">M1</button><button data-v="3">M3</button><button data-v="5">M5</button><button data-v="15">M15</button><button data-v="30">M30</button><button data-v="60">H1</button></div>
+    <div class="seg fp" id="src" role="group" aria-label="Dati usati nel footprint"><button data-v="0">Binance</button><button data-v="1">Tutti</button></div>
+    <div class="seg gr fp zoom" role="group" aria-label="Zoom"><button id="zo" aria-label="Più candele, meno dettaglio">−</button><button id="zi" aria-label="Meno candele, più dettaglio">+</button></div>
+    <button class="btn gr fp ico" id="pb" aria-expanded="false" aria-controls="dt" aria-label="Disegna sul grafico"><svg viewBox="0 0 19 19" aria-hidden="true"><path d="M2.5 16.5l1-4 9.500-9.500 3 3-9.500 9.500zM11 5l3 3"/></svg></button>
+    <button class="btn ico" id="fs" aria-pressed="false" aria-label="Schermo intero"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.500 1.500h-5v5M11.500 1.500h5v5M6.500 16.500h-5v-5M11.500 16.500h5v-5"/></svg></button>
+  </div>
+  <div id="stato"><div id="conn" data-s="wait" role="status"><i></i><span>Collegamento…</span></div><div id="srcline"></div></div>
+  <button class="btn db" id="ed" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.500 1.500h5v6h-5zM9.500 1.500h5v3.500h-5zM9.500 8h5v6.500h-5zM1.500 10.500h5v4h-5z"/></svg><span>Componi</span></button>
+</header>
+
+<div id="dash" class="db">
+  <div id="comp" hidden>
+    <b>Stai componendo</b>
+    <label>Nome<input id="lnome" maxlength="24" autocomplete="off"></label>
+    <p>Tocca un dato per metterlo o toglierlo. Trascina un riquadro dal titolo per spostarlo.</p>
+    <button class="btn" id="lrip">Annulla modifiche</button><button class="btn" id="ldel">Elimina</button><button class="btn pieno" id="lok">Fatto</button>
+  </div>
+  <div id="grid"></div>
+  <div id="lib" hidden aria-label="Tutti i dati"></div>
+  <div id="mark" hidden></div>
+  <div id="dire" class="vh" role="status"></div>
+</div>
+
+<main id="stage" class="gr fp hm">
+  <div id="dt" class="gr fp" role="group" aria-label="Strumenti di disegno">
+    <button data-k="h" title="Linea orizzontale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/></svg><span>Orizzontale</span></button>
+    <button data-k="v" title="Linea verticale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/></svg><span>Verticale</span></button>
+    <button data-k="t" title="Linea di tendenza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 20 5"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg><span>Tendenza</span></button>
+    <button data-k="c" title="Canale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14 17 3M7 21 21 10"/></svg><span>Canale</span></button>
+    <button data-k="r" title="Rettangolo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/></svg><span>Rettangolo</span></button>
+    <button data-k="L" title="Posizione long"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18v6H3zM3 15V11h18v4M12 8V2M8.500 5 12 1.800 15.500 5"/></svg><span>Long</span></button>
+    <button data-k="S" title="Posizione short"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18V3H3zM3 9v4h18V9M12 16v6M8.500 19 12 22.200 15.500 19"/></svg><span>Short</span></button>
+    <button data-k="m" title="Misura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 16 16 2l6 6L8 22zM6 12l2.500 2.500M9.500 8.500 13 12M13 5l2.500 2.500"/></svg><span>Misura</span></button>
+    <button data-k="f" title="Fibonacci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20M2 10h20M2 14h20M2 20h20"/></svg><span>Fibonacci</span></button>
+    <button data-k="x" title="Testo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg><span>Testo</span></button>
+    <button id="dv" aria-pressed="false" title="Nascondi i disegni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3"/></svg><span>Nascondi</span></button>
+  </div>
+  <div id="wrap">
+    <canvas id="hv" class="hm" tabindex="0" role="img" aria-label="Heatmap degli ordini in attesa nel tempo. Frecce per scorrere, Fine per tornare a ora."></canvas>
+    <canvas id="cv" class="gr fp" tabindex="0" role="img" aria-label="Grafico del prezzo. Frecce per scorrere, più e meno per lo zoom, Fine per tornare a ora."></canvas>
+    <canvas id="ov" class="gr fp" aria-hidden="true"></canvas>
+    <button class="btn gr fp" id="au" hidden aria-label="Torna alla scala dei prezzi automatica">Auto</button>
+    <div id="dh" class="gr fp" role="status" hidden></div>
+    <div id="sty" class="gr fp" role="group" aria-label="Modifica il disegno" hidden></div>
+    <button class="btn" id="now" hidden>Torna a ora</button>
+    <div id="msg"><b>Carico i dati di Binance…</b><span></span></div>
+  </div>
+</main>
+<div id="rb" class="gr"></div>
+<div id="hread" class="read hm">Tocca il grafico per leggere quante once aspettano a quel prezzo.</div>
+<div id="read" class="read gr fp">Tocca una candela per leggere i suoi numeri.</div>
+
+<aside class="gr fp hm">
+  <div id="sig" class="fp hm" data-k="wait" aria-live="polite"><h2>In attesa dei dati</h2><p>Il range asiatico compare appena arriva lo storico.</p></div>
+
+  <section class="gr" id="rts" hidden><h3>Trade in questo replay</h3><ul id="rtl" class="el"></ul><p id="rtp"></p></section>
+
+  <section class="hm"><h3>Muri più grossi adesso</h3><dl id="mu" class="tri"></dl><p id="mup"></p></section>
+  <section class="hm"><h3>Muri spariti</h3><ul id="mv" class="el"></ul></section>
+  <section class="hm"><h3>Scambi singoli più grossi, ultima ora</h3><ul id="bg" class="el"></ul></section>
+  <section class="hm"><h3>In attesa sul range asiatico</h3><dl id="ar" class="tri"></dl><p id="arp"></p></section>
+
+  <section class="fp"><h3 id="whoh">Chi spinge adesso</h3><ul id="who" class="two"></ul><p id="whop"></p></section>
+  <section class="fp"><h3 id="dieh">Chi c'è dietro</h3><dl id="dl" class="dl"></dl><svg id="oi" role="img" aria-label="Posizioni aperte su Binance dall'inizio della notte" hidden></svg><p id="diep"></p></section>
+
+  <section class="gr fp"><h3>I tuoi disegni</h3><div id="drl"></div><button class="btn" id="drx" hidden>Cancella tutti</button></section>
+  <section class="gr fp live"><h3>Livelli di oggi</h3><dl id="lad" class="tri"></dl><p id="ladp">Compaiono appena arriva lo storico.</p></section>
+  <section class="fp"><h3>Rotture di oggi</h3><ul id="ev" class="el"><li class="solo">Ancora nessuna.</li></ul></section>
+
+  <section class="gr"><h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="cGA">Range asiatico di ogni giorno</label>
+    <label class="chk"><input type="checkbox" id="cGL">Massimo e minimo di ieri</label>
+    <label class="chk"><input type="checkbox" id="cGV">Volume</label>
+    <label class="chk"><input type="checkbox" id="cGD">Delta di ogni candela</label>
+    <label class="chk"><input type="checkbox" id="cGW">Candele del weekend</label></section>
+  <section class="hm"><h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="hB">Volumi scambiati</label>
+    <label class="chk"><input type="checkbox" id="hZ">Zone di imbalance</label>
+    <label class="chk"><input type="checkbox" id="hW">Muri spariti</label></section>
+  <section class="fp"><h3>Cosa mostrare</h3>
+    <label class="chk"><input type="checkbox" id="cNm">Tutti i numeri, anche i piccoli</label>
+    <label class="chk"><input type="checkbox" id="cVp">Volume per prezzo</label>
+    <label class="chk"><input type="checkbox" id="cAb">Spinte assorbite</label>
+    <label class="chk"><input type="checkbox" id="cLv">POC della notte e livelli di ieri</label>
+    <label class="chk"><input type="checkbox" id="cCv">Delta cumulativo</label>
+    <label class="chk"><input type="checkbox" id="cLq">Liquidazioni</label>
+    <label class="riga">Passo dei prezzi<select id="stp"><option value="0">Automatico</option><option value="5">0.5 $</option><option value="10">1 $</option><option value="20">2 $</option><option value="50">5 $</option></select></label></section>
+
+  <section class="fp"><h3>L'etichetta funziona davvero?</h3><p>Ricalcola le rotture di ogni mattina da gennaio e misura quanto avrebbero reso, con e senza il filtro del delta.</p><button class="btn pieno largo" id="bto">Prova sullo storico</button></section>
+
+  <section class="guida"><h3>Guida</h3>
+    <details class="gr"><summary>Muoversi e disegnare</summary>
+      <p><b>Trascina</b> il grafico in ogni direzione, anche oltre l'ultima candela. <b>Con due dita</b> allarghi tempo e prezzo. Trascina la <b>scala dei prezzi</b> per stringerla o allargarla: <b>Auto</b> rimette tutto a misura.</p>
+      <p><b>Disegni:</b> scegli lo strumento e tocca il grafico. Tocca un disegno per spostarlo o cambiarne colore, spessore, tratto e testo. Vicino a massimi e minimi il punto si aggancia da solo. Li ritrovi su tutti i timeframe e nel footprint.</p>
+      <p><b>Avvisi:</b> suonano mentre la pagina è aperta, anche in un'altra scheda.</p></details>
+    <details class="gr"><summary>Replay</summary>
+      <p>Scegli un giorno, oppure tocca la candela da cui ripartire. Il futuro sparisce e le candele si formano minuto per minuto. Puoi cambiare timeframe a metà: il momento resta lo stesso.</p>
+      <p><b>Long e Short</b> aprono un trade al prezzo di quel momento, con stop a una candela tipica. Sposta stop e obiettivo prima di far ripartire: il rischio si misura su quello stop. Se stop e obiettivo cadono nello stesso minuto, vale lo stop.</p></details>
+    <details class="gr"><summary>Da dove arrivano le candele</summary>
+      <p>Dal perpetual XAUUSDT di Binance, che esiste dall'11 dicembre 2025: prima di allora qui non c'è storia. H4, giorno e settimana partono dalle 23:00 italiane. Il weekend è nascosto, perché l'oro vero è chiuso.</p>
+      <p>Volume e delta sono quelli di Binance. Nei rettangoli sul passato sono una stima, ricavata dalle candele.</p></details>
+
+    <details class="fp"><summary>Come decide l'etichetta</summary>
+      <p><b>Confermata:</b> la candela chiude fuori dal range e il delta spinge nella stessa direzione oltre la soglia.</p>
+      <p><b>Assorbita:</b> il delta spinge verso la rottura, ma la candela richiude dentro. Qualcuno ha assorbito gli ordini.</p>
+      <p><b>Debole:</b> il livello è stato superato senza una spinta aggressiva dietro.</p>
+      <p>La soglia del 5% è un punto di partenza, non un valore testato. L'etichetta descrive cosa è successo, non è un segnale di ingresso.</p></details>
+    <details class="fp"><summary>Volume e assorbimento</summary>
+      <p><b>Numeri:</b> si leggono il POC, le imbalance e le celle con almeno il 40% del volume più grande a schermo. Le altre restano solo colorate: toccale per leggerle.</p>
+      <p><b>Volume rispetto al solito:</b> le once della candela divise per la mediana dello stesso quarto d'ora nei giorni feriali dell'ultimo mese. Solo Binance.</p>
+      <p><b>Spinta assorbita:</b> almeno un terzo degli acquisti è nella parte più alta della candela, ma la chiusura è nella metà bassa, con volume sopra il solito. Sui minimi vale il contrario. È una descrizione, non un segnale.</p></details>
+    <details class="fp"><summary>Chi c'è dietro</summary>
+      <p>Le posizioni aperte crescono quando entra gente nuova e calano quando qualcuno chiude.</p>
+      <p><b>Prezzo su, posizioni su:</b> compratori nuovi. <b>Prezzo su, posizioni giù:</b> sono gli short che chiudono, quindi la spinta può finire con loro. Al ribasso vale il contrario.</p>
+      <p>Le liquidazioni sono chiusure forzate: uno short liquidato compra, un long liquidato vende.</p></details>
+    <details class="fp"><summary>Rettangolo, long e short</summary>
+      <p><b>Rettangolo e misura</b> dicono quante once sono passate lì dentro e con quale delta. <b>Long e short</b> seguono il prezzo: dicono se ha toccato prima lo stop o l'obiettivo. Usano solo Binance.</p></details>
+    <details class="fp"><summary>Da dove arrivano i dati</summary>
+      <p>Dagli scambi dei perpetual sull'oro di Binance, Bybit, OKX, Bitget e Gate. Non è il future GC del COMEX e non è lo spot del tuo broker.</p>
+      <p>I prezzi degli altri quattro sono riallineati a Binance prima di sommarli. I loro scambi si contano da quando apri la pagina: le candele precedenti hanno solo Binance.</p>
+      <p>Liquidazioni da Binance, Bybit e OKX, da quando apri la pagina. Binance ne trasmette al massimo una al secondo, quindi il totale è per difetto.</p>
+      <p>Posizioni aperte da Binance, Bybit, OKX e Bitget. Il POC della notte è stimato dalle candele da 1 minuto. L'etichetta della rottura usa sempre e solo Binance.</p>
+      <pre id="ctl" hidden></pre><p id="qual">Il controllo sui volumi parte dopo qualche minuto di dati completi.</p></details>
+
+    <details class="hm"><summary>Come leggere gli ordini</summary>
+      <p>Ogni riga è un prezzo, a passi di 10 centesimi se ingrandisci con +. Più è chiara, più once aspettano lì. Sopra il prezzo sono vendite, sotto acquisti. <b>Solo grossi</b> spegne tutto il resto.</p>
+      <p><b>Cerchi:</b> le once scambiate in quel momento a quel prezzo. <b>Barre in basso:</b> once comprate sopra, vendute sotto. Prima dell'apertura della pagina c'è solo Binance.</p>
+      <p><b>Muro:</b> almeno 6 volte la riga tipica di quell'exchange, minimo 20 once, fermo da almeno un minuto. <b>Mangiato:</b> gli scambi dell'ultimo minuto spiegano almeno metà della sparizione. <b>Ritirato:</b> è sparito senza scambi, con il prezzo a meno di 5 dollari.</p>
+      <p><b>Zona di imbalance:</b> tre o più imbalance in fila in una candela da 5 minuti. Finisce quando il prezzo la attraversa.</p>
+      <p>Sono descrizioni, non segnali: queste regole non sono state provate sullo storico.</p></details>
+    <details class="hm"><summary>Da dove arrivano gli ordini</summary>
+      <p id="bks"></p><p>Si raccolgono solo mentre questa scheda è aperta, anche in secondo piano. <span id="memo"></span></p>
+      <p>Per avere la notte intera lascia la pagina aperta su un computer che non va in sospensione. Il telefono non vede quello che ha raccolto il computer.</p>
+      <p>Gate e Bitget sono esclusi: i loro blocchi vengono riscritti di continuo e creerebbero muri finti. Gli ordini del COMEX non si vedono.</p>
+      <pre id="ctl2" hidden></pre></details>
+  </section>
+  <div id="key" class="key">
+    <span class="fp"><i style="background:var(--sellF)"></i>Vendite aggressive, a sinistra</span><span class="fp"><i style="background:var(--buyF)"></i>Acquisti aggressivi, a destra</span>
+    <span class="fp"><i style="border:2px solid var(--ink)"></i>POC, prezzo più scambiato</span><span class="fp">Colore pieno: imbalance 3 a 1</span>
+    <span class="fp"><i style="height:4px;vertical-align:3px;background:var(--ans)"></i>Spinta assorbita</span><span class="fp">Rombo: liquidazione da 1 oncia in su</span><span class="fp">×2: il doppio del volume abituale</span>
+    <span class="hm">Ordini: pochi<i id="ramp"></i>molti</span><span class="hm">Quadrato bianco: muro mangiato</span><span class="hm">Croce: muro ritirato</span><span class="hm">Fascia bordata: zona di imbalance</span>
+  </div>
+</aside>
+
+<div id="hcsw" class="hm"><div class="seg" id="hcs" role="group" aria-label="Quali ordini mostrare"><button data-v="0">Tutti</button><button data-v="1">Medi</button><button data-v="2">Solo grossi</button></div></div>
+<div id="toast" role="alert" hidden></div>
+
+<dialog id="imp" aria-labelledby="impt">
+  <div class="dhd"><h2 id="impt">Opzioni</h2><button class="btn" data-x>Chiudi</button></div>
+  <section><h3>Aspetto</h3><div class="seg largo" id="tem" role="group" aria-label="Aspetto"><button data-v="scuro">Scuro</button><button data-v="chiaro">Chiaro</button><button data-v="sistema">Automatico</button></div></section>
+  <section><h3>Prezzi del tuo broker</h3><p>Scrivi il prezzo XAUUSD che vedi adesso sul broker: calcolo la differenza e sposto tutti i livelli.</p>
+    <div class="row"><label>Prezzo XAUUSD adesso<input id="bp" inputmode="decimal" autocomplete="off" placeholder="es. 3641.20"></label><button class="btn" id="bset">Allinea</button></div>
+    <label class="chk"><input type="checkbox" id="buse">Mostra i prezzi del broker</label><p id="offmsg"></p></section>
+  <section><h3>Rischio per trade</h3><p>Serve a calcolare i lotti di long e short: un lotto di XAUUSD sono 100 once.</p><div class="row"><label>Rischio, $<input id="rk" inputmode="decimal" autocomplete="off"></label></div></section>
+  <section><h3>Sessioni e rottura</h3>
+    <div class="grid"><label>Asia, inizio<input type="time" id="aS"></label><label>Asia, fine<input type="time" id="aE"></label><label>Londra, fine finestra<input type="time" id="lE"></label>
+      <label>Candela del segnale<select id="sTf"><option value="5">5 minuti</option><option value="15">15 minuti</option></select></label><label>Delta minimo, % del volume<input id="thr" inputmode="decimal" autocomplete="off"></label></div>
+    <p>Orari in ora italiana. La finestra di Londra parte quando finisce l'Asia.</p></section>
+</dialog>
+
+<dialog id="bt" aria-labelledby="btt">
+  <div class="dhd"><h2 id="btt">Prova sullo storico</h2><button class="btn" id="btx">Chiudi</button></div>
+  <div id="btset">
+    <label>Obiettivo<select id="oRR"><option value="1">1 volta il rischio</option><option value="1.5">1.5 volte</option><option value="2">2 volte</option><option value="3">3 volte</option><option value="0">Nessuno, esce a orario</option></select></label>
+    <label>Uscita entro le<input type="time" id="oX"></label>
+    <label>Costo per trade, $ l'oncia<input id="oC" inputmode="decimal" autocomplete="off"></label>
+  </div>
+  <button class="btn pieno" id="btgo">Scarica lo storico e calcola</button>
+  <p id="bts" role="status">Scarica da Binance le candele da 5 minuti dal 5 gennaio 2026. Sono qualche MB: meglio in Wi-Fi.</p>
+  <div id="btr" hidden>
+    <div id="btv"><h3></h3><p></p><p></p></div>
+    <section><h3>Quanto rende ogni regola</h3><div id="rls"></div>
+      <p>R è il rischio del trade: +1R vuol dire guadagnare quanto si rischiava. La linea è il margine di errore al 95%: se tocca lo zero, il risultato può essere caso.</p></section>
+    <section><h3>Il percorso, trade dopo trade</h3><svg id="eq" role="img" aria-label="Somma dei risultati nel tempo: rottura confermata e tutte le rotture"></svg><div id="eqr"></div></section>
+    <section><h3>Quale soglia di delta</h3><p id="thp"></p><div id="tht"></div><button class="btn" id="thb"></button></section>
+    <section><h3>Come è calcolata</h3>
+      <p>Usa gli orari e la candela del segnale scritti in Opzioni. Un trade al giorno per regola, il primo valido. Entrata alla chiusura della candela, stop oltre il suo estremo opposto. Se stop e obiettivo cadono negli stessi 5 minuti, conta lo stop.</p>
+      <p id="btn2"></p><button class="btn pieno largo" id="btc">Copia i risultati</button></section>
+  </div>
+</dialog>
+<!--SCRIPT-->
+</body>
+</html>

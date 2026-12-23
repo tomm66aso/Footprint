@@ -1,23 +1,44 @@
-# Footprint oro
+# Oro dal vivo
 
-Footprint dal vivo sull'oro, con il range asiatico e la lettura della rottura di Londra. È una sola pagina (`index.html`), senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget, Gate e CFTC. Solo tassi e calendario USA passano da una piccola funzione (`api/oggi.js`), perché quei siti non si leggono dal browser.
+Piattaforma sull'oro: dashboard da comporre, grafico a candele con disegni e replay, footprint, ordini in attesa. È una pagina sola, senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget, Gate e CFTC. Solo tassi e calendario USA passano da una piccola funzione (`api/oggi.js`), perché quei siti non si leggono dal browser.
 
-## Scheda Oggi
+## Com'è fatto il codice
 
-Si apre dalla linguetta in alto o con `#oggi`. La giornata va dalle 23:00 alle 23:00, ora italiana.
+I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo lancia a ogni pubblicazione su Vercel.
 
-- **Cono**: movimento atteso dalle opzioni sull'oro di Bybit (`XAUT`). Parte dal prezzo delle 23:00 e cresce con la radice del tempo: prezzo × volatilità × √(ore / anno). La volatilità è quella al prezzo corrente, interpolata a 24 ore tra le scadenze, presa alla prima apertura della giornata e poi ferma (salvata nel browser).
-- **Barre a destra**: once di opzioni aperte per strike, scadenze entro 8 giorni, spostate della distanza tra l'oro di Bybit e il perpetual di Binance. È un mercato piccolo, circa 6.000 once il 23 dicembre 2026: non sono i muri del COMEX.
-- **Range della notte**: confronto con le 22 mattine feriali precedenti, su candele da 15 minuti di Binance.
-- **Dati USA**: BLS, BEA, Census e riunioni della Fed. Mancano le richieste di disoccupazione e gli indici ISM. Le date della Fed 2027 sono scritte in `api/oggi.js` e vanno riviste a mano.
-- **Fondi**: posizioni nette dei gestori sul future COMEX, report CFTC `72hh-3qpy`, tre anni.
-- **Tassi reali**: Treasury a 10 anni indicizzato all'inflazione, un anno.
+| File | Cosa contiene |
+| --- | --- |
+| `pagina.html`, `stile.css` | struttura e aspetto, tema scuro e chiaro |
+| `core.js` | calcoli puri, senza pagina né rete, coperti dai test |
+| `base.js`, `dati.js`, `libri.js`, `misure.js` | impostazioni, collegamenti agli exchange, libri ordini, storia delle candele, sentiment |
+| `footprint.js`, `ordini.js`, `candele.js`, `oggi.js` | i grafici |
+| `riquadri.js`, `dashboard.js` | i dati della dashboard e il modo di comporla |
+| `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
 
-## Cosa mostra
+Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per vedere la pagina: `sh pagina.sh . index.html`.
 
-- Footprint a 1, 5 e 15 minuti: vendite aggressive a sinistra, acquisti aggressivi a destra, delta, volume, POC, imbalance 3 a 1.
+## Dashboard (`#dashboard`)
+
+- Più disposizioni con nome (Mattina, Londra, New York, Settimana, più le proprie). **Componi** apre l'elenco di tutti i dati: si mettono, si tolgono, si trascinano dal titolo, si allargano dall'angolo. Tutto resta nel browser (`footprint-oro-dash`).
+- **Atteso oggi** e **La giornata**: movimento atteso dalle opzioni sull'oro di Bybit (`XAUT`). Parte dal prezzo delle 23:00 e cresce con la radice del tempo: prezzo × volatilità × √(ore / anno). La volatilità è interpolata a 24 ore, presa alla prima apertura della giornata e poi ferma.
+- **Notte**: confronto con le 22 mattine feriali precedenti, su candele da 15 minuti.
+- **Prossima ora**: ampiezza stimata dei prossimi 60 minuti. Regressione sul logaritmo dell'ampiezza con ora del giorno, ultima ora e ultime 24, imparata nel browser su un anno di candele da un'ora. Non dice la direzione.
+- **Sentiment**: quota long dei conti su Binance e Bybit, delle posizioni dei conti grandi e dei fondi sul COMEX. Le prime tre vanno bene per uso proprio: per venderla servono permessi scritti.
+- **Dati USA**: BLS, BEA, Census e Fed. Mancano le richieste di disoccupazione e gli indici ISM. Le date della Fed 2027 sono scritte in `api/oggi.js` e vanno riviste a mano.
+- **Fondi sul COMEX**: report CFTC `72hh-3qpy`, tre anni. **Tassi reali**: Treasury a 10 anni indicizzato all'inflazione.
+
+## Grafico (`#grafico`)
+
+- Candele M1, M3, M5, M15, M30, H1, H4, giorno e settimana di `XAUUSDT` su Binance, dall'11 dicembre 2025, con volume e delta. H4, giorno e settimana partono dalle 23:00 italiane. Il weekend è nascosto, si può mostrare.
+- **Replay**: si sceglie un giorno, una candela o un giorno a caso. Il futuro sparisce e la candela in corso si ricostruisce minuto per minuto, su qualsiasi durata. I trade di prova usano lo stop iniziale come rischio; se stop e obiettivo cadono nello stesso minuto vale lo stop. I risultati si salvano in `footprint-oro-trade`.
+- **Disegni**: linee, canale, rettangolo, Fibonacci, testo, misura, long e short. Colore, spessore, tratto, testo, blocco, copia, avviso al tocco. Le ancore si agganciano a massimi e minimi entro 7 pixel. Sono gli stessi nel footprint.
+- Gli avvisi suonano solo a pagina aperta.
+- Sul passato, volume e delta di un rettangolo sono stimati dalle candele: il volume è distribuito sui prezzi toccati.
+
+## Footprint e ordini
+
+- Footprint M1, M3, M5, M15, M30 e H1: vendite aggressive a sinistra, acquisti aggressivi a destra, delta, volume, POC, imbalance 3 a 1.
 - Range asiatico (di base 01:00–09:00, ora italiana) e finestra di Londra (fino alle 13:00).
-- Striscia delle ultime 24 ore in alto: si tocca per saltare a un orario.
 - Volume per prezzo dalle 23:00 (solo Binance), con POC e area di valore al 70% su righe da 1 $. Usa gli scambi dove sono già caricati, altrimenti distribuisce il volume del minuto sui prezzi toccati.
 - Volume di ogni candela rispetto al solito: mediana dello stesso quarto d'ora nei giorni feriali dell'ultimo mese.
 - **Spinta assorbita**: almeno un terzo degli acquisti nel quarto più alto della candela, lì una volta e mezzo le vendite, chiusura nella metà bassa, volume sopra il solito. Sui minimi il contrario. Non provata sullo storico.
@@ -49,14 +70,6 @@ Perpetual sull'oro. Non è il future GC del COMEX e non è lo spot del broker. P
 | Gate `XAU_USDT` | `wss://fx-ws.gateio.ws/v4/ws/usdt`, 1 contratto = 0.0001 once |
 
 Gli altri quattro exchange si contano da quando si apre la pagina. Prima di sommarli, i loro prezzi vengono riallineati a Binance con la differenza media degli ultimi 30 secondi circa. BingX è escluso apposta: dichiara volumi enormi con pochissime posizioni aperte.
-
-## Movimento e disegni sul footprint
-
-- Il grafico si trascina in ogni direzione, anche oltre l'ultima candela. Due dita allargano tempo e prezzo, trascinando la scala dei prezzi si stringe o si allarga, "Auto" la rimette a misura. Con il mouse: rotella per il tempo, rotella sulla scala (o con Maiusc) per il prezzo.
-- Strumenti: linea orizzontale, verticale, di tendenza, rettangolo, long, short, misura, Fibonacci. Le ancore si agganciano a massimi e minimi della candela e al range asiatico entro 7 pixel.
-- **Rettangolo e misura**: once scambiate e delta nel riquadro (solo Binance). Dove gli scambi non sono caricati il volume del minuto è distribuito sui prezzi toccati.
-- **Long e short**: lotti = rischio in dollari / (distanza dello stop × 100 once). L'esito parte dal minuto in cui il prezzo passa dall'entrata, si giudica dal minuto dopo; se stop e obiettivo cadono nello stesso minuto vale lo stop. Lo storico al minuto dura circa due giorni: l'esito deciso resta salvato.
-- I disegni stanno nel browser (`localStorage`, chiave `footprint-oro-disegni`), non passano da un dispositivo all'altro. Si vedono anche in Oggi e Ordini.
 
 ## Livelli, posizioni aperte, liquidazioni
 
@@ -92,17 +105,6 @@ Le soglie sono punti di partenza, non provati sullo storico. Aprendo `#controllo
 Candele da 5 minuti di Binance, che contengono già il volume comprato a mercato. Un trade al giorno per regola, entrata alla chiusura della candela del segnale, stop oltre il suo estremo opposto, obiettivo in multipli del rischio, uscita a orario, costo per trade impostabile. Se stop e obiettivo cadono negli stessi 5 minuti vale lo stop. La soglia del delta si sceglie sui primi due terzi del periodo e si controlla sull'ultimo terzo.
 
 Alcuni exchange bloccano certi paesi, tra cui gli Stati Uniti: da lì la pagina si apre, ma una parte dei dati manca.
-
-## Prove
-
-I calcoli stanno nel blocco `CORE` di `index.html`. Per provarli:
-
-```
-node tests/core.test.js index.html
-node tests/api.test.js
-```
-
-Per vedere la pagina in locale basta aprire `index.html` nel browser.
 
 ## Pubblicazione
 

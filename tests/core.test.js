@@ -158,4 +158,33 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  assert.deepEqual(Core.box(m,0,2*M,99,101.2,()=>true),{v:14,d:-2});assert.equal(Core.box(m,M,2*M,0,500,()=>true).v,10);
  assert(Math.abs(Core.lots(100,5)-.2)<1e-12);assert.equal(Core.lots(100,0),0);
  assert.equal(Core.segDist(0,5,-10,0,10,0),5);assert.equal(Core.segDist(13,4,-10,0,10,0),5)}
+// ---- candele di ogni durata ----
+{const iso=t=>new Date(t).toISOString().slice(0,16),T=(...a)=>U(...a);
+ // inverno: 23:00 italiane = 22:00 UTC; estate: 21:00 UTC
+ assert.equal(iso(Core.slot(T(2026,11,23,16,42),1440)),'2026-12-22T22:00');assert.equal(iso(Core.next(T(2026,11,23,16,42),1440)),'2026-12-23T22:00');
+ assert.equal(iso(Core.slot(T(2026,6,8,16,42),1440)),'2026-07-07T21:00');
+ assert.equal(iso(Core.slot(T(2026,11,23,16,42),240)),'2026-12-23T14:00');assert.equal(iso(Core.next(T(2026,11,23,16,42),240)),'2026-12-23T18:00');assert.equal(iso(Core.next(T(2026,11,23,20,0),240)),'2026-12-23T22:00');
+ assert.equal(iso(Core.slot(T(2026,11,23,16,42),10080)),'2026-12-20T22:00');assert.equal(iso(Core.next(T(2026,11,23,16,42),10080)),'2026-12-27T22:00');assert.equal(iso(Core.slot(T(2026,11,20,21,59),10080)),'2026-12-13T22:00');
+ assert.equal(iso(Core.slot(T(2026,11,23,16,42),30)),'2026-12-23T16:30');assert.equal(iso(Core.next(T(2026,11,23,16,42),3)),'2026-12-23T16:45');
+ // cambio dell'ora: il 25 ottobre 2026 dura 25 ore, il 29 marzo 23. Le candele restano attaccate, senza buchi
+ for(const a of[T(2026,9,23,22),T(2026,2,27,22)])for(const tf of[240,1440,10080]){let t=Core.slot(a,tf);for(let i=0;i<20;i++){const n=Core.next(t,tf);assert(n>t);assert.equal(Core.slot(n,tf),n);assert.equal(Core.slot(n-1,tf),t);t=n}}
+ assert.equal((Core.next(T(2026,9,25,12),1440)-Core.slot(T(2026,9,25,12),1440))/36e5,25);assert.equal((Core.next(T(2026,2,29,12),1440)-Core.slot(T(2026,2,29,12),1440))/36e5,23);
+ assert(Core.weekend(T(2026,11,19,12)));assert(Core.weekend(T(2026,11,18,22,0)));assert(!Core.weekend(T(2026,11,18,21,59)));assert(Core.weekend(T(2026,11,20,21,59)));assert(!Core.weekend(T(2026,11,20,22,0)));
+ // unione: apertura della prima, chiusura dell'ultima, estremi e volumi sommati; i buchi non creano candele
+ const H=36e5,a=T(2026,11,22,22),L=[];for(let i=0;i<48;i++)if(i<10||i>13)L.push([a+i*H,100+i,110+i,90+i,101+i,10,6]);
+ const D=Core.group(L,1440);assert.equal(D.length,2);assert.deepEqual(D[0],[a,100,133,90,124,200,120]);assert.equal(D[1][0],a+24*H);assert.deepEqual(Core.group(L,60),L);
+ const Q=Core.group(L,240);assert.equal(Q.length,12);assert.equal(Q.reduce((x,k)=>x+k[5],0),440);assert.deepEqual(Q[2].slice(0,2),[a+8*H,108]);assert.equal(L[0][5],10);
+ // trade sul passato
+ const K=[[0,100,101,99,100.5,8,5],[M,100.5,103,100,102,8,5],[2*M,102,106,101,105,8,5],[3*M,105,105,94,95,8,5]],P={side:1,e:100,s:97,g:105.5,t0:0};
+ let q=Core.trackL(K,P,10*M);assert.deepEqual([q.st,q.f,q.t],['target',0,2*M]);assert(Math.abs(q.r-5.5/3)<1e-9);
+ q=Core.trackL(K,{...P,g:110},10*M);assert.deepEqual([q.st,q.t,q.r],['stop',3*M,-1]);
+ q=Core.trackL(K,{...P,g:110},3*M);assert.deepEqual([q.st,q.r],['aperta',5/3]);
+ q=Core.trackL(K,{...P,e:102,f:2*M,t0:2*M,s0:100,s:103,g:120},10*M);assert.equal(q.st,'stop');assert.equal(q.t,2*M);assert.equal(q.r,.5);   // stop spostato in guadagno: il rischio resta quello iniziale
+ assert.equal(Core.trackL(K,{...P,f:3*M,t0:3*M},3*M).st,'aperta');assert.equal(Core.trackL(K,{...P,t0:9*M},4*M).st,'attesa');assert.equal(Core.trackL([],P,M).st,'vuoto');
+ assert.deepEqual(Core.boxL([[0,1,110,100,1,10,6],[M,1,120,110,1,10,2]],0,2*M,105,115),{v:10,d:-2});assert.equal(Core.boxL([[0,1,100,100,1,10,6]],0,M,100,100).v,10);
+ // prossima ora: su dati costruiti con la stessa legge ritrova i coefficienti e batte la media
+ let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647,nz=()=>Math.sqrt(-2*Math.log(r()))*Math.cos(6.2832*r()),W=[],t0=T(2026,0,5,0);let e=0;
+ for(let i=0;i<5000;i++){const t=t0+i*H;e=.6*e+.35*nz();if(Core.weekend(t))continue;const h=new Date(t+Core.off(t)).getUTCHours(),w=Math.exp(1.6+(h>=14&&h<19?.9:h>=9?.4:0)+e);W.push([t,3600,3600+w/2,3600-w/2,3600,1,1])}
+ const m=Core.hourFit(W);assert(m.r2>.45&&m.r2<.75,String(m.r2));assert(m.err>1.1&&m.err<1.5);assert.equal(Core.hourFit(W.slice(0,300)),null);
+ const day=T(2026,6,8,0),calm=Core.hourGuess(m,4,Array(24).fill(5),day+13.5*H),hot=Core.hourGuess(m,16,Array(24).fill(9),day+13.5*H),night=Core.hourGuess(m,4,Array(24).fill(5),day+2*H);assert(hot>calm*1.3&&calm>night,[calm,hot,night].join())}
 console.log('core ok');
