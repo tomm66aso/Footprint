@@ -156,7 +156,7 @@ dialog header h2{font-size:20px;line-height:1.2}
   <span><i style="background:var(--sellF)"></i>Vendite aggressive (sinistra)</span>
   <span><i style="background:var(--buyF)"></i>Acquisti aggressivi (destra)</span>
   <span><i style="border:2px solid var(--ink)"></i>POC, prezzo più scambiato</span>
-  <span><svg width="13" height="13" viewBox="0 0 13 13" style="vertical-align:-2px;margin-inline-end:6px" aria-hidden="true"><path d="M6.5 0 13 6.5 6.5 13 0 6.5z" fill="#f1f1ee"/></svg>Liquidazione: blu short, rosso long</span>
+  <span><svg width="13" height="13" viewBox="0 0 13 13" style="vertical-align:-2px;margin-inline-end:6px" aria-hidden="true"><path d="M6.5 0 13 6.5 6.5 13 0 6.5z" fill="#f1f1ee"/></svg>Liquidazione da 1 oncia in su: blu short, rosso long</span>
   <span>Colore pieno: imbalance 3 a 1. Volumi in once.</span>
 </div>
 
@@ -698,7 +698,7 @@ function draw(){
     cx.fillRect(lx,y-10,w,20);cx.strokeStyle=C.bg;cx.lineWidth=2;cx.strokeRect(lx-1,y-11,w+2,22);
     cx.fillStyle=k==='assorbita'?C.bg:C.ink;cx.textAlign='left';cx.fillText(txt,lx+6,y+.5)}
   // liquidazioni: rombo al prezzo del momento, blu se uno short ha dovuto comprare, rosso se un long ha dovuto vendere
-  if(S.lq)for(const b of bars){const x=X0(b.t)+(mode?4:cw/2);for(let m=b.t;m<b.t+tfm;m+=MIN)for(const q of mins.get(m)?.lq||[]){
+  if(S.lq)for(const b of bars){const x=X0(b.t)+(mode?4:cw/2);for(let m=b.t;m<b.t+tfm;m+=MIN)for(const q of mins.get(m)?.lq||[]){if(q.q<1)continue;
       const y=Math.max(TOP+4,Math.min(TOP+ph-4,Y(Math.max(b.l,Math.min(b.h,q.p))))),z=Math.min(8,3.5+Math.sqrt(q.q)*.6);
       cx.beginPath();cx.moveTo(x,y-z);cx.lineTo(x+z,y);cx.lineTo(x,y+z);cx.lineTo(x-z,y);cx.closePath();cx.fillStyle=q.buy?'#338ced':'#eb6263';cx.fill();cx.strokeStyle=C.ink;cx.lineWidth=1.5;cx.stroke()}}
   // delta cumulativo
@@ -732,9 +732,10 @@ function levels(s){                          // ricalcolati una volta al minuto
 let typK=0,typV=null;const typ=()=>{const w=S.sTf*MIN,k=w+Math.floor(now()/6e5);if(k!==typK||typV===null){typK=k;typV=Core.typical(OI.binance,w)}return typV};
 const NOMI={compratori:'compratori nuovi',venditori:'venditori nuovi',short:'short che chiudono',long:'long che chiudono',ferme:'posizioni quasi ferme'};
 const p2=x=>{const v=Math.abs(x*100);return v<.005?'0%':(x>0?'+':'−')+v.toFixed(2)+'%'};
+const once=v=>v>0&&v<.05?'meno di 0.1':vol(v)+' once';
 const visto=(a,b)=>lqFrom&&lqFrom<=a+2000;     // la pagina era aperta per tutta la candela
 const retro=e=>{const mv=Core.oiMove(OI,e.t,Math.min(e.end,now())),k=Core.behind(e.dir,mv,typ());let t=k?` Dietro: ${NOMI[k]} (posizioni aperte ${p2(mv.pct)}).`:'';
-  if(visto(e.t)){const q=Core.liqSum(mins,e.t,e.end);if(q.sh||q.lg)t+=` Liquidate ${[q.sh?vol(q.sh)+' once di short':'',q.lg?vol(q.lg)+' once di long':''].filter(Boolean).join(' e ')}.`}
+  if(visto(e.t)){const q=Core.liqSum(mins,e.t,e.end);if(q.sh>=1||q.lg>=1)t+=` Liquidate ${[q.sh>=1?vol(q.sh)+' once di short':'',q.lg>=1?vol(q.lg)+' once di long':''].filter(Boolean).join(' e ')}.`}
   return t};
 const acc=e=>{const a=accord(e.t,e.end,e.dir);return a.tot>1?` Accordo: ${a.ok} exchange su ${a.tot} spingono nella stessa direzione.`:''};
 const riga=e=>({confermata:`Chiude a ${px(e.c)}, fuori dal range, con delta ${sgn(e.d)} once (${pct(e.d/e.v)} del volume).`,
@@ -776,7 +777,7 @@ function dietro(){
   const w=S.sTf*MIN,a=Math.floor(now()/w)*w,b=Core.bar(mins,a,S.sTf);if(!b)return;
   const dir=b.c>=b.o?1:-1,mv=Core.oiMove(OI,a,now()),ty=typ(),k=Core.behind(dir,mv,ty),q=Core.liqSum(mins,a,a+w),v=visto(a);
   const t=k?NOMI[k][0].toUpperCase()+NOMI[k].slice(1):'Chi c\'è dietro';
-  const h=`<dt>Posizioni aperte</dt><dd>${mv.n?`${p2(mv.pct)}`:'in arrivo'}</dd><dt>Short liquidati</dt><dd>${v||q.sh?vol(q.sh)+' once':'–'}</dd><dt>Long liquidati</dt><dd>${v||q.lg?vol(q.lg)+' once':'–'}</dd>`;
+  const h=`<dt>Posizioni aperte</dt><dd>${mv.n?`${p2(mv.pct)}`:'in arrivo'}</dd><dt>Short liquidati</dt><dd>${v||q.sh?once(q.sh):'–'}</dd><dt>Long liquidati</dt><dd>${v||q.lg?once(q.lg):'–'}</dd>`;
   const p=`Candela delle ${hm(a)}, prezzo ${dir>0?'in salita':'in discesa'}.${mv.n?` Posizioni di ${mv.n===1?'un exchange':mv.n+' exchange'}${ty?`; di solito in ${S.sTf} minuti si muovono dello ${(ty*100).toFixed(2)}%`:''}.`:''}${v?'':' Le liquidazioni si contano da quando hai aperto la pagina.'}`;
   // andamento su Binance dall'inizio della notte
   const s0=Core.at(Core.localDay(now()),cfg().aS),A=(OI.binance||[]).filter(d=>d[0]>=s0),sv=$('oi');let g='';
