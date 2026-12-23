@@ -11,7 +11,7 @@ Promise.all([400,500,600,700].map(w=>document.fonts?.load(`${w} 13px "Archivo Na
 let lp=0,pf=0,shown='';
 // prezzo in testata: dal vivo, oppure quello del replay
 function testata(){const rp=S.view==='gr'&&RP.on,p=pz(),o=rp?null:open0(),d=p!==null&&o!==null?p-o:null,s=p===null?'–':px(p),k=s+(rp?RP.t:d===null?'':d.toFixed(1));if(k===shown)return;shown=k;$('price').textContent=s;const c=$('chg');
-  c.dataset.d=rp?'rp':d===null?'':d>=0?'su':'giu';c.textContent=rp?`${wide.matches?`Replay, ${giorno(RP.t,1)}`:giorno(RP.t,1).slice(4)} ${new Date(RP.t+Core.off(RP.t)).getUTCFullYear()}, ${hm(RP.t)}`:d===null?'':`${d>=0?'+':'−'}${Math.abs(d).toFixed(1)} $${wide.matches?' dalle 23:00':''}`;document.title=(last===null?'':px(last,1)+' · ')+'Oro dal vivo'}
+  c.dataset.d=rp?'rp':d===null?'':d>=0?'su':'giu';c.textContent=rp?`${ampio.matches?`Replay, ${giorno(RP.t,1)}`:giorno(RP.t,1).slice(4)} ${new Date(RP.t+Core.off(RP.t)).getUTCFullYear()}, ${hm(RP.t)}`:d===null?'':`${d>=0?'+':'−'}${Math.abs(d).toFixed(1)} $${wide.matches?' dalle 23:00':''}`;document.title=(last===null?'':px(last,1)+' · ')+'Oro dal vivo'}
 function frame(t){requestAnimationFrame(frame);const v=S.view,g=v==='gr'||v==='fp';
   if(glide){const d=Math.min(40,t-glide.t);glide.t=t;off+=glide.x*d/V.cw;if(man)man.mid+=glide.y*d/man.ppd;const k=Math.exp(-d/260);glide.x*=k;glide.y*=k;if(Math.hypot(glide.x,glide.y)<.03||!g)glide=null;live1()}
   if(v==='gr')scorri(Math.min(120,t-pf));pf=t;
@@ -19,7 +19,7 @@ function frame(t){requestAnimationFrame(frame);const v=S.view,g=v==='gr'||v==='f
 requestAnimationFrame(frame);
 setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
-setInterval(()=>{quality();control();if(live&&now()-lastMsg>45000)restart();
+setInterval(()=>{quality();control();if(live&&now()-lastMsg>25000)restart();
   const old=now()-50*36e5;for(const t of mins.keys())if(t<old)mins.delete(t);
   const of=Math.floor((now()-FKEEP)/5000);for(const k of fine.keys())if(k<of)fine.delete(k)},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;lento=0;dirty=true;if(now()-lastMsg>12000)restart();

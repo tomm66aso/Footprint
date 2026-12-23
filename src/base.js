@@ -26,7 +26,7 @@ const chiaroOs=matchMedia('(prefers-color-scheme:light)');
 function tema(){const t=S.tema==='sistema'?chiaroOs.matches?'chiaro':'scuro':TH[S.tema]?S.tema:'scuro';C=TH[t];document.documentElement.dataset.tema=t;
   document.querySelector('meta[name=theme-color]').content=t==='chiaro'?'#dfe3e2':'#0d1012'}
 tema();
-const wide=matchMedia('(min-width:980px)'),calmo=matchMedia('(prefers-reduced-motion:reduce)');
+const wide=matchMedia('(min-width:980px)'),ampio=matchMedia('(min-width:1240px)'),calmo=matchMedia('(prefers-reduced-motion:reduce)');
 const put3=(e,h)=>{if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
 const ink=t=>`<b>${t}</b>`;
 const num=s=>{const v=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return Number.isFinite(v)?v:null};

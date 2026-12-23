@@ -30,9 +30,9 @@ const kneed=B=>{if(!B.L.length&&!B.busy)B.b===60?kall():kfresh(B)};
 /* ---- quanti sono long e quanti short, conti e posizioni ---- */
 const SE={};let seErr=false;
 async function loadSent(){const J=u=>fetch(u).then(r=>r.ok?r.json():Promise.reject()),B='https://fapi.binance.com/futures/data/',q=`?symbol=${SYM}&period=1h&limit=500`,L=[
-    ['conti','conti su Binance',()=>J(B+'globalLongShortAccountRatio'+q).then(a=>a.map(d=>[+d.timestamp,+d.longAccount]))],
-    ['grandi','posizioni dei conti grandi',()=>J(B+'topLongShortPositionRatio'+q).then(a=>a.map(d=>[+d.timestamp,+d.longAccount]))],
-    ['bybit','conti su Bybit',()=>J('https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=XAUUSDT&period=1h&limit=500').then(d=>d.result.list.map(k=>[+k.timestamp,+k.buyRatio]))]];
+    ['conti','conti Binance',()=>J(B+'globalLongShortAccountRatio'+q).then(a=>a.map(d=>[+d.timestamp,+d.longAccount]))],
+    ['grandi','conti grandi Binance',()=>J(B+'topLongShortPositionRatio'+q).then(a=>a.map(d=>[+d.timestamp,+d.longAccount]))],
+    ['bybit','conti Bybit',()=>J('https://api.bybit.com/v5/market/account-ratio?category=linear&symbol=XAUUSDT&period=1h&limit=500').then(d=>d.result.list.map(k=>[+k.timestamp,+k.buyRatio]))]];
   let n=0;await Promise.all(L.map(async([k,t,f])=>{try{const a=(await f()).filter(d=>d[1]>0&&d[1]<1).sort((x,y)=>x[0]-y[0]);if(a.length){SE[k]={t,a};n++}}catch{}}));seErr=!n;dirty=true}
 
 /* ---- stima dell'ampiezza della prossima ora, imparata da un anno di candele da un'ora ---- */
