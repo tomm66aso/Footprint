@@ -243,6 +243,7 @@ dialog header h2{font-size:20px;line-height:1.2}
     <p>Liquidazioni da Binance, Bybit e OKX, da quando apri la pagina. Binance ne trasmette al massimo una al secondo, quindi il totale è per difetto. Gate e Bitget non dicono chiaramente chi è stato liquidato e restano fuori.</p>
     <p>Il POC della notte è stimato dalle candele da 1 minuto. I livelli di ieri vanno dalle 23:00 alle 23:00 e, con il delta cumulativo, usano solo Binance.</p>
     <p>L'etichetta della rottura usa sempre e solo Binance, così resta confrontabile con la prova sullo storico.</p>
+    <pre id="ctl" hidden style="font:13px/1.5 ui-monospace,monospace;overflow-x:auto;color:var(--mute)"></pre>
     <p id="qual">Il controllo sui volumi parte dopo qualche minuto di dati completi.</p>
   </section>
 </aside>
@@ -460,8 +461,9 @@ async function get(path){
   return r.json()}
 
 /* ---- posizioni aperte, liquidazioni, candele orarie ---- */
-const OI={},h1=new Map();let lqFrom=0;     // OI: exchange -> [[ora,once],...]
-function oiPush(id,v,t=now()){if(!(v>0))return;const A=OI[id]||(OI[id]=[]),z=A.at(-1);
+const OI={},raw={},h1=new Map();let lqFrom=0;     // OI: exchange -> [[ora,once],...]
+function oiPush(id,v,t=now()){if(!(v>0))return;const w=raw[id]||(raw[id]=[]);if(w.at(-1)?.[1]!==v){w.push([t,v]);if(w.length>40)w.shift()}
+  const A=OI[id]||(OI[id]=[]),z=A.at(-1);
   if(z&&t<=z[0])return;if(z&&t-z[0]<10000&&A.length>1&&z[0]-A.at(-2)[0]<10000)A[A.length-1]=[t,v];else A.push([t,v]);if(A.length>9000)A.splice(0,1000);dirty=true}
 function liq(T,q,buy,p){if(!(q>0)||T<lqFrom-2000)return;const k=minute(Math.floor(T/MIN)*MIN);(k.lq||(k.lq=[])).push({p:p||last,q,buy});dirty=true}
 async function slow(){                      // cose che cambiano piano
@@ -808,6 +810,9 @@ function reading(){
   else if(exhausted&&cover>wantFrom())h+=`<br>Dettaglio dei prezzi disponibile dalle ${hm(cover)}.`;
   if(el.innerHTML!==h)el.innerHTML=h}
 
+// vista di controllo, solo aprendo la pagina con #controllo: posizioni aperte per exchange, ultimi valori diversi ricevuti
+function control(){if(location.hash!=='#controllo')return;const e=$('ctl');e.hidden=false;
+  e.textContent=Object.keys(OI).map(id=>id+' '+OI[id].at(-1)[1].toFixed(2)+'\n'+(raw[id]||[]).slice(-14).map(d=>'  '+new Date(d[0]).toISOString().slice(14,23)+' '+d[1].toFixed(2)).join('\n')).join('\n')}
 // confronto tra gli scambi ricostruiti e il volume ufficiale della candela
 function quality(){let a=0,b=0,n=0;const lim=Math.floor(now()/MIN)*MIN;
   for(const[t,m]of mins)if(m.v!==undefined&&t>=cover&&t<lim&&!gaps.some(g=>g.t0<t+MIN&&g.t1>=t)){n++;b+=m.v;for(const c of m.cells.values())a+=c[0]+c[1]}
@@ -932,7 +937,7 @@ function frame(t){if((dirty||t-lp>1000)&&t-lp>110){lp=t;dirty=false;draw();
 requestAnimationFrame(frame);
 setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
-setInterval(()=>{quality();if(live&&now()-lastMsg>45000)restart();
+setInterval(()=>{quality();control();if(live&&now()-lastMsg>45000)restart();
   const old=now()-50*36e5;for(const t of mins.keys())if(t<old)mins.delete(t)},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(now()-lastMsg>12000)restart();
   for(const x of X)if(!x.ws||now()-x.msg>30000){const w=x.ws;if(w){xAgain(x);try{w.close()}catch{}}x.try=0;xOpen(x)}});
