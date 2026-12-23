@@ -478,7 +478,7 @@ function conn(){
   c.lastChild.textContent=live?'In diretta':off?'Non collegato':'Collegamento…';
   const any=[...mins.values()].some(m=>m.o!==undefined),m=$('msg');
   m.hidden=any;
-  if(!any&&(off||hist==='err')){
+  if(!any&&off){
     m.innerHTML='<b>Binance non risponde da questa connessione</b><span>La rete, la VPN o il paese da cui ti colleghi potrebbe bloccare Binance. Prova da un\'altra rete, per esempio dai dati del telefono.</span><button class="btn" id="rt">Riprova</button>';
     $('rt').onclick=()=>{m.innerHTML='<b>Riprovo…</b><span></span>';restart()}}}
 
