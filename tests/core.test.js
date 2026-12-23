@@ -62,4 +62,24 @@ s=Core.session(new Map(),cfg,day+9*36e5);assert.equal(s.phase,'nodata');
  const lun=U(2026,11,14);for(let i=0;i<9;i++)mk5(lun+i*864e5,i%2===0);
  const g=Core.collect(m5,cfg,lun,lun+8*864e5+12*36e5,1080);assert.equal(g.days.length,6);assert.equal(g.bad,0);
  const r=Core.rule(m5,g.days,'conf',.05,o);assert.equal(r.n,3);assert.equal(r.avg,2);assert.equal(Core.rule(m5,g.days,'conf',.9,o).n,0);assert.equal(Core.rule(m5,g.days,'deb',.9,o).n,3);assert.equal(Core.rule(m5,g.days,'fuori',.9,o).n,3)}
+// ---- livelli ----
+{const m=new Map([[0,{o:1,h:3641.2,l:3640,c:1,v:13,b:9}],[M,{o:1,h:3640.4,l:3640,c:1,v:30,b:10}],[2*M,{o:1,h:3645,l:3644,c:1,v:5,b:5}]]);
+ assert.equal(Core.pocOf(m,0,3*M,5),3640.25);assert.equal(Core.pocOf(m,2*M,2*M,5),null);
+ // ieri: 23:00-23:00, il lunedì guarda il venerdì
+ const h1=new Map();for(let t=U(2026,11,16);t<U(2026,11,24);t+=36e5)h1.set(t,{h:100+new Date(t).getUTCDate(),l:50-new Date(t).getUTCDate()});
+ h1.set(U(2026,11,21,22),{h:500,l:1});   // 23:00 del 21: appartiene già al 22
+ let y=Core.prevDay(h1,U(2026,11,23,10));assert.deepEqual([y.hi,y.lo,y.fri],[500,1,false]);
+ y=Core.prevDay(h1,U(2026,11,22,10));assert.equal(y.hi,121);
+ y=Core.prevDay(h1,U(2026,11,21,10));assert.deepEqual([y.hi,y.fri],[118,true]);
+ y=Core.prevDay(h1,U(2026,11,22,22,30));assert.equal(y.hi,500);           // dopo le 23 la giornata è cambiata
+ assert.equal(Core.prevDay(new Map(),U(2026,11,23,10)),null)}
+// ---- delta cumulativo: riparte all'inizio dell'Asia ----
+{const s=day-2*M,m=new Map();for(let i=0;i<5;i++)m.set(s+i*M,{o:1,h:1,l:1,c:1,v:10,b:7});const c=Core.cvd(m,s,s+4*M,60);
+ assert.deepEqual([...c.values()],[4,8,4,8,12])}
+// ---- posizioni aperte ----
+{const A=[[0,100],[5*M,110],[10*M,121]];assert.equal(Core.valAt(A,5*M),110);assert(Math.abs(Core.valAt(A,2.5*M)-105)<1e-9);assert.equal(Core.valAt(A,30*M),null);assert.equal(Core.valAt(A,-M),100);assert.equal(Core.valAt([],0),null);
+ const mv=Core.oiMove({binance:A,okx:[[0,50],[10*M,50]],gate:[[9*M,7]]},0,10*M);assert.equal(mv.n,2);assert.equal(mv.d,21);assert(Math.abs(mv.pct-.14)<1e-9);
+ assert.equal(Core.behind(1,{n:1,pct:.01},.002),'compratori');assert.equal(Core.behind(-1,{n:1,pct:.01},.002),'venditori');assert.equal(Core.behind(1,{n:1,pct:-.01},.002),'short');assert.equal(Core.behind(-1,{n:1,pct:-.01},.002),'long');assert.equal(Core.behind(1,{n:1,pct:.001},.002),'ferme');assert.equal(Core.behind(1,{n:0,pct:0},.002),null);
+ const B=[];for(let i=0;i<=60;i++)B.push([i*5*M,100*(1+(i%2)*.004)]);assert(Math.abs(Core.typical(B,5*M)-.004)<1e-4);assert.equal(Core.typical(B.slice(0,5),5*M),null);
+ const q=Core.liqSum(new Map([[0,{lq:[{q:2,buy:true},{q:3,buy:false}]}],[M,{}],[2*M,{lq:[{q:9,buy:true}]}]]),0,2*M);assert.deepEqual(q,{sh:2,lg:3})}
 console.log('core ok');
