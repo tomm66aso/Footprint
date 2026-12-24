@@ -35,6 +35,7 @@
     <div class="seg fp" id="src" role="group" aria-label="Dati usati nel footprint"><button data-v="0">Binance</button><button data-v="1">Tutti</button></div>
     <div class="seg gr fp zoom" role="group" aria-label="Zoom"><button id="zo" aria-label="Più candele, meno dettaglio">−</button><button id="zi" aria-label="Meno candele, più dettaglio">+</button></div>
     <button class="btn gr fp ico" id="pb" aria-expanded="false" aria-controls="dt" aria-label="Disegna sul grafico"><svg viewBox="0 0 19 19" aria-hidden="true"><path d="M2.5 16.5l1-4 9.500-9.500 3 3-9.500 9.500zM11 5l3 3"/></svg></button>
+    <button class="btn ico" id="ft" aria-label="Foto del grafico" title="Foto del grafico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.600"/></svg></button>
     <button class="btn ico" id="fs" aria-pressed="false" aria-label="Schermo intero"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.500 1.500h-5v5M11.500 1.500h5v5M6.500 16.500h-5v-5M11.500 16.500h5v-5"/></svg></button>
   </div>
   <div id="stato"><div id="conn" data-s="wait" role="status"><i></i><span>Collegamento…</span></div><div id="srcline"></div></div>
@@ -94,6 +95,7 @@
     <button data-k="f" title="Fibonacci"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20M2 10h20M2 14h20M2 20h20"/></svg><span>Fibonacci</span></button>
     <button data-k="x" title="Testo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></svg><span>Testo</span></button>
     <button id="dv" aria-pressed="false" title="Nascondi i disegni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3"/></svg><span>Nascondi</span></button>
+    <button id="ft2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.600"/></svg><span>Foto</span></button>
   </div>
   <div id="wrap">
     <canvas id="hv" class="hm" tabindex="0" role="img" aria-label="Heatmap degli ordini in attesa nel tempo. Frecce per scorrere, Fine per tornare a ora."></canvas>
@@ -156,6 +158,9 @@
     <details class="gr"><summary>Muoversi e disegnare</summary>
       <p><b>Trascina</b> il grafico in ogni direzione, anche oltre l'ultima candela. <b>Con due dita</b> allarghi tempo e prezzo. Trascina la <b>scala dei prezzi</b> per stringerla o allargarla: <b>Auto</b> rimette tutto a misura.</p>
       <p><b>Disegni:</b> scegli lo strumento e tocca il grafico. Tocca un disegno per spostarlo o cambiarne colore, spessore, tratto e testo. Vicino a massimi e minimi il punto si aggancia da solo. Li ritrovi su tutti i timeframe e nel footprint.</p>
+      <p><b>Long e short:</b> con <b>Testi</b> togli le scritte dal disegno. La scelta vale anche per i prossimi.</p>
+      <p><b>Schermo intero:</b> i comandi spariscono da soli. Tornano muovendo il mouse o toccando il grafico. La barra del replay c'è solo se un replay è già partito.</p>
+      <p><b>Foto:</b> crea un'immagine del grafico con i tuoi disegni, da condividere, copiare o scaricare. I lotti non compaiono.</p>
       <p><b>Avvisi:</b> suonano mentre la pagina è aperta, anche in un'altra scheda.</p></details>
     <details class="gr"><summary>Mappa delle probabilità</summary>
       <p><b>Targhe:</b> quante volte su cento il prezzo arriva a quel livello prima dell'orario scritto in alto. Tocca l'orario per passare dalle 23:00 alle 17:30. Vale anche per le tue linee orizzontali e per i rettangoli.</p>
@@ -225,6 +230,13 @@
     <div class="grid"><label>Asia, inizio<input type="time" id="aS"></label><label>Asia, fine<input type="time" id="aE"></label><label>Londra, fine finestra<input type="time" id="lE"></label>
       <label>Candela del segnale<select id="sTf"><option value="5">5 minuti</option><option value="15">15 minuti</option></select></label><label>Delta minimo, % del volume<input id="thr" inputmode="decimal" autocomplete="off"></label></div>
     <p>Orari in ora italiana. La finestra di Londra parte quando finisce l'Asia.</p></section>
+</dialog>
+
+<dialog id="fo" aria-labelledby="fot" closedby="any">
+  <div class="dhd"><h2 id="fot">Foto del grafico</h2><button class="btn" id="fox">Chiudi</button></div>
+  <img id="foi" alt="Il grafico com'è adesso, con i tuoi disegni">
+  <div class="fob"><button class="btn" id="fos">Condividi</button><button class="btn" id="foc">Copia</button><a class="btn" id="fod">Scarica</a></div>
+  <p>Ci sono i tuoi disegni, ma non i lotti.</p>
 </dialog>
 
 <dialog id="bt" aria-labelledby="btt">

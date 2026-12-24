@@ -1,6 +1,6 @@
 /* ---- disegni ---- */
 // h {p} · v {t} · t,c,r,f,m {a:{t,p},b:{t,p}} · c anche o, distanza della parallela · x {t,p} · L,S {t0,t1,e,s,g}. Prezzi sulla scala di Binance
-// aspetto: c colore, w spessore 1-3, s tratto 0-2, n testo, lk bloccato, al avviso, ex prolungata a destra
+// aspetto: c colore, w spessore 1-3, s tratto 0-2, n testo, nt senza scritte, lk bloccato, al avviso, ex prolungata a destra
 let DR=[],dsel=null,tool=null,work=null,lost=null,lvS=null;const KEY='footprint-oro-disegni';
 const fin=(...L)=>L.every(v=>typeof v==='number'&&isFinite(v));
 const okD=d=>!!d&&typeof d.id==='string'&&(d.k==='h'?fin(d.p):d.k==='v'?fin(d.t):d.k==='x'?fin(d.t,d.p):d.k==='L'||d.k==='S'?fin(d.t0,d.t1,d.e,d.s,d.g):'tcrf'.includes(d.k)&&!!d.a&&!!d.b&&fin(d.a.t,d.a.p,d.b.t,d.b.p));
@@ -31,7 +31,7 @@ function pair(d,q){if(whole(d)){const A=d.A??=d.a.t-view.tfm/2;d.a.t=q.t0>=A?A:d
 const mk=(k,o)=>({id:now().toString(36)+Math.random().toString(36).slice(2,6),k,...(STILE[k]?stile(k):{}),...o});
 function drawDown(x,y){const q=snap(x,y);if('tcrfm'.includes(tool)){if(work)pair(work,q);else{work=mk(tool,{a:{t:q.t,p:q.p},b:{t:q.t,p:q.p},fresh:true});pair(work,q)}}else work=one(q);overlay()}
 function one(q){if(tool==='h')return mk('h',{p:q.p});if(tool==='v')return mk('v',{t:q.t0});if(tool==='x')return mk('x',{t:q.t,p:q.p,n:'Testo'});
-  const d=Math.max(.5,Math.round(view.ph/view.rh*view.st*.11*2)/2),z=tool==='L'?1:-1,room=(view.pw-Xt(q.t0))/view.cw-.25,rr=S.rr||2;let n=Math.max(2,Math.round(view.pw/view.cw*.3));if(room>=1.5)n=Math.min(n,room);return mk(tool,{t0:q.t0,t1:dopo(q.t0,n),e:q.p,s:rnd(q.p-z*d),g:rnd(q.p+z*d*rr)})}
+  const d=Math.max(.5,Math.round(view.ph/view.rh*view.st*.11*2)/2),z=tool==='L'?1:-1,room=(view.pw-Xt(q.t0))/view.cw-.25,rr=S.rr||2;let n=Math.max(2,Math.round(view.pw/view.cw*.3));if(room>=1.5)n=Math.min(n,room);return mk(tool,{t0:q.t0,t1:dopo(q.t0,n),e:q.p,s:rnd(q.p-z*d),g:rnd(q.p+z*d*rr),nt:S.nt?1:0})}
 function drawMove(x,y){if(!work)return;const q=snap(x,y);if(work.a)pair(work,q);else work={...one(q),id:work.id};overlay()}
 function drawUp(x,y,n){if(!work)return;if(work.a&&work.fresh&&n<=10){work.fresh=false;bar2('Ora tocca il secondo punto');return overlay()}   // un tocco solo: aspetta il secondo
   if(work.a&&(work.a.p===work.b.p&&(whole(work)||work.a.t===work.b.t))&&!(work.k==='m'&&Math.abs(work.a.t-work.b.t)>view.tfm)){work=null;return overlay()}
@@ -100,19 +100,20 @@ function bar2(t,mode){const e=$('dh'),d=byId(dsel),B=(k,n)=>`<button class="btn"
 $('dh').onclick=e=>{const a=e.target.dataset?.a;if(a==='stop')pick(null);else if(a==='ok')desel();else if(a==='undo'&&lost){DR.splice(lost[1],0,lost[0]);dsel=lost[0].id;lost=null;saveD();bar2();dirty=true}};
 let styK='';const ALR=d=>'htcrf'.includes(d.k)||isP(d)&&!d.rp;
 function pannello(d){const e=$('sty'),b=document.body;if(!d){if(!e.hidden){e.hidden=true;styK='';b.classList.remove('sty')}return}
-  const P=isP(d),k=[d.id,d.c,d.w,d.s,d.lk,d.al,d.ex,!!d.out,wide.matches].join();
+  const P=isP(d),k=[d.id,d.c,d.w,d.s,d.lk,d.al,d.ex,d.nt,!!d.out,wide.matches].join();
   if(k!==styK){styK=k;const on=v=>`aria-pressed="${!!v}"`,f=(t,n)=>`<label>${n}<input inputmode="decimal" autocomplete="off" data-t="${t}"></label>`;
     e.innerHTML=`<div class="th"><h2>${NOME[d.k]}</h2><span><button class="btn" data-a="lk" ${on(d.lk)}>${d.lk?'Bloccato':'Blocca'}</button><button class="btn" data-a="dup">Duplica</button><button class="btn" data-a="ok" aria-label="Chiudi il pannello">×</button></span></div><p></p>`
       +(P?`<div class="g3">${d.rp?'':f('e','Entrata')}${f('s','Stop')}${f('g','Obiettivo')}</div>`:`<div class="col" role="group" aria-label="Colore">${Object.keys(COL).map(c=>`<button data-c="${c}" ${on(c===d.c)} aria-label="${COL[c]}" style="background:${C.pen[c]}"></button>`).join('')}</div>
       <div class="due"><div class="seg" role="group" aria-label="Spessore">${[1,2,3].map(w=>`<button data-w="${w}" ${on(w===d.w)} aria-label="${['Sottile','Media','Spessa'][w-1]}"><i style="border-width:${[1,2.5,5][w-1]}px"></i></button>`).join('')}</div><div class="seg" role="group" aria-label="Tratto">${['solid','dashed','dotted'].map((s,i)=>`<button data-s="${i}" ${on(i===d.s)} aria-label="${['Continuo','Tratteggiato','Punteggiato'][i]}"><i style="border-top-style:${s}"></i></button>`).join('')}</div></div>
       <div class="${d.k==='h'?'due':''}">${d.k==='h'?f('p','Prezzo'):''}<label>Testo<input data-t="n" maxlength="60" autocomplete="off"></label></div>`)
-      +`<div class="fondo">${ALR(d)?`<button class="btn" data-a="al" ${on(d.al)}>${d.al?'Avviso attivo':'Avvisami'}</button>`:''}${'tc'.includes(d.k)?`<button class="btn" data-a="ex" ${on(d.ex)}>Prolunga</button>`:''}${P?'':'<button class="btn" data-a="def">Usa sempre</button>'}<button class="btn" data-a="del">${RP.pos===d.id?'Chiudi trade':'Elimina'}</button></div>`}
+      +`<div class="fondo">${ALR(d)?`<button class="btn" data-a="al" ${on(d.al)}>${d.al?'Avviso attivo':'Avvisami'}</button>`:''}${'tc'.includes(d.k)?`<button class="btn" data-a="ex" ${on(d.ex)}>Prolunga</button>`:''}${P?`<button class="btn" data-a="nt" ${on(!d.nt)}>Testi</button>`:'<button class="btn" data-a="def">Usa sempre</button>'}<button class="btn" data-a="del">${RP.pos===d.id?'Chiudi trade':'Elimina'}</button></div>`}
   e.hidden=false;put3(e.querySelector('p'),descr(d)+(P?`: ${esT(d)}`:'')+probT(d)+(P&&!d.out&&tondoDi(d.s,sd(d))!==null?`. ${tondoT(d.s,sd(d))}`:''));for(const i of e.querySelectorAll('[data-t]'))if(document.activeElement!==i)i.value=i.dataset.t==='n'?d.n||'':px(d[i.dataset.t]);
   if(!wide.matches&&!b.classList.contains('sty'))scrollTo(0,0);b.classList.add('sty');if(!wide.matches){const h=e.offsetHeight+'px';if(b.style.getPropertyValue('--sh')!==h)b.style.setProperty('--sh',h)}}
 $('sty').onclick=e=>{const b=e.target.closest('button'),d=byId(dsel);if(!b||!d)return;const q=b.dataset,a=q.a;
   if(q.c)d.c=q.c;else if(q.w)d.w=+q.w;else if(q.s)d.s=+q.s;else if(a==='lk')d.lk=d.lk?0:1;else if(a==='ok')return desel();else if(a==='del')return del(d.id);
   else if(a==='dup'){const o=JSON.parse(JSON.stringify(d)),v=view.ph/view.rh*view.st*.06;o.id=mk('h',{}).id;delete o.out;delete o.rp;delete o.f;delete o.s0;delete o.lk;for(const k of['p','e','s','g'])if(o[k]!==undefined&&!(k==='s'&&!isP(o)))o[k]=rnd(o[k]-v);if(o.a){o.a.p=rnd(o.a.p-v);o.b.p=rnd(o.b.p-v)}if(o.k==='v')o.t=dopo(slotAt(o.t),3);DR.push(o);dsel=o.id}
   else if(a==='al'){d.al=d.al?0:1;if(d.al){if('tc'.includes(d.k))d.ex=1;if('Notification'in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{});suono(0)}}
+  else if(a==='nt'){d.nt=d.nt?0:1;S.nt=d.nt;save()}   // la scelta vale anche per i prossimi long e short
   else if(a==='ex')d.ex=d.ex?0:1;else if(a==='def'){S.dst={...S.dst,[d.k]:{c:d.c,w:d.w,s:d.s}};save();b.textContent='Fatto';return}
   saveD();bar2();dirty=true};
 $('sty').oninput=e=>{const d=byId(dsel);if(d&&e.target.dataset.t==='n'){d.n=e.target.value.slice(0,60);overlay()}};
@@ -135,6 +136,7 @@ let alH=-Infinity,alL=Infinity,alT=0;function allarmi(){if(last===null)return;al
 
 /* ---- disegna tutto su un grafico qualsiasi: X e Y trasformano tempo e prezzo in pixel ---- */
 function chip(g,t,x,y,bg,fg,w0,al='left'){g.font=`600 12px ${F}`;const w=g.measureText(t).width+10;let l=al==='right'?x-w:al==='center'?x-w/2:x;l=Math.max(2,Math.min(w0-w-2,l));g.fillStyle=bg;g.fillRect(l,y-8.5,w,17);g.fillStyle=fg;g.textAlign='left';g.textBaseline='middle';g.fillText(t,l+5,y+.5);return w}
+let FO=false;   // si sta scattando una foto: niente lotti
 const TRATTO=[[],[8,5],[2,4]],GROSSO=[1.25,2,3.5];
 function scritta(g,t,x,y,c,al='left'){g.font=`600 13px ${F}`;g.textAlign=al;g.textBaseline='middle';g.lineWidth=4;g.strokeStyle=ba(.8);g.setLineDash([]);g.lineJoin='round';g.strokeText(t,x,y);g.fillStyle=c;g.fillText(t,x,y)}
 function paint(g,X,Y,o){
@@ -148,9 +150,9 @@ function paint(g,X,Y,o){
     else if(isP(d)){const a=X(d.t0),b=Math.max(a+3,X(d.t1)),ye=Y(d.e),ys=Y(d.s),yg=Y(d.g);if(b<0||a>pw)continue;const y0=Y(d.s0??d.s);g.setLineDash([]);
       g.fillStyle=`rgba(${C.okA},.2)`;g.fillRect(a,Math.min(ye,yg),b-a,Math.abs(yg-ye));g.fillStyle=`rgba(${C.sellA},.2)`;g.fillRect(a,Math.min(ye,y0),b-a,Math.abs(y0-ye));
       for(const[y,k]of[[yg,C.ok],[ys,C.sell],[ye,C.ink]]){g.strokeStyle=k;g.lineWidth=on?2:1.25;g.beginPath();g.moveTo(a,y);g.lineTo(b,y);g.stroke()}
-      if(!o.lite){const pm=gr()&&S.gP&&PB.q?.st&&a+290>pw&&a>170,x=pm?a-8:Math.max(2,Math.min(a+4,pw-150)),al=pm?'right':'left',z=yg<ye?-1:1,big=Math.abs(yg-ye)>26,bs=Math.abs(y0-ye)>26,D=(p,q)=>`${Math.abs(p-q).toFixed(1)} $`,vivo=!d.out||!d.rp,dm=duelloM(d);
+      if(!o.lite&&!d.nt){const pm=gr()&&S.gP&&PB.q?.st&&a+290>pw&&a>170,x=pm?a-8:Math.max(2,Math.min(a+4,pw-150)),al=pm?'right':'left',z=yg<ye?-1:1,big=Math.abs(yg-ye)>26,bs=Math.abs(y0-ye)>26,D=(p,q)=>`${Math.abs(p-q).toFixed(1)} $`,vivo=!d.out||!d.rp,dm=duelloM(d);
         if(vivo){chip(g,`Obiettivo ${D(d.g,d.e)}, ${rrOf(d).toFixed(1)}R${dm?`: ${pcP(dm.ob)}`:''}`,x,yg+z*(big?-11:11),C.okF,'#fff',pw,al);chip(g,`Stop ${D(d.s,d.e)}${dm?`: ${pcP(dm.st)}`:''}`,x,ys-z*(bs?-11:11),C.sellF,'#fff',pw,al)}
-        const t=d===work?`${NOME[d.k]} ${px(d.e,1)}`:`${NOME[d.k]}, ${lt(d)} lotti: ${esT(d)}`;chip(g,t,x+(on&&!d.rp&&!pm?12:0),ye,C.ans,C.ansInk,pw,al)}
+        const t=d===work?`${NOME[d.k]} ${px(d.e,1)}`:`${NOME[d.k]}${FO?'':`, ${lt(d)} lotti`}: ${esT(d)}`;chip(g,t,x+(on&&!d.rp&&!pm?12:0),ye,C.ans,C.ansInk,pw,al)}
       const q=d===work?null:esito(d);if(q&&(q.st==='stop'||q.st==='target')){const x=cw?X(slotAt(q.t))+cw/2:X(q.t),y=q.st==='stop'?ys:yg;g.beginPath();g.arc(x,y,5,0,7);g.fillStyle=q.st==='stop'?C.sell:C.ok;g.fill();g.lineWidth=2;g.strokeStyle=C.ink;g.stroke()}}
     else{const x0=X(d.a.t),y0=Y(d.a.p),x1=X(d.b.t),y1=Y(d.b.p),l=Math.min(x0,x1),q=Math.max(x0,x1),u=Math.min(y0,y1),z=Math.max(y0,y1);if(q<-200&&!d.ex||l>pw)continue;
       if(d.k==='t'||d.k==='c'){const L=lungo(d,x0,y0,x1,y1,pw),k=d.k==='c'?Y(d.o)-Y(0):0;if(k){g.setLineDash([]);g.fillStyle=tinta(c,.09);g.beginPath();g.moveTo(L[0],L[1]);g.lineTo(L[2],L[3]);g.lineTo(L[2],L[3]+k);g.lineTo(L[0],L[1]+k);g.fill();linea()}

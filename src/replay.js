@@ -29,7 +29,7 @@ const vai1=t=>{RP.t=feriale(Math.min(Math.floor(now()/MIN)*MIN,t))};
 /* trade di prova */
 const tipica=()=>{const A=view.A||[],R=A.slice(-15,-1).map(k=>k[2]-k[3]);return R.length?Math.max(.5,Math.round(Core.median(R)*2)/2):5};
 function apri(k){if(RP.pos||!view.A)return;const e=view.A.at(-1)[4],z=k==='L'?1:-1,d=tipica(),n=Math.max(6,Math.round(view.pw/view.cw*.22)),t0=RP.t;
-  const o=mk(k,{t0:view.L,t1:dopo(view.L,n),e:rnd(e),s:rnd(e-z*d),g:rnd(e+z*d*(S.rr||2)),f:t0,s0:rnd(e-z*d),rp:1});DR.push(o);RP.pos=o.id;dsel=o.id;
+  const o=mk(k,{t0:view.L,t1:dopo(view.L,n),e:rnd(e),s:rnd(e-z*d),g:rnd(e+z*d*(S.rr||2)),f:t0,s0:rnd(e-z*d),rp:1,nt:S.nt?1:0});DR.push(o);RP.pos=o.id;dsel=o.id;
   if(off>-n){off=-n;clampOff()}saveD();bar2();replayBar();dirty=true}
 function risultato(d){const p=pz();return p===null?0:(p-d.e)*sd(d)/(Math.abs(d.e-d.s0)||1e-9)}
 function chiudi(o){const d=byId(RP.pos);RP.pos=null;if(!d)return replayBar();const p=o?o.st==='stop'?d.s:d.g:pz(),r=o?o.r:risultato(d),t=o?o.t:RP.t;

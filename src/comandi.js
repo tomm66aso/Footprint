@@ -59,7 +59,7 @@ function up(e,cancel){
   if(RP.pick&&S.view==='gr'){if(x<view.pw&&view.A)inizia(Math.min(Core.next(slotAt(Tx(x)),S.gtf),now()));return}
   const h=hitAt(x,y,e.pointerType==='mouse'?7:14);if(h){dsel=h.id;bar2();return overlay()}
   if(dsel){desel();return}
-  const t=slotAt(Tx(x)),b=x<view.pw&&barAt(t);sel=b?t:null;selRow=Py(y)}
+  const t=slotAt(Tx(x)),b=x<view.pw&&barAt(t);sel=b&&!intero()?t:null;selRow=Py(y)}   // a schermo intero il tocco serve ai comandi
 cv.onpointerup=e=>up(e);cv.onpointercancel=e=>up(e,true);
 cv.onpointerleave=e=>{if(e.pointerType==='mouse'&&hov){hov=null;overlay();if(S.view==='gr')leggiCandela()}};
 cv.addEventListener('wheel',e=>{const[x,y]=pos(e);if(view.Y&&(e.shiftKey||x>view.xa)&&y<TOP+view.ph){e.preventDefault();pzoom(Math.exp(-(e.deltaY||e.deltaX)*.0018),x>view.xa?undefined:y);return}

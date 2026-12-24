@@ -14,6 +14,7 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `footprint.js`, `ordini.js`, `candele.js`, `oggi.js` | i grafici |
 | `riquadri.js`, `dashboard.js` | i dati della dashboard e il modo di comporla |
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
+| `schermo.js`, `foto.js` | schermo intero con i comandi che si nascondono, foto del grafico |
 | `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
 | `setup.js` | i setup scritti dall'utente, i casi passati, la prova dell'occhio |
 | `dieci.js` | dieci anni di candele M15 per provare i setup, verso della giornata, stop vicino ai numeri tondi |
@@ -60,6 +61,9 @@ Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per ved
 - **Replay**: si sceglie un giorno, una candela o un giorno a caso. Il futuro sparisce e la candela in corso si ricostruisce minuto per minuto, su qualsiasi durata. I trade di prova usano lo stop iniziale come rischio; se stop e obiettivo cadono nello stesso minuto vale lo stop. I risultati si salvano in `footprint-oro-trade`.
 - **Disegni**: linee, canale, rettangolo, Fibonacci, testo, misura, long e short. Colore, spessore, tratto, testo, blocco, copia, avviso al tocco. Le ancore si agganciano a massimi e minimi entro 7 pixel. Sono gli stessi nel footprint.
 - Gli avvisi suonano solo a pagina aperta.
+- **Testi** su long e short: toglie le scritte dal disegno. La scelta vale anche per i successivi. I numeri restano nel pannello.
+- **Schermo intero**: vale per grafico, footprint e ordini. I comandi stanno sopra il grafico e spariscono dopo 2,6 secondi; tornano muovendo il mouse, toccando il grafico o con Tab. Restano finché c'è uno strumento attivo, un pannello aperto o un replay. La barra del replay compare solo se un replay è già partito.
+- **Foto**: il grafico ridisegnato almeno a densità doppia, senza selezioni, con titolo, data e fonte. Si condivide, si copia o si scarica (PNG). I lotti non compaiono, perché direbbero quanto si rischia. Se si guarda il passato la data è quella del bordo destro.
 - Sul passato, volume e delta di un rettangolo sono stimati dalle candele: il volume è distribuito sui prezzi toccati.
 
 ### Mappa delle probabilità

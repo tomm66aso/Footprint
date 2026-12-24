@@ -13,7 +13,7 @@ $('hcs').onclick=e=>{const v=e.target.dataset?.v;if(v!==undefined){S.hc=+v;hsc=n
 const HRS=[5,10,20,40];if(!HRS.includes(S.hr))S.hr=10;if(!SLICE[S.hw])S.hw=5;
 const hzoom=d=>{const v=HRS[Math.max(0,Math.min(3,HRS.indexOf(S.hr)+d))];if(v===S.hr)return;S.hr=v;hC=null;hsc=null;hfast=dirty=true;save()};
 $('hr').onclick=e=>{const v=+e.target.dataset?.v;if(v)hzoom(v)};
-const full=on=>{document.body.classList.toggle('full',on);$('fs').setAttribute('aria-pressed',on);$('fs').setAttribute('aria-label',on?'Esci da schermo intero':'Schermo intero');size()};
+const full=on=>{if(on&&RP.pick){RP.pick=false;cv.classList.remove('pick');replayBar()}document.body.classList.toggle('full',on);$('fs').setAttribute('aria-pressed',on);$('fs').setAttribute('aria-label',on?'Esci da schermo intero':'Schermo intero');size();sveglia();if(on)entra()};
 $('fs').onclick=()=>{const on=!document.body.classList.contains('full');full(on);try{on?document.documentElement.requestFullscreen?.()?.catch(()=>{}):document.fullscreenElement&&document.exitFullscreen()}catch{}};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
 let hp=null;
