@@ -121,7 +121,7 @@
     <canvas id="hv" class="hm" tabindex="0" role="img" aria-label="Heatmap degli ordini in attesa nel tempo. Frecce per scorrere, Fine per tornare a ora."></canvas>
     <canvas id="cv" class="gr fp" tabindex="0" role="img" aria-label="Grafico del prezzo. Frecce per scorrere, più e meno per lo zoom, Fine per tornare a ora."></canvas>
     <canvas id="ov" class="gr fp" aria-hidden="true"></canvas>
-    <div id="pmb" class="gr" role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div>
+    <div id="pmb" class="gr"><div role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div><div role="group" aria-label="Volume profile"><button id="vs" aria-pressed="false" title="Volume profile">VP</button><button id="vsm" hidden title="Sessione, giorno o settimana"></button></div></div>
     <button class="btn gr fp" id="au" hidden aria-label="Torna alla scala dei prezzi automatica">Auto</button>
     <div id="dh" class="gr fp" role="status" hidden></div>
     <div id="sty" class="gr fp" role="group" aria-label="Modifica il disegno" hidden></div>
@@ -182,7 +182,7 @@
 
   <section class="guida"><h3>Guida</h3>
     <details class="gr"><summary>Muoversi e disegnare</summary>
-      <p><b>Trascina</b> il grafico in ogni direzione, anche oltre l'ultima candela. <b>Con due dita</b> allarghi tempo e prezzo. Trascina la <b>scala dei prezzi</b> per stringerla o allargarla: <b>Auto</b> rimette tutto a misura.</p>
+      <p><b>Trascina</b> il grafico in ogni direzione, anche oltre l'ultima candela. <b>Con due dita</b> allarghi tempo e prezzo. Trascina la <b>scala dei prezzi</b> o la <b>riga degli orari</b> per stringerle o allargarle: due tocchi le rimettono a misura.</p>
       <p><b>Disegni:</b> scegli lo strumento e tocca il grafico. Tocca un disegno per spostarlo o cambiarne colore, spessore, tratto e testo. Vicino a massimi e minimi il punto si aggancia da solo. Li ritrovi su tutti i timeframe e nel footprint.</p>
       <p><b>Long e short:</b> con <b>Testi</b> togli le scritte dal disegno. La scelta vale anche per i prossimi.</p>
       <p><b>Schermo intero:</b> i comandi spariscono da soli. Tornano muovendo il mouse o toccando il grafico. La barra del replay c'è solo se un replay è già partito.</p>

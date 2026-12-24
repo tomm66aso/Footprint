@@ -289,3 +289,8 @@ console.log('dieci anni ok')}
   const z=Core.legami(G.map(g=>({x:g.x,y:g.y.map(()=>r())})));assert(z.r2<.02,z.r2);assert.equal(Core.legami(G.slice(0,5)),null);
   assert(Core.correla([...Array(50)].map((_,i)=>[i,-2*i]))<-.999);assert.equal(Core.correla([[1,2]]),null);console.log('legami ok')}
 
+// volume profile dalle candele di uno storico: il volume si conserva, sta tra minimo e massimo, il POC cade dove si è scambiato di più
+{ const D = Core.anno(0, 864e5); Core.metti5(D, [0, 100, 102, 100, 101, 30, 20]); Core.metti5(D, [3e5, 101, 101.05, 101, 101, 50, 10]); Core.metti5(D, [6e5, 101, 130, 101, 130, 7, 7]);
+  const P = Core.profileD(D, 0, 6e5, 10); let t = 0, b = 0; for (const [s, q] of P.values()) { t += s + q; b += q; }
+  assert.ok(Math.abs(t - 80) < 1e-6 && Math.abs(b - 30) < 1e-6); assert.deepEqual([Math.min(...P.keys()), Math.max(...P.keys()), Core.value(P).poc], [100, 102, 101]);
+  assert.equal(Core.profileD(D, 9e5, 12e5, 10).size, 0); console.log('volume profile ok'); }

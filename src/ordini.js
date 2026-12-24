@@ -7,7 +7,7 @@ const off2=document.createElement('canvas');let hfast=false,hoff=0,hman=false,hC
 const lower=(L,t)=>{let a=0,b=L.length;while(a<b){const m=a+b>>1;L[m].t<t?a=m+1:b=m}return a};
 function cols(T0,T1){const a=[],h0=H.length?H[0].t:Infinity;for(let i=lower(Hs,T0-12000);i<Hs.length&&Hs[i].t<=T1&&Hs[i].t<h0;i++)a.push(Hs[i]);for(let i=lower(H,T0-4000);i<H.length&&H[i].t<=T1;i++)a.push(H[i]);return a}
 // volumi scambiati: per fetta di tempo (barre in basso) e per fetta di tempo e prezzo (cerchi)
-const SLICE={5:1e4,15:3e4,60:12e4,240:6e5,720:18e5};
+const fetta=ms=>[1e4,3e4,6e4,12e4,3e5,6e5,18e5].find(d=>d>=ms/32)||18e5;
 function traded(T0,T1,dt,rs){const bars=new Map(),dots=new Map();
   const bar=(k,s,b)=>{let e=bars.get(k);if(!e)bars.set(k,e=[0,0]);e[0]+=s;e[1]+=b};
   const eat=(t,cells)=>{const k=Math.floor(t/dt);for(const[b,c]of cells){bar(k,c[0],c[1]);const y=Math.floor(b/rs),i=k+'|'+y;let e=dots.get(i);if(!e)dots.set(i,e={k,s:0,b:0,pq:0,tq:0});const q=c[0]+c[1];e.s+=c[0];e.b+=c[1];e.pq+=(b+.5)/10*q;e.tq+=t*q}};
@@ -25,7 +25,7 @@ function heat1(){
   // al passato si guarda il prezzo di allora
   let ref=last;if(hoff>0)ref=CO.at(-1)?.p??mins.get(Math.floor(T1/MIN)*MIN)?.c??last;
   if(hC===null||!hman&&Math.abs(ref-hC)>S.hr*.4)hC=Math.round(ref);
-  const R=S.hr,fr=[1,2,5,10].find(f=>ph*f/(R*20)>=3.2)||10,Xh=t=>(t-T0)/ms*pw,Y=p=>ph/2-(p-hC)/R*ph/2,nr=R*20/fr,r0=Math.round((hC-R)*10);hg={T0,ms,pw,ph,R};
+  const R=S.hr,fr=[1,2,5,10].find(f=>ph*f/(R*20)>=3.2)||10,Xh=t=>(t-T0)/ms*pw,Y=p=>ph/2-(p-hC)/R*ph/2,nr=R*20/fr,r0=Math.round((hC-R)*10);hg={T0,ms,pw,ph,R,xa:W-ax,ya:HH-FTH};
   // colonne: media delle letture che cadono nella stessa fetta di tempo
   const nb=Math.max(2,Math.min(Math.floor(pw),Math.ceil(ms/2000))),bt=ms/nb,sum=new Float32Array(nb*nr),cnt=new Uint16Array(nb),dur1=new Float64Array(nb);
   for(const c of CO){if(c.t<T0)continue;const b=Math.min(nb-1,Math.floor((c.t-T0)/bt)),z=r0-c.c0+HC;cnt[b]++;dur1[b]=Math.max(dur1[b],c.d);
@@ -38,9 +38,9 @@ function heat1(){
       for(let j=0;j<nr;j++){const v=sum[s*nr+j],q=v>0&&v>=hsc.cut?Math.max(0,Math.min(255,Math.round((Math.log(v)-ll)*kk)))*4:0,o=((nr-1-j)*nb+b)*4;im.data[o]=LUT[q];im.data[o+1]=LUT[q+1];im.data[o+2]=LUT[q+2];im.data[o+3]=255}}
     off2.width=nb;off2.height=nr;off2.getContext('2d').putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(off2,0,0,pw,ph)}
   // libro alla fine del grafico: barre per prezzo, rosse in vendita e blu in acquisto
-  const lc=CO.at(-1),bs={5:2,10:5,20:10,40:20}[R]*(ph/({5:50}[R]||40)<8?2:1);   // decimi di dollaro per barra
-  if(lc&&T1-lc.t<20000){const n=Math.round(R*20/bs),B=[];let mx=1;for(let j=0;j<n;j++){let q=0;for(let i=0;i<bs;i++){const k=r0+j*bs+i-lc.c0+HC;if(k>=0&&k<HN)q+=lc.v[k]/10}const p=(r0+(j+.5)*bs)/10;B.push({p,q});mx=Math.max(mx,q)}
-    const bh=ph/n;for(const b of B){if(!b.q)continue;g.fillStyle=b.p>lc.p?'#8c3f42':'#2f5f96';g.fillRect(pw+3,Y(b.p)-bh/2+.5,Math.max(1,b.q/mx*(bw-8)),Math.max(1,bh-1))}
+  const lc=CO.at(-1),bs=(R<=6?2:R<=13?5:R<=26?10:20)*(ph/(R<=6?50:40)<8?2:1);   // decimi di dollaro per barra
+  if(lc&&T1-lc.t<20000){const n=Math.ceil(R*20/bs),B=[];let mx=1;for(let j=0;j<n;j++){let q=0;for(let i=0;i<bs;i++){const k=r0+j*bs+i-lc.c0+HC;if(k>=0&&k<HN)q+=lc.v[k]/10}const p=(r0+(j+.5)*bs)/10;B.push({p,q});mx=Math.max(mx,q)}
+    const bh=ph*bs/(R*20);for(const b of B){if(!b.q)continue;g.fillStyle=b.p>lc.p?'#8c3f42':'#2f5f96';g.fillRect(pw+3,Y(b.p)-bh/2+.5,Math.max(1,b.q/mx*(bw-8)),Math.max(1,bh-1))}
     const U=[];g.font=`600 12px ${F}`;g.textBaseline='middle';g.textAlign='left';g.fillStyle=C.ink;
     for(const b of B.filter(b=>b.q>=mx*.3).sort((x,y)=>y.q-x.q)){const y=Y(b.p);if(U.length>=9||y<7||y>ph-7||U.some(u=>Math.abs(u-y)<15))continue;U.push(y);g.fillText(vol(b.q),pw+6,y+.5)}}
   g.fillStyle=C.line;g.fillRect(pw,0,1,ph+VH);g.fillRect(0,ph,W,1);
@@ -50,7 +50,7 @@ function heat1(){
   const tk=[1,2,5,10,15,30,60,120,180].find(k=>k*MIN/ms*pw>=62)||180;g.textAlign='center';
   for(let t=Math.ceil(T0/(tk*MIN))*tk*MIN;t<=T1;t+=tk*MIN){const x=Xh(t);if(x<18||x>pw-18)continue;g.fillStyle=C.mute;g.fillText(hm(t),x,HH-FTH/2+1);g.fillStyle=ia(.35);g.fillRect(Math.round(x),ph+VH,1,4)}
   // volumi in basso: comprate sopra, vendute sotto
-  const dt=SLICE[S.hw],{bars}=traded(T0,T1,dt,R),my=ph+VH/2;let bm=1,sb=0,ss=0;for(const[k,[s,b]]of bars){if((k+1)*dt<=T0)continue;bm=Math.max(bm,s,b);sb+=b;ss+=s}
+  const dt=fetta(ms),{bars}=traded(T0,T1,dt,R),my=ph+VH/2;let bm=1,sb=0,ss=0;for(const[k,[s,b]]of bars){if((k+1)*dt<=T0)continue;bm=Math.max(bm,s,b);sb+=b;ss+=s}
   g.save();g.beginPath();g.rect(0,ph+1,pw,VH);g.clip();for(const[k,[s,b]]of bars){const x=Xh(k*dt),w=Math.max(1,dt/ms*pw-1.5),u=(VH/2-4)/bm;g.fillStyle=C.buy;g.fillRect(x,my-b*u,w,b*u);g.fillStyle=C.sell;g.fillRect(x,my+1,w,s*u)}g.restore();
   g.textAlign='left';g.font=`600 13px ${F}`;for(const[y,c,q]of[[my-VH/4,C.buy,sb],[my+VH/4,C.sell,ss]]){g.fillStyle=c;g.fillRect(pw+6,y-4.5,9,9);g.fillStyle=C.ink;g.fillText(vol(q),pw+20,y+.5);g.fillStyle=C.mute;g.font=`12px ${F}`;g.fillText(y<my?'comprate':'vendute',W-ax-(wide?20:4),y+.5);g.font=`600 13px ${F}`}
   g.save();g.beginPath();g.rect(0,0,pw,ph);g.clip();

@@ -182,6 +182,10 @@ const Core=(()=>{
       else if(k.v){const x=Math.floor(Math.round(k.l*100)/10/step),y=Math.floor(Math.round(k.h*100)/10/step),n=y-x+1;for(let i=x;i<=y;i++)add(i,(k.v-k.b)/n,k.b/n)}}
     return P}
   // area di valore: le righe attorno al prezzo più scambiato che insieme fanno il 70% del volume
+  // volume per prezzo dalle candele di uno storico: ognuna si divide in parti uguali tra il suo minimo e il suo massimo
+  function profileD(D,a,b,step){const P=new Map();for(let i=Math.max(0,Math.ceil((a-D.da)/D.w)),e=Math.min(D.n,Math.floor((b-D.da)/D.w));i<e;i++){if(!D.c[i]||!D.v[i])continue;
+      const x=Math.floor(D.l[i]/10/step),y=Math.floor(D.h[i]/10/step),n=y-x+1,s=(D.v[i]-D.b[i])/n,q=D.b[i]/n;for(let k=x;k<=y;k++){const c=P.get(k);if(c){c[0]+=s;c[1]+=q}else P.set(k,[s,q])}}
+    return P}
   function value(P,share=.7){let poc=null,mx=-1,tot=0,a=Infinity,z=-Infinity;for(const[k,c]of P){const q=c[0]+c[1];tot+=q;a=Math.min(a,k);z=Math.max(z,k);if(q>mx){mx=q;poc=k}}
     if(poc===null)return null;const q=k=>{const c=P.get(k);return c?c[0]+c[1]:0};let lo=poc,hi=poc,s=mx;
     while(s<share*tot&&(lo>a||hi<z)){const u=hi<z?q(hi+1):-1,d=lo>a?q(lo-1):-1;if(u>=d){hi++;s+=u}else{lo--;s+=d}}
@@ -480,6 +484,6 @@ const Core=(()=>{
     let er=0;for(const q of Q){const c=stima(q);if(!c)return null;er+=q.yy;for(let i=0;i<k;i++){er-=2*c[i]*q.v[i];for(let j=0;j<k;j++)er+=c[i]*c[j]*q.M[i][j]}}
     return{b,r2:1-er/yy,n:G.length}}
   const correla=L=>{const n=L.length;if(n<20)return null;let a=0,b=0;for(const[x,y]of L){a+=x;b+=y}a/=n;b/=n;let p=0,q=0,r=0;for(const[x,y]of L){p+=(x-a)*(y-b);q+=(x-a)**2;r+=(y-b)**2}return q&&r?p/Math.sqrt(q*r):null};
-  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
+  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,profileD,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
 })();
 /*CORE-END*/

@@ -12,6 +12,7 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `core.js` | calcoli puri, senza pagina né rete, coperti dai test |
 | `base.js`, `dati.js`, `libri.js`, `misure.js` | impostazioni, collegamenti agli exchange, libri ordini, storia delle candele, sentiment |
 | `footprint.js`, `ordini.js`, `candele.js`, `oggi.js` | i grafici |
+| `volumi.js` | volume profile fisso sulle candele: per sessione, giornata o settimana |
 | `giornata.js`, `dashboard.js` | la sezione Oggi: frase, giornata intera, filo degli orari, i tre riquadri |
 | `macro.js`, `usa.js` | la sezione Macro; come ha reagito l'oro ai dati USA dal 2012 al 2022 e il dato di oggi in diretta |
 | `domanda.js`, `chiedi.js` | Chiedi allo storico: `domanda.js` legge la frase e trova i casi (calcoli puri, coperti dai test), `chiedi.js` è la schermata |
@@ -88,6 +89,8 @@ Tre facce: **Casi passati**, **Chiedi** (`#chiedi`) e **Oggi in numeri**.
 
 - Candele M1, M3, M5, M15, M30, H1, H4, giorno e settimana di `XAUUSDT` su Binance, dall'11 dicembre 2025, con volume e delta. H4, giorno e settimana partono dalle 23:00 italiane. Il weekend è nascosto, si può mostrare.
 - **Replay**: si sceglie un giorno, una candela o un giorno a caso. Il futuro sparisce e la candela in corso si ricostruisce minuto per minuto, su qualsiasi durata. I trade di prova usano lo stop iniziale come rischio; se stop e obiettivo cadono nello stesso minuto vale lo stop. I risultati si salvano in `footprint-oro-trade`.
+- **Assi**: si trascina la scala dei prezzi o la riga degli orari per stringerle e allargarle, due tocchi le rimettono a misura. Vale per candele, footprint e ordini. La rotella sopra un asse cambia solo quello.
+- **VP** (volume profile fisso, spento finché non si accende): solo sulle candele. Un profilo per sessione (Asia con l'orario delle Opzioni, Londra fino alle 9:30 di New York, New York fino alle 16:00 di New York), per giornata o per settimana; oltre H1 passa alla giornata, sul giornaliero alla settimana. Riga piena il POC, tratteggi l'area di valore al 70%, su righe da 1 $. Scambi veri dove il footprint li ha, candele al minuto nelle ultime 50 ore, prima candele M5 con il volume diviso tra minimo e massimo. Nel replay usa solo quello che si era già scambiato.
 - **Disegni**: linee, canale, rettangolo, Fibonacci, testo, misura, long e short. Colore, spessore, tratto, testo, blocco, copia, avviso al tocco. Le ancore si agganciano a massimi e minimi entro 7 pixel. Sono gli stessi nel footprint.
 - Gli avvisi suonano solo a pagina aperta.
 - **Testi** su long e short: toglie le scritte dal disegno. La scelta vale anche per i successivi. I numeri restano nel pannello.

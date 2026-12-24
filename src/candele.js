@@ -43,6 +43,7 @@ function grafico(){FT=26;
       let h=-Infinity,l=Infinity;for(let j=j0;j<j1;j++){h=Math.max(h,A[j][2]);l=Math.min(l,A[j][3])}const x0=X(j0),x1=X(j1),done=j1<n,x2=done?X(Math.min(n,Core.lowerT(A,e)))+(ora()<e?pw:0):x1;
       g.fillStyle=ia(.055);g.fillRect(x0,Y(h),x1-x0,Y(l)-Y(h));if(done){g.fillStyle=ia(.6);g.fillRect(x0,Math.round(Y(h)),x2-x0,1);g.fillRect(x0,Math.round(Y(l)),x2-x0,1)}
       if(d===d1){lvS={hi:h,lo:l};if(done&&X(n)-x0>100)for(const[p,q,s]of[[h,'Asia max',-9],[l,'Asia min',Y(l)+18>bot?-9:10]]){const y=Y(p)+s;if(y<TOP||y>bot)continue;scritta(g,`${q} ${px(p)}`,Math.max(4,x0+4),y,C.ink)}}}}
+  if(S.gS)volumiS(g,Y,X,A,i0,i1,pw,bot,tf,ppd);
   // dati USA; sotto il tasto delle probabilità se capitano lì
   const lp=$('pmb').offsetLeft+$('pmb').offsetWidth+24;
   for(const e of groups(A[i0][0],ora()+tfm*30)){if(e.k<2||tf>240)continue;const x=Xt(slotAt(e.t))+cw/2;g.fillStyle=ia(.5);for(let y=TOP;y<bot;y+=7)g.fillRect(Math.round(x),y,1,3);const t=e.L.map(q=>q.s).join(', ');chip(g,t,x,x<lp?TOP+42:TOP+2,C.chip,C.ink,pw,'center')}
@@ -51,6 +52,7 @@ function grafico(){FT=26;
   const bw=Math.max(1,cw<4?cw-.6:cw-Math.max(1.5,cw*.22)),wk=Math.max(1,Math.min(1.6,cw*.14));
   for(let i=i0;i<=i1;i++){const k=A[i],x=X(i),u=k[4]>=k[1];if(sel===k[0]){g.fillStyle=ia(.09);g.fillRect(x,0,cw,H)}
     g.fillStyle=u?C.buy:C.sell;g.fillRect(x+cw/2-wk/2,Y(k[2]),wk,Math.max(1,Y(k[3])-Y(k[2])));if(cw>=2.6)g.fillRect(x+(cw-bw)/2,Math.min(Y(k[1]),Y(k[4])),bw,Math.max(1.2,Math.abs(Y(k[1])-Y(k[4]))))}
+  if(S.gS)for(const f of VL)f();
   if(yL)for(const p of[yL.hi,yL.lo]){const y=Y(p);if(y<TOP||y>bot)continue;g.fillStyle=C.mute;for(let x=0;x<pw;x+=8)g.fillRect(x,Math.round(y),4,1)}
   {const y=Math.round(Y(p1))+.5;g.strokeStyle=ia(.6);g.lineWidth=1;g.setLineDash([3,4]);g.beginPath();g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.setLineDash([])}
   g.restore();
