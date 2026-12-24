@@ -337,3 +337,8 @@ body.full.quieto:not(.rp) :is(header,#dt,#pmb,#au,#now){opacity:0;visibility:hid
  body.full.sty.sty[data-view] #stage{flex:none;height:calc(100dvh - var(--sh,300px))!important}body.full.sty:not(.rp) header{display:none}
 }
 
+
+/* nel replay la data sta accanto al prezzo: si fa posto */
+#chg[data-d=rp]{white-space:nowrap;flex:none}body.rp :is(#pr,#price){flex:none}@media(min-width:980px) and (max-width:1100px){body.rp[data-view=gr] header{gap:10px}body.rp[data-view=gr] #price{font-size:23px}}
+@media(max-width:979px){body.rp[data-view=gr] #tip{display:none}}
+@media(min-width:980px) and (max-width:1320px){body.rp[data-view=gr] #dmb{display:none}}

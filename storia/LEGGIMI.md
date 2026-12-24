@@ -15,6 +15,7 @@ Dall'11 dicembre 2025 in poi le candele arrivano da Binance, dal vivo. Qui c'è 
 **Controlli del 24 dicembre 2026.**
 - Le due fonti si sovrappongono dal 2013 al 2022: tolta la differenza fissa di 0,16 $ (una è il prezzo di vendita, l'altra il medio), le chiusure M15 stanno entro 0,12 $ nel 90% dei casi e 0,37 $ nel 99%.
 - L'orologio del file di ejtraderLabs è l'ora dell'Europa orientale, non "New York + 7" come era scritto qui prima: nelle 3-4 settimane l'anno in cui Europa e USA cambiano l'ora in date diverse, le candele erano spostate di un'ora. Corretto, e rifatte le statistiche.
+- Il passaggio a Binance: `XAUUSDT` parte l'11 dicembre 2025 alle 9:00 italiane. Fino a fine dicembre scambiava poco e stava di solito entro una decina di dollari dal prezzo spot, con punte di 20-25: al confine può esserci uno scalino.
 - Le giornate 2023-2025 ricavate dai tick sono identiche a quelle pubblicate nella raccolta. Nessun buco oltre i weekend e le feste.
 
 ## usa.json

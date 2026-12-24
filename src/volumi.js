@@ -21,7 +21,7 @@ let VL=[];   // le scritte vanno sopra le candele: si disegnano dopo
 function volumiS(g,Y,X,A,i0,i1,pw,bot,tf,ppd){const modo=modoV(tf);VL=[];if(tf>1440)return;annoApri();const z=ora(),st=STEPS.find(s=>s/10*ppd>=3)||200,n=A.length,Xp=t=>t<=A[n-1][0]?X(Core.lowerT(A,t)):Xt(t);
   for(const p of periodiV(modo,A[i0][0]-(modo===3?7:1)*864e5,A[i1][0]+tf*MIN)){if(p.a>=z)continue;const x0=Xp(p.a),x1=Xp(p.b),w=x1-x0;if(x1<=0||x0>=pw||w<16)continue;
     const P=profiloV(p,st,z);if(!P)continue;let mx=0;for(const q of P.values())mx=Math.max(mx,q[0]+q[1]);if(!mx)continue;
-    const V=Core.value(profiloV(p,10,z)||P),a=V.lo,b=V.hi+1,l=(p.b>z?Math.min(x1,pw)-Math.max(x0,0):w)*.7,h=st/10*ppd;let top=Infinity;                      // POC e area di valore sempre a righe da 1 $
+    const V=Core.value(profiloV(p,10,z)||P),a=V.lo,b=V.hi+1,l=(p.b>z?Math.min(x1,pw)-x0:w)*.7,h=st/10*ppd;let top=Infinity;                      // POC e area di valore sempre a righe da 1 $
     for(const[k,q]of P){const y=Y((k+1)*st/10);top=Math.min(top,y);if(y>bot||y+h<TOP)continue;const m=(k+.5)*st/10;g.fillStyle=ia(m>=a&&m<=b?.3:.13);g.fillRect(x0,y+.5,Math.max(1,(q[0]+q[1])/mx*l),Math.max(1,h-(h>4?1:.4)))}
     const fx=Math.min(x1,pw),lx=Math.max(x0,0),poc=V.poc+.5;g.fillStyle=ia(.5);for(const v of[a,b]){const y=Math.round(Y(v));if(y>TOP&&y<bot)for(let x=x0;x<fx;x+=6)g.fillRect(x,y,3,1)}
     const yp=Math.round(Y(poc));if(yp>TOP&&yp<bot){g.fillStyle=C.ink;g.fillRect(x0,yp-1,x1-x0,2)}
