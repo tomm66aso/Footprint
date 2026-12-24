@@ -329,3 +329,7 @@ console.log('dieci anni ok')}
   const C = [[0], [100], [200], [400]], b = (t, q) => ({ t, q }), L = [b(5, 60), b(50, 90), b(99, 70), b(100, 40), b(150, 55), b(250, 80), b(299, 81), b(320, 500), b(410, 99)];
   assert.deepEqual(Core.perCandela(C, 0, 3, 100, [L], 50, 2, 1e9).map(e => e.q).sort((a, b) => a - b), [55, 70, 80, 81, 90, 99]);
   assert.deepEqual(Core.perCandela(C, 1, 3, 100, [L], 50, 2, 260).map(e => e.q).sort((a, b) => a - b), [55, 80]); console.log('bolle ok'); }
+// posizioni aperte e quota long: righe in disordine, colonne cercate per nome, buchi a zero
+{ const d = Date.UTC(2026, 11, 22), x = 'create_time,symbol,sum_open_interest,sum_open_interest_value,count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,count_long_short_ratio,sum_taker_long_short_vol_ratio\n2026-12-22 23:55:00,X,120,1,9,3,1,9\n2026-12-22 00:00:00,X,100.5,1,9,1,4,9\n2026-12-22 00:05:01,X,101,1,9,,0.25,9\r\n2026-12-23 00:00:00,X,999,1,9,1,1,9\n';
+  const S = Core.metriche(x, d); assert.equal(S.length, 864); assert.deepEqual([...S.slice(0, 7)].map(v => +v.toFixed(3)), [100.5, .8, .5, 101, .2, 0, 0]); assert.deepEqual([...S.slice(861)].map(v => +v.toFixed(3)), [120, .5, .75]);
+  assert.equal(Core.lowerO1([[1, 0], [5, 0], [9, 0]], 6), 2); console.log('posizioni ok'); }

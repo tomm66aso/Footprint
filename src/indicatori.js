@@ -1,6 +1,6 @@
 /* ---- indicatori dagli ordini e dagli scambi: solo sulle candele, ognuno con il suo interruttore, riquadro per riquadro ---- */
 // S.gI: quelli accesi nel riquadro attivo, sigle separate da uno spazio. S.gG: i gruppi salvati. S.sMu: suono quando un muro viene mangiato
-const IND=['mu','sp','st','sb','as','gr','cd'];
+const IND=['mu','sp','st','sb','as','gr','cd','oi','ls'];
 const sanoI=s=>typeof s==='string'?IND.filter(k=>s.split(' ').includes(k)).join(' '):'';
 S.gI=sanoI(S.gI);const haI=k=>S.gI.split(' ').includes(k);
 
@@ -36,8 +36,8 @@ const STR={t:0,v:null},PASSO=5;function strada(){if(now()-STR.t<900)return STR.v
 
 /* ---- disegno ---- */
 const vivoI=()=>['mu','sp','st','sb'].some(haI);
-// altezza delle corsie sotto il prezzo: volume, delta, sbilanciamento, delta cumulativo. Insieme non superano mai metà del grafico
-function altezze(sp,bassa){const Z={v:S.gV&&!bassa?44:0,d:S.gD&&!bassa?38:0,s:haI('sb')?bassa?32:42:0,c:haI('cd')?bassa?34:46:0},t=Z.v+Z.d+Z.s+Z.c,f=Math.min(1,sp*.46/(t||1));if(f<1)for(const k in Z)Z[k]=Z[k]&&Math.max(22,Math.round(Z[k]*f));return Z}
+// altezza delle corsie sotto il prezzo: volume, delta, sbilanciamento, delta cumulativo, posizioni aperte, quanti sono long. Insieme non superano mai metà del grafico
+function altezze(sp,bassa){const Z={v:S.gV&&!bassa?44:0,d:S.gD&&!bassa?38:0,s:haI('sb')?bassa?32:42:0,c:haI('cd')?bassa?34:46:0,o:haI('oi')?bassa?34:46:0,l:haI('ls')?bassa?34:46:0},t=Object.values(Z).reduce((a,b)=>a+b,0),f=Math.min(1,sp*.46/(t||1));if(f<1)for(const k in Z)Z[k]=Z[k]&&Math.max(22,Math.round(Z[k]*f));return Z}
 // posto a destra dell'ultima candela per le targhe dei muri
 const postoI=(pw,cw,prob)=>(haI('mu')&&!RP.on?Math.min(prob?236:92,pw*(prob?.52:.43)):haI('gr')?18:0)/cw;
 // i muri di adesso; quelli dello stesso lato a meno di 60 centesimi, su exchange diversi, sono uno solo
@@ -71,6 +71,7 @@ function leggiI(b){if(!S.gI||!view.A||b.t===undefined)return'';const A=view.A,tf
   if(haI('as')){const a=assorbI(A,i,tf);if(a)P.push(a>0?'<b>Acquisti assorbiti</b>':'<b>Vendite assorbite</b>')}
   if(haI('sb')&&tf<=240&&b.t>=L0){const v=sbil(b.t,tf);if(v!==null)P.push(`Libro vicino al prezzo: <b>${Math.round((v>=0?.5+v/2:.5-v/2)*100)}% ${v>=0?'acquisti':'vendite'}</b>`)}
   if(haI('cd')){const q=cumulaI(A,i,i,tf)[0];if(q)P.push(`Delta cumulativo <b>${sgn(q[0])}</b>`)}
+  P.push(...leggiPos(A,i,tf));
   if(haI('gr')&&tf<=240){const L=bolleV(A,i,i,tf,1);if(L.length)P.push(`Aggressione più grossa <b>${vol(L[0].q)} once ${L[0].sell?'vendute':'comprate'}</b> a ${px(L[0].p,1)}`)}
   if(haI('sp'))for(const e of gone.filter(e=>e.t>=b.t&&e.t<z).sort((x,y)=>y.q-x.q).slice(0,2))P.push(`Muro di <b>${vol(e.q)}</b> once a ${px(e.p,1)} su ${e.n}, ${e.eaten?'mangiato':'ritirato'}`);
   return P.length?' · '+P.join(' · '):''}
@@ -82,7 +83,7 @@ let smT=0;function mangiato(e){if(!S.sMu||!e.eaten||now()-smT<15000)return;smT=n
 const ID=$('ind'),ALTRI=['gP','gS','gA','gL','gV','gD'];
 // un gruppo è tutto quello che si vede sul grafico: indicatori, livelli, volume
 const statoG=()=>({gI:S.gI,...Object.fromEntries(ALTRI.map(k=>[k,!!S[k]]))}),grup=(i,on='')=>({gI:sanoI(i),...Object.fromEntries(ALTRI.map(k=>[k,on.split(' ').includes(k)]))}),pariG=(a,b)=>a.gI===b.gI&&ALTRI.every(k=>a[k]===b[k]);
-const GRUPPI=[['Pulito',grup('')],['Di base',grup('','gP gA gL gV gD')],['Ordini',grup('mu sp st sb','gA gL')],['Scambi',grup('as gr cd','gA gL gV gD')]];
+const GRUPPI=[['Pulito',grup('')],['Di base',grup('','gP gA gL gV gD')],['Ordini',grup('mu sp st sb','gA gL')],['Scambi',grup('as gr cd','gA gL gV gD')],['Posizioni',grup('oi ls','gA gL gV')]];
 S.gG=(Array.isArray(S.gG)?S.gG:[]).filter(q=>q&&typeof q.n==='string'&&q.v).slice(0,8).map(q=>({n:q.n.slice(0,24),v:{...grup(q.v.gI),...Object.fromEntries(ALTRI.map(k=>[k,!!q.v[k]]))}}));
 function gruppiI(){const o=statoG(),b=(n,v,i)=>`<button type="button" data-g="${i}" aria-pressed="${pariG(v,o)}">${esc(n)}</button>`;put3($('ing'),GRUPPI.map(([n,v],i)=>b(n,v,'p'+i)).join('')+S.gG.map((q,i)=>`<span>${b(q.n,q.v,i)}<button type="button" data-x="${i}" aria-label="Elimina il gruppo ${esc(q.n)}">×</button></span>`).join(''))}
 function segnaI(){if(!ID.open)return;if(S.view!=='gr')return chiudiI();for(const e of ID.querySelectorAll('[data-i]'))e.checked=haI(e.dataset.i);for(const[i,k]of[['cGP','gP'],['cGS','gS'],['cGA','gA'],['cGL','gL'],['cGV','gV'],['cGD','gD'],['cGW','gW'],['cSM','sMu']])$(i).checked=!!S[k];$('inq').textContent=multi()?`Candele ${TFN[S.gtf]}`:'';gruppiI();adessoI()}

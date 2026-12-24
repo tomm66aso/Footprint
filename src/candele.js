@@ -24,7 +24,7 @@ function grafico(){FT=26;
   if(!RP.on){kneed(B);kneed(KB[60]);if(VAI)arrivaS()}const A=RP.on?replayA(tf):serie(tf);
   if(!A.length){view.A=null;if(RQS){vuoto(g,W,H,B.err>1?'Binance non manda lo storico':'Carico le candele…');view.Y=null;return ox.clearRect(0,0,W,H)}m.hidden=false;const t=B.err>1?'<b>Binance non manda lo storico a questa connessione</b><span>Prova da un\'altra rete, per esempio dai dati del telefono. Riprovo da solo.</span>':'<b>Carico le candele…</b><span></span>';put3(m,t);ox.clearRect(0,0,W,H);PB.q=null;elencoP();return}
   if(!RQS)m.hidden=true;const p1=A.at(-1)[4];g.font=`700 13px ${F}`;VP=0;AX=Math.max(58,Math.ceil(g.measureText(px(p1)).width)+12);
-  const bassa=multi()&&H<330,{v:VV,d:VD,s:VB,c:VC1}=altezze(H-FT-TOP,bassa),pw=W-AX,ph=H-FT-TOP-VV-VD-VB-VC1,cw=S.gcw,n=A.length,tfm=tf*MIN,bot=TOP+ph;if(ph<80)return;
+  const bassa=multi()&&H<330,{v:VV,d:VD,s:VB,c:VC1,o:hOI,l:hLS}=altezze(H-FT-TOP,bassa),pw=W-AX,ph=H-FT-TOP-VV-VD-VB-VC1-hOI-hLS,cw=S.gcw,n=A.length,tfm=tf*MIN,bot=TOP+ph;if(ph<80)return;
   Object.assign(view,{A,pw,xa:pw,cw,tfm,L:A[n-1][0],ph});
   if(vivoI()&&!RP.on)ordersOn();if(S.gP)mappa();{const m=S.gP?spazioM(pw,cw,tfm):0,r=-Math.max(m,postoI(pw,cw,m>0))||0;if(off===0||off===PB.casa){off=r;PB.casa=r}}   // fermo sull'adesso: a destra resta posto per il ventaglio
   const X=i=>pw-(n-i-off)*cw,i0=Math.max(0,Math.floor(n-off-pw/cw)),i1=Math.min(n-1,Math.ceil(n-off));view.left=A[Math.min(i0,n-1)][0];
@@ -64,9 +64,9 @@ function grafico(){FT=26;
   let y0=bot+2;const corsia=(h,t,f)=>{g.fillStyle=C.line;g.fillRect(0,y0,pw,1);for(let i=i0;i<=i1;i++)f(A[i],X(i),y0,h);g.font=`12px ${F}`;g.textAlign='left';const w=g.measureText(t).width;g.fillStyle=ba(.75);g.fillRect(2,y0+4,w+8,15);g.fillStyle=C.mute;g.fillText(t,6,y0+12);y0+=h};
   if(VV)corsia(VV,'Volume',(k,x,y,h)=>{const q=(h-6)*k[5]/(k[7]?vs:vm);g.fillStyle=C.bar;g.fillRect(x+(cw-bw)/2,y+h-q,bw,q)});
   if(VD)corsia(VD,A[i1][7]&&A[i0][7]?'Delta: solo da dicembre 2025':'Delta',(k,x,y,h)=>{if(k[7])return;const d=2*k[6]-k[5],q=(h/2-2)*Math.abs(d)/dm;g.fillStyle=d>=0?C.buy:C.sell;g.fillRect(x+(cw-bw)/2,d>=0?y+h/2-q:y+h/2,bw,Math.max(.8,q))});
-  if(VB){corsiaS(g,y0,VB,OI1);y0+=VB}let CD=null;if(VC1){CD=corsiaC(g,y0,VC1,OI1);y0+=VC1}
+  if(VB){corsiaS(g,y0,VB,OI1);y0+=VB}const CD=[];if(VC1){const q=corsiaC(g,y0,VC1,OI1);if(q)CD.push(q);y0+=VC1}if(hOI){CD.push(...corsiaO(g,y0,hOI,OI1));y0+=hOI}if(hLS){CD.push(...corsiaL(g,y0,hLS,OI1));y0+=hLS}
   g.fillStyle=C.line;g.fillRect(0,H-FT,W,1);const LB=etichette(A.slice(i0,i1+1),tf,cw);g.font=`12px ${F}`;g.textAlign='center';LB.forEach((l,j)=>{const x=X(i0+j)+cw/2;if(l&&x>22&&x<pw-20){g.fillStyle=l.f?C.ink:C.mute;g.fillText(l.t,x,H-FT/2+1)}});
-  g.restore();if(CD){g.font=`600 12px ${F}`;g.textAlign='left';g.fillStyle=C.ink;g.fillText(CD.t,pw+5,CD.y+.5)}
+  g.restore();for(const q of CD){g.font=`600 12px ${F}`;g.textAlign='left';g.fillStyle=q.m?C.mute:C.ink;g.fillText(q.t,pw+5,q.y+.5)}
   // scala: livelli di ieri, prezzo, tempo che manca alla chiusura
   if(yL)for(const[p,t]of[[yL.hi,'max'],[yL.lo,'min']]){const y=Y(p);if(y>TOP&&y<bot&&(y<Y(p1)-19||y>Y(p1)+34)){g.fillStyle=C.line;g.fillRect(pw,y-8,AX,16);g.fillStyle=C.ink;g.font=`600 12px ${F}`;g.textAlign='left';g.fillText(`${ieriN(yL)} ${t}`,pw+5,y+.5)}}
   {const y=Math.max(TOP+9,Math.min(bot-9,Y(p1)));targa(g,Y,p1,pw,AX,TOP,bot);const z=Core.next(A[n-1][0],tf)-ora();if(z>0&&y<bot-26){const s=Math.floor(z/1000),t=s>=86400?`${Math.floor(s/86400)}g ${Math.floor(s%86400/3600)}h`:s>=3600?`${Math.floor(s/3600)}h ${String(Math.floor(s%3600/60)).padStart(2,'0')}m`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;g.fillStyle=C.line;g.fillRect(pw,y+9,AX,15);g.fillStyle=C.ink;g.font=`12px ${F}`;g.textAlign='left';g.fillText(t,pw+5,y+17)}}

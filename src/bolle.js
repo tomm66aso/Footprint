@@ -8,7 +8,8 @@ function nuovaB(c){if(c.hi-c.lo>=SPZ.passi&&c.q>=SPZ.once){SW.push({t:c.t,lo:c.l
 // scambi di Binance ricaricati all'indietro: valgono al posto di quelli già salvati per lo stesso pezzo di tempo
 function passatiB(L){if(!L.length)return;const a=L[0].T,z=L.at(-1).T,A=Core.aggressioni(BMIN);for(const d of L)A.scambio(d.T,+d.p,+d.q,d.m);const N=A.fine().map(b=>({t:b.t,p:b.p,q:b.q,sell:b.sell,id:'binance'})),i=Core.lowerO(GRB,a),j=Core.lowerO(GRB,z+1),R=GRB.slice(i,j).filter(b=>b.id!=='binance');
   GRB.splice(i,j-i,...[...R,...N].sort((x,y)=>x.t-y.t));bDa=bDa?Math.min(bDa,a):a}
-const vuoleB=p=>(p.gI||'').split(' ').includes('gr')&&!RP.on&&p.gtf<=240?now()-(wide.matches?4:1)*36e5:Infinity;
+// oggi in archivio non c'è ancora: dagli scambi di Binance, all'indietro fino a dove si vede. Sul computer da solo, sul telefono un'ora e il resto si chiede
+const oggiB=()=>Math.floor(now()/864e5)*864e5,vuoleB=(p,l)=>(p.gI||'').split(' ').includes('gr')&&!RP.on&&p.gtf<=240?Math.min(now()-36e5,wide.matches||BOK.has(oggiB())?Math.max(oggiB(),l||0):Infinity):Infinity;
 async function ricordaG(){const d=await dbp;if(!d)return;try{const q=await new Promise((ok,no)=>{const r=d.transaction('libri').objectStore('libri').get(-3);r.onsuccess=()=>ok(r.result);r.onerror=no});if(!q)return;const V=q.L.filter(b=>b.t>now()-864e5),z=GRB[0]?.t??Infinity,y=big[0]?.t??Infinity;
     GRB.unshift(...V.filter(b=>b.q>=BMIN&&b.t<z));big.unshift(...V.filter(b=>b.t>now()-36e5&&b.t<y));if(sizes.length<200&&q.s>=5)bigThr=q.s;dirty=true}catch{}}
 async function salvaG(){const d=await dbp;if(!d||!GRB.length&&!big.length)return;const t=now();while(GRB.length&&GRB[0].t<t-26*36e5)GRB.shift();try{d.transaction('libri','readwrite').objectStore('libri').put({L:[...GRB,...big.filter(b=>b.t>t-36e5&&b.q<BMIN).slice(-600)].sort((a,b)=>a.t-b.t),s:bigThr},-3)}catch{}}
@@ -26,13 +27,15 @@ const apriBo=(d,O)=>{const L=[];for(let i=0;i<O.length;i+=3)L.push({t:d+Math.rou
 async function leggiBo(d){const q=ARB.get(d);q.busy=true;const D=await dbp;if(D)q.D=await new Promise(ok=>{const r=D.transaction('libri').objectStore('libri').get(chiaveBo(d));r.onsuccess=()=>ok(r.result?.b?apriBo(d,r.result.b):null);r.onerror=()=>ok(null)});q.letto=true;q.busy=false;ABS.v++;dirty=true}
 async function scaricaBo(d){const q=ARB.get(d);q.busy=q.giu=true;ABS.n++;const r=await lavoroB(d);if(r.st===200){q.D=apriBo(d,r.O);q.err=0;const D=await dbp;if(D)try{D.transaction('libri','readwrite').objectStore('libri').put({b:r.O},chiaveBo(d))}catch{}}
   // un giorno vecchio che manca non arriverà più, quello di ieri esce in mattinata
-  else if(r.st===404||r.st===403){if(now()-d>4*864e5)q.D=[];else q.wait=now()+20*MIN}else q.wait=now()+20000*++q.err;q.busy=q.giu=false;ABS.n--;ABS.v++;dirty=true}
+  else if(r.st===404||r.st===403){q.err=0;if(now()-d>4*864e5)q.D=[];else q.wait=now()+20*MIN}else q.wait=now()+20000*++q.err;q.busy=q.giu=false;ABS.n--;ABS.v++;dirty=true}
 // da solo solo sul computer e per pochi giorni: il resto si chiede, perché pesa
 const daSoloB=n=>wide.matches&&n<=5&&!navigator.connection?.saveData;
-const BST={manca:0,giu:0,err:false,G:[],auto:false};
+const BST={manca:0,giu:0,err:false,G:[],auto:false,oggi:0};
 function chiediBo(G){if(!window.Worker||!window.DecompressionStream)return;const t=Math.floor(now()/864e5)*864e5,M=[];let giu=0,err=false;for(let i=G.length-1;i>=0;i--){const d=G[i];if(d<BA0||d>=t)continue;let q=ARB.get(d);if(!q)ARB.set(d,q={D:null,err:0,wait:0,letto:false,busy:false});if(q.D)continue;if(!q.letto){if(!q.busy)leggiBo(d);continue}if(q.giu)giu++;if(q.err>1)err=true;if(q.wait>now()&&!q.err)continue;M.push(d)}
   const auto=daSoloB(M.length),V=M.filter(d=>{const q=ARB.get(d);return!q.busy&&now()>=q.wait&&(auto||BOK.has(d))});for(const d of V){if(ABS.n>=(wide.matches?2:1))break;scaricaBo(d)}
-  if(!RQS){Object.assign(BST,{manca:M.filter(d=>!auto&&!BOK.has(d)).length,giu:giu+V.length,err,G:M});segnaBo()}}
+  // il pezzo di oggi che manca: sul telefono si aggiunge ai giorni da chiedere
+  if(!RQS){const da=Math.max(t,view.left||0),buco=!RP.on&&G.at(-1)===t&&minId!==null&&!exhausted&&cover-da>5*MIN&&now()-36e5>da,chiedi=buco&&!wide.matches&&!BOK.has(t);if(chiedi)M.push(t);BST.oggi=buco&&!chiedi?cover:0;
+    Object.assign(BST,{manca:M.filter(d=>!auto&&!BOK.has(d)||d===t).length,giu:giu+V.length,err,G:M});segnaBo()}}
 const giorniBo=(A,i0,i1,tf)=>{const G=[],z0=Math.floor((Math.min(Core.next(A[i1][0],tf),ora())-1)/864e5)*864e5;for(let i=i0;i<=i1;i++){const d=Math.floor(A[i][0]/864e5)*864e5;if(G.at(-1)!==d)G.push(d)}if(G.at(-1)!==z0)G.push(z0);return G};
 // quelle da disegnare: per i giorni in archivio vale l'archivio, per le ultime ore quello che si è visto dal vivo
 function bolleV(A,i0,i1,tf,muto){const G=giorniBo(A,i0,i1,tf);if(!muto)chiediBo(G);const L=[],ok=new Set();for(const d of G){const D=ARB.get(d)?.D;if(D?.length){L.push(D);ok.add(d)}}const a=Core.lowerO(GRB,A[i0][0]);L.push(ok.size?GRB.slice(a).filter(b=>b.id!=='binance'||!ok.has(Math.floor(b.t/864e5)*864e5)):GRB.slice(a));
@@ -45,7 +48,7 @@ function bolleD(g,{Y,A,i0,i1,cw,pw,bot,tf}){if(tf>240)return;const L=bolleV(A,i0
     g.beginPath();g.arc(x,y,z,0,7);g.fillStyle=`rgba(${b.sell?C.sellFA:C.buyFA},.88)`;g.fill();g.strokeStyle='#fff';g.stroke();if(z>=9.5){g.fillStyle='#fff';g.font=`600 ${z>12?11:10}px ${F}`;g.fillText(vol(b.q),x,y+.5)}}}
 
 /* ---- i tasti: su Candele e su Ordini, anche a schermo intero ---- */
-function segnaBo(){if(RQS)return;const on=haI('gr'),m=BST.manca,t=!on||S.gtf>240||S.view!=='gr'?'':m?`Carica le bolle di ${m===1?'un giorno':m+' giorni'}, circa ${m*PESO} MB`:BST.giu?`Carico le bolle: ${BST.giu===1?'ultimo giorno':'ancora '+BST.giu+' giorni'}…`:BST.err?'L\'archivio di Binance non risponde, riprovo':'';
+function segnaBo(){if(RQS)return;const on=haI('gr'),m=BST.manca,t=!on||S.gtf>240||S.view!=='gr'?'':m?`Carica le bolle di ${m===1?'un giorno':m+' giorni'}, circa ${m*PESO} MB`:BST.giu?`Carico le bolle: ${BST.giu===1?'ultimo giorno':'ancora '+BST.giu+' giorni'}…`:BST.err?'L\'archivio di Binance non risponde, riprovo':BST.oggi?`Carico le bolle di oggi, per ora dalle ${hm(BST.oggi)}`:'';
   $('bo').setAttribute('aria-pressed',on);$('boq').hidden=!on;put3($('boq'),BNOTE[S.bq]);$('boq').setAttribute('aria-label',`Bolle ${BNOTE[S.bq]}, da ${BLV[S.bq][1]} once: cambia misura`);$('boc').hidden=!t;put3($('boc'),t);$('boc').disabled=!m;
   $('hbo').setAttribute('aria-pressed',!!S.hB);$('hbq').hidden=!S.hB;put3($('hbq'),BNOTE[S.hbq]);$('hB').checked=!!S.hB;put3($('ingr'),`Da ${BLV[S.bq][1]} once`);put3($('ingc'),t);$('ingc').hidden=!t;$('ingc').disabled=!m;for(const b of $('inbq').children)b.setAttribute('aria-pressed',+b.dataset.v===S.bq)}
 $('bo').onclick=()=>{mettiI('gr',!haI('gr'));fattoI()};$('boq').onclick=()=>{S.bq=(S.bq+1)%3;save();segnaBo();sporcaR();dirty=true;sveglia()};

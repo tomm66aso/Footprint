@@ -119,7 +119,7 @@ async function klines(){
 
 /* scambi passati: prima i buchi, poi indietro fino alla candela più a sinistra che stai guardando */
 let btBusy=false,busy=false,nextAt=0,sent=0,fails=0;
-const vuole=(v,w,l,p=S)=>v==='gr'?vuoleB(p):v!=='fp'&&v!=='hm'?Infinity:v==='hm'?now()-Math.min(4*36e5,Math.max(36e5,hoff+S.hw*MIN)):w>=26&&l?l:Infinity;
+const vuole=(v,w,l,p=S)=>v==='gr'?vuoleB(p,l):v!=='fp'&&v!=='hm'?Infinity:v==='hm'?now()-Math.min(4*36e5,Math.max(36e5,hoff+S.hw*MIN)):w>=26&&l?l:Infinity;
 const wantFrom=()=>Math.min(domOn()?now()-3*MIN:Infinity,GK.includes(S.view)&&multi()?Math.min(vuole(S.view,S.colW,view.left),...altri().map(i=>vuole(S.ri.P[i].v,S.ri.P[i].colW,RI.T[i].view.left,S.ri.P[i]))):vuole(S.view,S.colW,view.left));
 async function pump(){
   if(btBusy||busy||now()<nextAt||now()<pausedTill||minId===null||hist==='err')return;
