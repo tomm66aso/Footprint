@@ -307,3 +307,16 @@ console.log('dieci anni ok')}
   assert.equal(x.n, 3399); v(x.londra.su, .369); v(x.londra.giu, .359); v(x.londra.due, .055); v(x.londra.no, .218); v(x.notte.stretta.p, .93); v(x.notte.larga.p, .597);
   v(x.ore[15], .39); v(x.ore[16], .372); v(x.est[15] + x.est[16] + x.est[17], .266); assert.deepEqual([x.mesi[0].su, x.mesi[0].n], [10, 13]); v(x.mesi[0].m, .0307, 1e-4);
   assert.equal(Core.riassunto([]).n, 0); console.log('abitudini ok'); }
+// indicatori: libro vicino al prezzo, archivio di Binance, assorbimento e delta cumulativo
+{ const hc = 400, v = new Uint16Array(2 * hc + 1), c = { p: 3650.04, c0: 36500, v }; v[hc] = 999; v[hc - 1] = 30; v[hc - 73] = 20; v[hc - 74] = 500; v[hc + 5] = 70; v[hc + 74] = 500;
+  assert.deepEqual(Core.vicino(c, hc, .002), [5, 7]);   // la riga del prezzo e quelle oltre 7.3 $ restano fuori
+  const x = 'timestamp,percentage,depth,notional\n2026-12-22 00:00:02,-1.00,9,1\n2026-12-22 00:00:02,-0.20,100.5,1\n2026-12-22 00:00:02,0.20,80,1\n2026-12-22 00:00:30,-0.20,99.5,1\n2026-12-22 00:00:30,0.20,120,1\n2026-12-22 23:59:30,-0.20,7,1\n2026-12-22 23:59:30,0.20,8,1\n', L = Core.libroG(x);
+  assert.deepEqual([L[0], L[1], L[2], L[2878], L[2879]], [100, 100, 0, 7, 8]);
+  // candele con delta 10 e movimento 2; poi una spinta di 40 con il prezzo fermo, una di 40 che muove il prezzo, una di vendite assorbite
+  const A = []; for (let i = 0; i < 60; i++) A.push([i * 9e5, 100, 103, 99, i % 2 ? 102 : 98, 100, i % 2 ? 55 : 45]);
+  const T = Core.solito(A, 60, 40), k = (o, c, b) => [0, o, 0, 0, c, 100, b]; assert.deepEqual([T.d, T.r, T.n], [10, 2, 40]);
+  assert.deepEqual([Core.fermata(k(100, 100.2, 70), T), Core.fermata(k(100, 101, 70), T), Core.fermata(k(100, 99, 70), T), Core.fermata(k(100, 100, 30), T), Core.fermata(k(100, 100, 64), T)], [1, 0, 1, -1, 0]);
+  assert.equal(Core.solito(A, 10, 40), null); assert.equal(Core.fermata([0, 1, 1, 1, 1, 9, 9, 1], T), 0);
+  const D = 96 * 9e5, C = []; for (let i = 0; i < 200; i++) C.push([i * 9e5, 1, 1, 1, 1, 10, 6]);   // +2 a candela, riparte a mezzanotte
+  const g = t => Math.floor(t / D) * D, P = Core.cumula(C, 90, 199, g, s => s + D); assert.deepEqual([P[0], P[5], P[6], P[7], P[109]], [[182, false], [192, false], [2, true], [4, false], [16, false]]);
+  C[100][7] = 1; assert.equal(Core.cumula(C, 90, 110, g, s => s + D)[10], null); console.log('indicatori ok'); }

@@ -161,6 +161,18 @@ const Core=(()=>{
   function blend(L,n){const c0=L[0].c0,s=new Float64Array(n);for(const c of L){const d=c0-c.c0;for(let i=0;i<n;i++){const j=i+d;if(j>=0&&j<n)s[i]+=c.v[j]}}
     return{t:L.at(-1).t,d:L.reduce((a,c)=>a+c.d,0),c0,p:L.at(-1).p,n:L.at(-1).n,v:Uint16Array.from(s,x=>Math.round(x/L.length))}}
 
+  /* ---- indicatori del grafico a candele: dal libro ordini e dagli scambi ---- */
+  // once in attesa sotto e sopra il prezzo entro una frazione del prezzo, da una lettura del libro (righe da 0.1 $, hc per lato). La riga del prezzo resta fuori: lì i due lati si mescolano
+  function vicino(c,hc,f){const k=Math.floor(c.p*10+1e-6)-c.c0+hc,n=Math.round(c.p*f*10);let b=0,a=0;for(let i=Math.max(0,k-n);i<k;i++)b+=c.v[i]||0;for(let i=Math.min(2*hc,k+n);i>k;i--)a+=c.v[i]||0;return[b/10,a/10]}
+  // un giorno dell'archivio pubblico di Binance, una foto ogni 30 secondi: per ogni minuto le once in acquisto e in vendita entro lo 0.2% dal prezzo
+  function libroG(x){const S=new Float32Array(2880),n=new Uint8Array(2880);for(const m of x.matchAll(/ (\d\d):(\d\d):\d\d,(-?)0?\.20?,([\d.]+)/g)){const i=(+m[1]*60+ +m[2])*2+(m[3]?0:1);S[i]+=+m[4];n[i]++}for(let i=0;i<2880;i++)if(n[i])S[i]/=n[i];return S}
+  // delta e movimento tipici: le mediane delle n candele prima di i. null se sono troppo poche o se non hanno il delta
+  function solito(A,i,n){const d=[],r=[];for(let j=i-1;j>=0&&d.length<n;j--){const k=A[j];if(k[7])break;if(k[5]>0){d.push(Math.abs(2*k[6]-k[5]));r.push(Math.abs(k[4]-k[1]))}}return d.length<Math.min(20,n)?null:{d:median(d),r:median(r),n:d.length}}
+  // 1: tanti acquisti e il prezzo non sale, -1: tante vendite e non scende. Tanti vuol dire z volte il solito, fermo vuol dire entro f del movimento solito
+  function fermata(k,T,z=3,f=.15){if(!T||k[7]||!(T.d>0&&T.r>0))return 0;const d=2*k[6]-k[5],s=Math.sign(d);return Math.abs(d)>=z*T.d&&s*(k[4]-k[1])<=f*T.r?s:0}
+  // delta cumulativo delle candele da i0 a i1. inizio(t): quando comincia il periodo di t, dopo(s): quando comincia il successivo. Ogni voce è [somma, riparte qui]
+  function cumula(A,i0,i1,inizio,dopo){const O=[];if(!A[i0])return O;let s=inizio(A[i0][0]),e=dopo(s),c=0,q=true;for(let j=Math.min(i0,lowerT(A,s));j<=i1;j++){const k=A[j];if(k[0]>=e){s=inizio(k[0]);e=dopo(s);c=0;q=true}if(k[7]){if(j>=i0)O.push(null);continue}c+=2*k[6]-k[5];if(j>=i0)O.push([c,q]);q=false}return O}
+
   // tre o più imbalance dello stesso lato su righe consecutive
   function stacks(rows,min=3){const I=imbalances(rows),K=[...rows.keys()].sort((a,b)=>a-b),out=[];
     for(const[f,side]of[[2,1],[1,-1]]){let a=null,z=null;const end=()=>{if(a!==null&&z-a+1>=min)out.push({side,lo:a,hi:z+1});a=null};
@@ -497,6 +509,6 @@ const Core=(()=>{
     let er=0;for(const q of Q){const c=stima(q);if(!c)return null;er+=q.yy;for(let i=0;i<k;i++){er-=2*c[i]*q.v[i];for(let j=0;j<k;j++)er+=c[i]*c[j]*q.M[i][j]}}
     return{b,r2:1-er/yy,n:G.length}}
   const correla=L=>{const n=L.length;if(n<20)return null;let a=0,b=0;for(const[x,y]of L){a+=x;b+=y}a/=n;b/=n;let p=0,q=0,r=0;for(const[x,y]of L){p+=(x-a)*(y-b);q+=(x-a)**2;r+=(y-b)**2}return q&&r?p/Math.sqrt(q*r):null};
-  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,profileD,candele,abitudini,riassunto,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
+  return{vicino,libroG,solito,fermata,cumula,legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,profileD,candele,abitudini,riassunto,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
 })();
 /*CORE-END*/

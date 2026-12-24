@@ -49,7 +49,7 @@ function targhe(g){const q=PB.q,{pw,ph}=view,bot=TOP+ph;if(!q)return;const x0=Xt
 /* tasto sul grafico ed elenco nella colonna */
 $('pm').onclick=()=>{S.gP=!S.gP;save();segnaP();if(off<0)off=0;PB.casa=0;clampOff();bar2()};
 $('ph').onclick=()=>{S.gPh=S.gPh?0:1;save();mappa();segnaP();overlay();dirty=true};
-function segnaP(){const q=PB.q,b=$('ph');$('pm').setAttribute('aria-pressed',!!S.gP);$('cGP').checked=!!S.gP;$('pbs').hidden=!S.gP;b.hidden=!S.gP||!q?.st||q.t>=Core.at(q.d,1050)-15*MIN;if(!b.hidden)put3(b,`entro le ${hm(q.z)}`)}
+function segnaP(){const q=PB.q,b=$('ph');$('pm').setAttribute('aria-pressed',!!S.gP);$('cGP').checked=!!S.gP;$('pbs').hidden=!S.gP;b.hidden=!S.gP||!q?.st||q.t>=Core.at(q.d,1050)-15*MIN;if(!b.hidden)put3(b,`<i>entro le&nbsp;</i>${hm(q.z)}`)}
 function elencoP(){segnaP();if(!S.gP)return;const q=PB.q;put3($('pbh'),q?.st?`Probabilità entro ${oraZ()}`:'Probabilità');
   if(!q?.st){put3($('pbl'),'');put3($('pbp'),q?.no||'Un momento.');return}
   const R=[...tuttiM(),{ora:1,p:q.p}].sort((a,b)=>b.p-a.p);

@@ -96,7 +96,7 @@
     <canvas id="hv" class="hm" tabindex="0" role="img" aria-label="Heatmap degli ordini in attesa nel tempo. Frecce per scorrere, Fine per tornare a ora."></canvas>
     <canvas id="cv" class="gr fp" tabindex="0" role="img" aria-label="Grafico del prezzo. Frecce per scorrere, più e meno per lo zoom, Fine per tornare a ora."></canvas>
     <canvas id="ov" class="gr fp hm" aria-hidden="true"></canvas>
-    <div id="pmb" class="gr"><div role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div><div role="group" aria-label="Volume profile"><button id="vs" aria-pressed="false" title="Volume profile">VP</button><button id="vsm" hidden title="Sessione, giorno o settimana"></button></div></div>
+    <div id="pmb" class="gr"><div><button type="button" id="inb" aria-expanded="false" aria-controls="ind" aria-haspopup="dialog"><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1 10l4-5 4 3 7-7M1 13.200h16"/></svg>Indicatori</button></div><div role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div><div role="group" aria-label="Volume profile"><button id="vs" aria-pressed="false" title="Volume profile">VP</button><button id="vsm" hidden title="Sessione, giorno o settimana"></button></div></div>
     <button class="btn gr fp" id="au" hidden aria-label="Torna alla scala dei prezzi automatica">Auto</button>
     <div id="dh" class="gr fp" role="status" hidden></div>
     <div id="sty" class="gr fp" role="group" aria-label="Modifica il disegno" hidden></div>
@@ -133,13 +133,6 @@
   <section class="gr fp live"><h3>Livelli di oggi</h3><dl id="lad" class="tri"></dl><p id="ladp">Compaiono appena arriva lo storico.</p></section>
   <section class="fp"><h3>Rotture di oggi</h3><ul id="ev" class="el"><li class="solo">Ancora nessuna.</li></ul></section>
 
-  <section class="gr"><h3>Cosa mostrare</h3>
-    <label class="chk"><input type="checkbox" id="cGP">Mappa delle probabilità</label>
-    <label class="chk"><input type="checkbox" id="cGA">Range asiatico di ogni giorno</label>
-    <label class="chk"><input type="checkbox" id="cGL">Massimo e minimo di ieri</label>
-    <label class="chk"><input type="checkbox" id="cGV">Volume</label>
-    <label class="chk"><input type="checkbox" id="cGD">Delta di ogni candela</label>
-    <label class="chk"><input type="checkbox" id="cGW">Candele a mercato chiuso</label></section>
   <section class="hm"><h3>Cosa mostrare</h3>
     <label class="chk"><input type="checkbox" id="hB">Volumi scambiati</label>
     <label class="chk"><input type="checkbox" id="hZ">Zone di imbalance</label>
@@ -231,6 +224,40 @@
   <section><h3>Quanti grafici insieme</h3><div class="seg largo" id="dsq" role="group" aria-label="Quanti grafici"></div><label class="chk" id="dscl"><input type="checkbox" id="dsc">Cursore insieme su tutti i riquadri</label></section>
   <section><h3>Pronte</h3><ul class="dis" id="dsp"></ul></section>
   <section><h3>Le tue</h3><ul class="dis" id="dst"></ul><form id="dsf" class="row"><label>Salva quella che vedi adesso<input maxlength="30" autocomplete="off" placeholder="Per esempio: apertura di Londra"></label><button class="btn pieno">Salva</button></form></section>
+</dialog>
+
+<dialog id="ind" aria-labelledby="indh">
+  <div class="dhd"><h2 id="indh">Indicatori <span id="inq"></span></h2><button type="button" class="btn" id="inx">Chiudi</button></div>
+  <div id="ing" role="group" aria-label="Gruppi pronti e tuoi"></div>
+  <section><h3>Dagli ordini in attesa</h3>
+    <label class="ii"><span><b>Muri</b><em id="inmu"></em><small>Ordini grossi fermi da almeno un minuto, con le once. Rosso chi vende, blu chi compra.</small></span><input type="checkbox" role="switch" data-i="mu"></label>
+    <label class="ii"><span><b>Mangiati o ritirati</b><em id="insp"></em><small>Che fine ha fatto ogni muro. Quadrato: mangiato dagli scambi. Croce: ritirato.</small></span><input type="checkbox" role="switch" data-i="sp"></label>
+    <label class="ii"><span><b>Strada libera</b><em id="inst"></em><small>Quante once bisogna mangiare per spostare il prezzo di 5 $, in su e in giù.</small></span><input type="checkbox" role="switch" data-i="st"></label>
+    <label class="ii"><span><b>Sbilanciamento</b><small>Vicino al prezzo aspettano più acquisti (blu) o più vendite (rosso)? Anche nel passato.</small></span><input type="checkbox" role="switch" data-i="sb"></label>
+    <label class="ii"><span><b>Suono sui muri mangiati</b><small>Suona mentre la pagina è aperta, anche in un'altra scheda.</small></span><input type="checkbox" role="switch" id="cSM"></label>
+  </section>
+  <section><h3>Dagli scambi</h3>
+    <label class="ii"><span><b>Assorbimento</b><small>Una spinta almeno tripla del solito e il prezzo resta fermo. Trattino sopra: acquisti assorbiti. Sotto: vendite.</small></span><input type="checkbox" role="switch" data-i="as"></label>
+    <label class="ii"><span><b>Scambi grossi</b><em id="ingr"></em><small>I più grossi visti a pagina aperta, nelle ultime 24 ore.</small></span><input type="checkbox" role="switch" data-i="gr"></label>
+    <label class="ii"><span><b>Delta cumulativo</b><small>Acquisti meno vendite a mercato, sommati da inizio notte.</small></span><input type="checkbox" role="switch" data-i="cd"></label>
+    <label class="ii"><span><b>Delta di ogni candela</b></span><input type="checkbox" role="switch" id="cGD"></label>
+    <label class="ii"><span><b>Volume</b></span><input type="checkbox" role="switch" id="cGV"></label>
+  </section>
+  <section><h3>Prezzo e livelli</h3>
+    <label class="ii"><span><b>Mappa delle probabilità</b></span><input type="checkbox" role="switch" id="cGP"></label>
+    <label class="ii"><span><b>Volume profile</b></span><input type="checkbox" role="switch" id="cGS"></label>
+    <label class="ii"><span><b>Range asiatico di ogni giorno</b></span><input type="checkbox" role="switch" id="cGA"></label>
+    <label class="ii"><span><b>Massimo e minimo di ieri</b></span><input type="checkbox" role="switch" id="cGL"></label>
+    <label class="ii"><span><b>Candele a mercato chiuso</b></span><input type="checkbox" role="switch" id="cGW"></label>
+  </section>
+  <section><h3>Salva questo gruppo</h3><form id="inf" class="row"><label class="vh" for="infn">Nome del gruppo</label><input id="infn" maxlength="24" autocomplete="off" placeholder="Per esempio: apertura di Londra"><button class="btn pieno">Salva</button></form></section>
+  <section><details><summary>Come leggerli e cosa dicono le prove</summary>
+    <p><b>Leggono il presente, non prevedono.</b> Prova su circa 80 giorni del 2026, dati di Binance. Nei momenti in cui il libro era più sbilanciato, verso gli acquisti o verso le vendite, dopo 15 minuti il prezzo era salito nel 51% dei casi: come una moneta. Dopo 777 assorbimenti è tornato indietro nel 44% dei casi.</p>
+    <p><b>Muro:</b> almeno 6 volte la riga tipica di quell'exchange, minimo 20 once. Chi lo ha messo può toglierlo in ogni momento.</p>
+    <p><b>Strada libera:</b> conta solo gli ordini visibili adesso. Altri possono arrivare mentre il prezzo si muove.</p>
+    <p><b>Sbilanciamento:</b> acquisti e vendite in attesa entro lo 0.2% dal prezzo. Fino a ieri viene dall'archivio di Binance, oggi dai tre exchange e solo da quando la pagina è aperta.</p>
+    <p><b>Assorbimento:</b> il solito si misura sulle candele degli ultimi cinque giorni. Il segno compare a candela chiusa e poi non cambia.</p>
+    <p>Gli ordini sono quelli dei perpetual su Binance, Bybit e OKX, non del COMEX né del tuo broker.</p></details></section>
 </dialog>
 
 <dialog id="ini" aria-labelledby="inih">

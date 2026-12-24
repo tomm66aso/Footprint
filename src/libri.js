@@ -49,11 +49,11 @@ function sample(){
     for(const[s,M]of[['b',b.bid],['a',b.ask]])for(const[p,q]of M){if(Math.abs(p-mid)>42)continue;
       const k=Core.row(p),T=top[s].get(k);nat[s].set(k,(nat[s].get(k)||0)+q);if(!T||q>T[0])top[s].set(k,[q,p]);const y=r10(p-b.sh);b.R.set(y,(b.R.get(y)||0)+q)}
     for(const[y,q]of b.R)add(y,q);n++;b.tot=[...nat.a.values(),...nat.b.values()].reduce((a,c)=>a+c,0);
-    for(const e of Core.walls(b.W,nat,mid,t))gone.push({...e,n:b.n,p:(e.px??(e.k+.5)/2)-b.sh});
+    for(const e of Core.walls(b.W,nat,mid,t)){const x={...e,n:b.n,p:(e.px??(e.k+.5)/2)-b.sh};gone.push(x);mangiato(x)}
     for(const w of b.W.values()){const T=top[w.s].get(w.k);if(T)w.px=T[1]}}
   if(n){const c={t,d:2000,c0,v:Uint16Array.from(f,x=>Math.min(65535,Math.round(x*10))),p:last,n};
     const u=Math.floor(t/10000);if(acc10.length&&Math.floor(acc10[0].t/10000)!==u){Hs.push(Core.blend(acc10,HN));acc10=[];if(Hs.length>8700)Hs.shift()}
-    acc10.push(c);H.push(c);while(H.length&&H[0].t<t-36e5)H.shift();if(gone.length>400)gone.shift()}
+    acc10.push(c);H.push(c);contaL(c);while(H.length&&H[0].t<t-36e5)H.shift();if(gone.length>400)gone.shift()}
   dirty=true}
 
 /* ---- memoria: le letture restano nel browser per 24 ore, a pezzi di 10 minuti ---- */
@@ -64,7 +64,7 @@ async function recall(){const d=await dbp;if(!d){mem='no';return}
   try{const st=d.transaction('libri').objectStore('libri'),ask=q=>new Promise((ok,no)=>{q.onsuccess=()=>ok(q.result);q.onerror=no});
     const L=await ask(st.getAll(IDBKeyRange.lowerBound(now()-24*36e5))),G=await ask(st.get(-1)),old=[];
     for(const k of L)if(k.hn===HN)for(let i=0;i<k.t.length;i++)old.push({t:k.t[i],d:k.d[i],p:k.p[i],c0:k.c0[i],v:k.v.slice(i*HN,(i+1)*HN)});
-    const t0=Hs.length?Hs[0].t:Infinity;Hs.unshift(...old.filter(c=>c.t<t0));if(G)gone.unshift(...G.filter(e=>e.t>now()-24*36e5));mem='ok'}
+    const t0=Hs.length?Hs[0].t:Infinity,V=old.filter(c=>c.t<t0);Hs.unshift(...V);V.forEach(contaL);if(G)gone.unshift(...G.filter(e=>e.t>now()-24*36e5));mem='ok'}
   catch{mem='no'}
   dirty=true}
 async function store(){if(mem!=='ok'||!Hs.length)return;const d=await dbp,t=now();

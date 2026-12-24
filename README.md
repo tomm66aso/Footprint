@@ -23,6 +23,7 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `dom.js` | DOM: ordini in attesa e scambi, riga per riga |
 | `schermo.js`, `foto.js` | schermo intero con i comandi che si nascondono, foto del grafico |
 | `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
+| `indicatori.js` | indicatori dagli ordini e dagli scambi sulle candele, pannello con interruttori e gruppi, archivio del libro di Binance |
 | `disposizioni.js` | grafici affiancati: riquadri, cursore insieme, disposizioni salvate |
 | `inizio.js` | le due domande della prima volta |
 | `statistiche.js` | la sezione Statistiche: sei misure contate nel browser |
@@ -78,6 +79,8 @@ Prove: `node tests/core.test.js src/core.js`, `node tests/domanda.test.js` e `no
 - **Verso della giornata**: alle 11:00, se il prezzo è nel terzo alto o basso del range dalle 23:00, si misura quanto continua fino alle 17:30. 2012-2025: 2.443 giorni, giusto il 51%, in media +4.8% del range tipico (±2.0).
 - **Numeri tondi**: avviso se lo stop è fino a 3 $ oltre un multiplo di 50, o 1 $ oltre un multiplo di 10.
 
+
+
 ## Grafico (`#grafico`)
 
 - Candele M1, M3, M5, M15, M30, H1, H4, giorno e settimana di `XAUUSDT` su Binance, dall'11 dicembre 2025, con volume e delta. **Prima di quella data** le candele vengono dallo storico: da M15 in su dal maggio 2012, M1, M3 e M5 dal gennaio 2021. Arrivano scorrendo indietro, oppure con **Vai a un giorno** sotto il grafico. Lì il volume è il numero di variazioni di prezzo, con una scala sua, e il delta non c'è. H4, giorno e settimana partono dalle 23:00 italiane. Il weekend è nascosto, si può mostrare.
@@ -99,8 +102,22 @@ Prove: `node tests/core.test.js src/core.js`, `node tests/domanda.test.js` e `no
 - **Replay** e **Vai a un giorno** valgono per tutti i riquadri a candele, sullo stesso momento. Footprint e ordini durante il replay si fermano: mostrerebbero il futuro.
 - Come funziona: il riquadro attivo usa gli elementi di sempre (`#wrap` si sposta nella sua cella). Gli altri hanno due tele loro e si disegnano prestando le variabili del grafico (`conR` in `disposizioni.js`), non più di quattro volte al secondo. Mentre succede `RQS` è diverso da zero e nessuno tocca la pagina.
 
+### Indicatori sulle candele
+
+Il tasto **Indicatori** apre un pannello con un interruttore per ogni cosa che si vede sulle candele. Gli indicatori del libro e degli scambi valgono per il singolo riquadro (`S.gI`, sigle separate da spazi), i gruppi salvati stanno in `S.gG`.
+
+- **Muri**: gli stessi della scheda Ordini, fermi da almeno un minuto. Quelli dello stesso lato a meno di 60 centesimi, su exchange diversi, diventano uno.
+- **Mangiati o ritirati**: fine dei muri visti nelle ultime 24 ore a pagina aperta. Fino a H4.
+- **Strada libera**: once visibili nei 5 $ sopra e sotto il prezzo, sui tre libri. Non conta quelle che arrivano dopo.
+- **Sbilanciamento**: (acquisti − vendite) / totale in attesa entro lo 0.2% dal prezzo, media dei minuti della candela. Fino a ieri dall'archivio pubblico di Binance (`data.binance.vision`, `bookDepth`, circa mezzo megabyte al giorno, letto dal browser e tenuto in IndexedDB già ridotto a un valore al minuto), oggi dai tre exchange e solo a pagina aperta. L'archivio ha quella fascia dal 15 gennaio 2026. Fino a H4 e per tre settimane alla volta.
+- **Assorbimento**: delta di almeno tre volte il solito e prezzo che non si muove da quella parte per più del 15% del movimento solito. Il solito è la mediana delle candele degli ultimi cinque giorni (al massimo 480). Solo a candela chiusa, poi non cambia.
+- **Scambi grossi**: scambi singoli sopra il novantanovesimo percentile, visti a pagina aperta, tenuti 24 ore nel browser.
+- **Delta cumulativo**: riparte con l'inizio dell'Asia, su H4 ogni settimana, oltre non riparte.
+
+**Prova** su circa 80 giornate da gennaio a dicembre 2026, solo dati di Binance, una lettura ogni 5 minuti: nel decimo di momenti con il libro più sbilanciato verso gli acquisti il prezzo è salito nei 15 minuti dopo nel 51% dei casi, in quello verso le vendite nel 51%. Dopo 777 assorbimenti misurati su 15 minuti è tornato indietro nel 44% dei casi nei 15 successivi. Descrivono il presente, non prevedono: per questo non ci sono frecce. Non provati: gli effetti di pochi secondi, l'assorbimento vicino ai livelli, muri e strada libera.
+
 ### Mappa delle probabilità
-Il ventaglio sta solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità** (o da "Cosa mostrare"). Footprint e ordini non la mostrano.
+Il ventaglio sta solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità** (o da **Indicatori**). Footprint e ordini non la mostrano.
 - **Cosa dice**: la probabilità che il prezzo arrivi a un livello entro le 23:00 (o le 17:30). Vale per massimi e minimi di oggi, Asia, ieri e settimana scorsa, per le linee orizzontali e per i rettangoli. Su long e short dice chi viene toccato per primo, obiettivo o stop.
 - **Come lo calcola** (`core.js`, da `giornoP` a `provaP`): la giornata è divisa in 96 quarti d'ora. L'ampiezza che resta viene dal profilo tipico degli ultimi 40 giorni e da quanto si è mosso il prezzo nell'ultima ora, oggi e ieri. La distanza del livello in ampiezze dà una probabilità, corretta con una logistica su quello che è successo davvero.
 - **Non sa la direzione** e non sa dei dati USA in arrivo.

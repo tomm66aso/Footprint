@@ -4,7 +4,7 @@ $('oRR').value=S.rr;$('oX').value=S.exit;$('oC').value=S.cost;
 for(const i of['aS','aE','lE','thr'])$(i).value=S[i];$('sTf').value=S.sTf;$('stp').value=S.stp;
 for(const[i,k]of[['cLv','lv'],['cCv','cv'],['cLq','lq'],['cNm','num'],['cVp','vp'],['cAb','ab'],['hB','hB'],['hZ','hZ'],['hW','hW'],['cGA','gA'],['cGL','gL'],['cGV','gV'],['cGD','gD'],['cGW','gW'],['cGP','gP']]){$(i).checked=S[k];$(i).onchange=e=>{S[k]=e.target.checked;save();dirty=true}}
 if(![1,3,5,15,30,60].includes(S.tf))S.tf=5;if(!TFN[S.gtf])S.gtf=15;
-elencoDis();costruisci();mark();mark2();mark3();offText();occhio();monta();vaiV(DAHASH(location.hash)||(HASH[S.view]?S.view:'db'));
+elencoDis();costruisci();$('cGS').checked=!!S.gS;mark();mark2();mark3();offText();occhio();monta();vaiV(DAHASH(location.hash)||(HASH[S.view]?S.view:'db'));
 // i grafici non fanno partire da soli il caricamento dei caratteri: glielo si chiede
 Promise.all([400,500,600,700].map(w=>document.fonts?.load(`${w} 13px "Archivo Narrow"`))).catch(()=>{}).then(()=>{dirty=hfast=true;lento=0});
 let lp=0,pf=0,shown='';
@@ -28,4 +28,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;lent
 addEventListener('online',()=>{restart();for(const x of X)if(!x.ok)xOpen(x)});
 loadOg();setInterval(loadOg,36e5);klines().then(slow).then(oiNow);setInterval(()=>{if(hist==='ok'&&!document.hidden)annoApri()},2500);open();X.forEach(xOpen);setInterval(oiNow,15000);setInterval(slow,600000);
 new ResizeObserver(()=>equity()).observe($('eq'));
-window.__fp={RI,attiva,disponi,applica,CUR:()=>CUR,conR,off:()=>off,periodiV,profiloV,D5,A5,ST,abitudiniS,altreV,tradeT,csvT,tuttoT,MK,MKw,perche,legamiM,giornateM,NZ:()=>NZ,filo,situazione,livelliO,MA,cfg,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
+window.__fp={LB,AG,minL,sbil,strada,muriI,assorbI,solitoI,cumulaI,altezze,GRUPPI,mangiato,contaL,RI,attiva,disponi,applica,CUR:()=>CUR,conR,off:()=>off,periodiV,profiloV,D5,A5,ST,abitudiniS,altreV,tradeT,csvT,tuttoT,MK,MKw,perche,legamiM,giornateM,NZ:()=>NZ,filo,situazione,livelliO,MA,cfg,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
