@@ -1,4 +1,4 @@
-/* ---- un anno di candele da 5 minuti, tenuto su questo dispositivo: serve ai setup e alle statistiche ---- */
+/* ---- un anno di candele da 5 minuti, tenuto su questo dispositivo: serve a livelli, probabilità e statistiche ---- */
 const D5=Core.anno(STORIA,now()+30*864e5),A5={ok:false,vivo:false,busy:false,letto:false,p:0,err:0,wait:0,v:0,fino:0,cod:0},AK=-2,P5=3e5;
 const slot5=()=>Math.floor(now()/P5)*P5;
 async function prendi5(a){for(let k=0;;k++)try{return await get(`klines?symbol=${SYM}&interval=5m&startTime=${a}&limit=1500`)}

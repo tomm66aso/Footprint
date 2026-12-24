@@ -326,7 +326,7 @@ body.multi :is(#tip,#gtf,#tf,#hw,#hr,#src,.zoom,#pmb,.read,#hcsw,#hread){display
  body.multi:is([data-view=gr],[data-view=fp],[data-view=hm]){grid-template-columns:76px minmax(0,1fr)}body.multi.dom:is([data-view=gr],[data-view=fp],[data-view=hm]){grid-template-columns:76px minmax(0,1fr) 344px}
  body.multi:is([data-view=gr],[data-view=fp],[data-view=hm]) aside{display:none}body.multi:is([data-view=gr],[data-view=fp],[data-view=hm]) #stage{margin-bottom:14px}body.multi.usa #stage{margin-bottom:0}body.multi.usa #rb{margin-bottom:14px}
  #gri[data-n='3']>.rq:nth-of-type(1){grid-row:1/-1}#gri[data-n='3'] #dvy{left:calc((100% - 8px)*var(--fx) + 8px)}
- body.multi #sty{position:fixed;left:142px;bottom:26px;z-index:20;box-shadow:0 10px 30px rgb(0 0 0/.45)}.due1{display:none!important}
+ body.multi #sty{position:fixed;left:142px;bottom:26px;z-index:20;box-shadow:0 10px 30px rgb(0 0 0/.45)}body.multi.usa #sty{bottom:92px}body.full.multi #sty{left:72px}.due1{display:none!important}
 }
 @media(max-width:979px){
  body:not(.multi) #dsb,#dsn,body.multi :is(#dsb span,#ft){display:none!important}body.multi #dsb{width:42px;padding:0}body.multi .bar{justify-content:space-between}body.multi :is(#hgg,#hrp){flex:1}body.multi[data-view] #stage{height:calc(100dvh - 160px - env(safe-area-inset-bottom))}body.multi.usa[data-view] #stage{height:calc(100dvh - 236px - env(safe-area-inset-bottom))}body.multi.usa.rp[data-view] #stage{height:calc(100dvh - 338px - env(safe-area-inset-bottom))}body.multi.usa.pk[data-view] #stage{height:calc(100dvh - 342px - env(safe-area-inset-bottom))}

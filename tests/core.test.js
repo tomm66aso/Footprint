@@ -301,3 +301,9 @@ console.log('dieci anni ok')}
   const m = z('m1/2024-03.bin.gz'), q = z('oro-m15.bin.gz'), a = Date.UTC(2024, 2, 1), b = Date.UTC(2024, 3, 1), L = Core.group(Core.candele(m, a, b), 15), Q = Core.candele(q, a, b);
   assert.equal(m.w, 6e4); assert.equal(L.length, Q.length); assert.ok(L.every((k, i) => k[0] === Q[i][0] && [1, 2, 3, 4].every(j => Math.abs(k[j] - Q[i][j]) < .011)));
   assert.ok(Q.every(k => k[6] === k[5] / 2)); console.log('storico ok'); }
+// le abitudini dell'oro: stessi numeri del conto fatto a parte in Python sullo storico fino al 10 dicembre 2025
+{ const u = require('zlib').gunzipSync(fs.readFileSync(require('path').join(__dirname, '../storia/oro-m15.bin.gz'))), D = Core.leggiStoria(u.buffer.slice(u.byteOffset, u.byteOffset + u.length));
+  const x = Core.riassunto(Core.abitudini(D, { aS: 60, aE: 540, lE: 780 }, 0, Date.UTC(2025, 11, 10))), v = (a, b, t = .0011) => assert.ok(Math.abs(a - b) < t, a + ' ' + b);
+  assert.equal(x.n, 3399); v(x.londra.su, .369); v(x.londra.giu, .359); v(x.londra.due, .055); v(x.londra.no, .218); v(x.notte.stretta.p, .93); v(x.notte.larga.p, .597);
+  v(x.ore[15], .39); v(x.ore[16], .372); v(x.est[15] + x.est[16] + x.est[17], .266); assert.deepEqual([x.mesi[0].su, x.mesi[0].n], [10, 13]); v(x.mesi[0].m, .0307, 1e-4);
+  assert.equal(Core.riassunto([]).n, 0); console.log('abitudini ok'); }

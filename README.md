@@ -1,6 +1,6 @@
 # Oro dal vivo
 
-Piattaforma sull'oro in cinque sezioni: Oggi, Grafico (candele, footprint, ordini, DOM), Macro, Setup, Diario. È una pagina sola, senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget, Gate e CFTC. Solo tassi, calendario USA e titoli delle notizie passano da due piccole funzioni (`api/oggi.js`, `api/notizie.js`), perché quei siti non si leggono dal browser.
+Piattaforma sull'oro in quattro sezioni: Oggi, Grafico (candele, footprint, ordini, DOM, fino a quattro grafici insieme), Macro, Statistiche. È una pagina sola, senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget, Gate e CFTC. Solo tassi, calendario USA e titoli delle notizie passano da due piccole funzioni (`api/oggi.js`, `api/notizie.js`), perché quei siti non si leggono dal browser.
 
 ## Com'è fatto il codice
 
@@ -17,29 +17,30 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `macro.js`, `usa.js` | la sezione Macro; come ha reagito l'oro ai dati USA dal 2012 al 2025 e il dato di oggi in diretta |
 | `domanda.js`, `chiedi.js` | Chiedi allo storico: `domanda.js` legge la frase e trova i casi (calcoli puri, coperti dai test), `chiedi.js` è la schermata |
 | `mercati.js`, `notizie.js` | gli altri mercati e quanto spiegano dell'oro; titoli e dollari mossi dopo ognuno |
-| `riquadri.js` | i riquadri di Macro, Setup e Diario |
+| `riquadri.js` | i riquadri di Macro e di "Oggi in numeri" |
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
 | `mercato.js` | mercato aperto o chiuso, detto a parole (il calendario è in `core.js`) |
 | `dom.js` | DOM: ordini in attesa e scambi, riga per riga |
 | `schermo.js`, `foto.js` | schermo intero con i comandi che si nascondono, foto del grafico |
 | `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
-| `setup.js` | i setup scritti dall'utente, i casi passati, la prova dell'occhio |
-| `dieci.js` | candele M15 dal 2012 per provare i setup, verso della giornata, stop vicino ai numeri tondi |
+| `disposizioni.js` | grafici affiancati: riquadri, cursore insieme, disposizioni salvate |
+| `inizio.js` | le due domande della prima volta |
+| `statistiche.js` | la sezione Statistiche: sei misure contate nel browser |
+| `tuoi.js` | scarico dei dati salvati nel browser, anche quelli delle vecchie sezioni Setup e Diario |
+| `dieci.js` | candele M15 dal 2012, verso della giornata, stop vicino ai numeri tondi |
 | `storico.js` | le candele prima di Binance sul grafico e nel replay, "Vai a un giorno" |
 | `mappa.js` | mappa delle probabilità sul grafico a candele: ventaglio, targhe, elenco, verifica |
-| `momenti.js`, `tratti.js` | setup in corso, trade segnati, piano, limiti, la sezione Diario |
+| `comuni.js`, `tratti.js` | parole, numeri e pezzi di disegno usati in più sezioni |
 
 Prove: `node tests/core.test.js src/core.js`, `node tests/domanda.test.js` e `node tests/api.test.js`. Per vedere la pagina: `sh pagina.sh . index.html`.
 
 ## Oggi (`#oggi`)
 
-- **La frase**: dove sta il prezzo rispetto ad Asia e ieri, oppure il setup o il trade in corso. Sotto, quanto si è mosso finora contro una giornata tipica (mediana dei 20 giorni prima) e il dato USA che conta.
+- **La frase**: dove sta il prezzo rispetto ad Asia e ieri, e da quanto. Sotto, quanto si è mosso finora contro una giornata tipica (mediana dei 20 giorni prima) e il dato USA che conta.
 - **La giornata**: dalle 23:00 alle 23:00. A sinistra le candele M15, a destra quello che manca. Accanto ai livelli c'è la probabilità di arrivarci prima della chiusura, dallo stesso modello della mappa. La barra di un dato USA è larga quanto l'oro si muove di solito nei 15 minuti dopo.
-- **Il filo**: rotture, setup scattati, trade, dati e notizie al loro orario, con i dollari mossi dall'oro nei 15 minuti dopo. Se sono troppi restano i più importanti.
+- **Il filo**: rotture, dati e notizie al loro orario, con i dollari mossi dall'oro nei 15 minuti dopo. Se sono troppi restano i più importanti.
 - **Perché si muove**: il movimento dalle 23:00 diviso tra dollaro (euro/dollaro), tassi USA (ETF sui titoli a 20 anni), borse (S&P 500) e "solo oro". I pesi vengono da una regressione sui rendimenti a 15 minuti dell'ultimo mese; la quota spiegata è misurata su giornate lasciate fuori dal calcolo. Provato sul 2013-2022 con euro e yen: spiegano in media un quarto dei movimenti di giornata, dal 10% al 55% secondo l'anno. Quello che resta della mattina non dice niente sul pomeriggio: è una lettura, non un segnale.
-- **I tuoi setup**: a che punto sono e la media in R dal 2012. **Il prossimo dato**: da che parte è andato l'oro. Per quattro ore dopo un'uscita diventa **Il dato di oggi** e la segue in diretta.
-- **La fascia** compare solo quando c'è da decidere: setup scattato (a favore, contro, stop, lotti), trade aperto, trade da segnare a mano. La pagina non manda ordini. Stop e obiettivo si controllano sui minuti di Binance, anche dopo aver chiuso e riaperto la pagina. Se cadono nello stesso minuto vale lo stop.
-- **A favore e contro**: per ogni condizione misurabile si confrontano i casi dell'ultimo anno che erano come adesso con gli altri. Compare solo se i due gruppi hanno almeno 20 casi e la quota che arriva a 1R cambia di almeno 8 punti. Sentiment, fondi, dati USA e livelli sul percorso sono contesto, non misurato (pallino vuoto).
+- **Le altre volte**: la situazione di adesso (posizione rispetto all'Asia o alle 23:00, notte stretta o larga, ieri su o giù) cercata nel passato con gli stessi conti di Chiedi. Se con tutte le condizioni i casi sono meno di 60 se ne toglie una alla volta, partendo dall'ultima. **Il prossimo dato**: da che parte è andato l'oro. Per quattro ore dopo un'uscita diventa **Il dato di oggi** e la segue in diretta.
 
 ## Macro (`#macro`)
 
@@ -51,18 +52,12 @@ Prove: `node tests/core.test.js src/core.js`, `node tests/domanda.test.js` e `no
 - **Notizie**: titoli dai feed RSS di Investing.com Italia, filtrati per tema; se non rispondono, da Google News. Solo titolo, orario, testata e collegamento. Vanno bene per uso proprio: per vendere la piattaforma servono permessi.
 - **Chi è già dentro**: quota long dei conti su Binance e Bybit, dei conti grandi e dei fondi sul COMEX. Anche queste per uso proprio. **Fondi sul COMEX**: report CFTC `72hh-3qpy`, tre anni. **Tassi reali**: Treasury a 10 anni indicizzato all'inflazione. **Opzioni aperte**: Bybit `XAUT`.
 
-## Diario (`#diario`)
+## Statistiche (`#statistiche`)
 
-- Piano del giorno, limiti (trade al giorno, perdita massima in R, minuti prima dei dati USA: avvisano soltanto), regole rispettate, ultimi trade, dove e quando si guadagna, uscite alternative, nota, checklist. Tutto resta nel browser.
-
-## Setup (`#setup`)
-
-Tre facce: **Casi passati**, **Chiedi** (`#chiedi`) e **Oggi in numeri**.
-
-- Un setup è un livello (range asiatico, ieri, settimana scorsa, prima ora di Londra), un comportamento (falsa rottura, rottura, rottura e ritorno), un orario, una durata di candela, un obiettivo in R e un'uscita. Al massimo uno al giorno, il primo.
-- Ingresso alla chiusura della candela. Stop: estremo raggiunto (falsa rottura), altro lato della candela (rottura), estremo del ritorno. L'esito si misura su candele da 5 minuti; nello stesso intervallo vale lo stop. Spread e commissioni esclusi.
-- **Il tuo occhio**: i casi escono in ordine mescolato, senza data e con i prezzi in dollari dall'ingresso. Si confrontano quelli presi con tutti gli altri; da 20 presi e 20 lasciati compare anche il margine di errore.
-- **Cosa cambia il risultato**: sette condizioni note già all'ingresso. Sono tante prove sugli stessi dati: una differenza può uscire anche per caso.
+- **Le sei misure** si contano nel browser su tutte le giornate dal maggio 2012 a ieri: storico M15 fino al 10 dicembre 2025, poi l'anno di candele M5 di Binance (`abitudini` e `riassunto` in `core.js`). Una giornata va dalle 23:00 alle 23:00 e conta se ha almeno 20 ore di candele. Le ampiezze sono in parti di una giornata tipica, cioè la mediana dei 20 giorni prima.
+- **Londra rompe l'Asia** e **notte stretta**: orari delle Opzioni. Stretta sotto 0,7 volte la notte mediana dei 20 giorni prima, larga sopra 1,35. **Mesi**: chiusura su chiusura, il mese in corso non conta.
+- **Occupazione USA**: numeri fissi 2012-2025 da `storia/usa.py`, perché sopra e sotto le attese richiede il dato uscito e la previsione.
+- Il conto sul solo storico è verificato contro uno fatto a parte in Python: 3.399 giornate, stesse percentuali (`tests/core.test.js`).
 
 ### Chiedi allo storico
 - Si scrive una situazione a parole. Niente intelligenza artificiale: `Do.leggi` riconosce un elenco di modi di dire (giorni, orari, notte asiatica, massimi e minimi, giorni prima, quanto si è già mosso, dati USA) e mostra ogni condizione capita. Quello che non capisce lo scrive. Una frase negata non diventa il suo contrario: finisce tra le cose non capite.
@@ -79,9 +74,7 @@ Tre facce: **Casi passati**, **Chiedi** (`#chiedi`) e **Oggi in numeri**.
 ## Lo storico dal 2012
 
 `storia/oro-m15.bin.gz` (1,4 MB) contiene le candele M15 di XAUUSD dal 15 maggio 2012 all'11 dicembre 2025, `storia/m1/` quelle al minuto dal gennaio 2021, un file al mese (circa 110 kB). Fonti, licenze e controlli in `storia/LEGGIMI.md`: **la parte dopo marzo 2022 e tutti i minuti vanno chiariti con Dukascopy prima di vendere**. La pagina scarica solo quello che serve.
-- Ogni setup si prova su questi anni: casi, media in R con il costo di un trade riportato alla grandezza delle giornate di allora, risultato anno per anno. Il giudizio guarda il margine di errore al 95%: **regge** se sta tutto sopra zero, **perde** se sta tutto sotto, altrimenti **non guadagna**.
-- "Ultimo anno" e "2012 – 2025" cambiano i casi da sfogliare. Su questi anni non ci sono acquisti e vendite, quindi niente delta, e niente M5.
-- Lo stop può stare sulla candela oppure a una parte del range tipico di giornata (mediana dei 20 giorni prima).
+- Su questi anni non ci sono acquisti e vendite, quindi niente delta.
 - **Verso della giornata**: alle 11:00, se il prezzo è nel terzo alto o basso del range dalle 23:00, si misura quanto continua fino alle 17:30. 2012-2025: 2.443 giorni, giusto il 51%, in media +4.8% del range tipico (±2.0).
 - **Numeri tondi**: avviso se lo stop è fino a 3 $ oltre un multiplo di 50, o 1 $ oltre un multiplo di 10.
 
@@ -89,7 +82,7 @@ Tre facce: **Casi passati**, **Chiedi** (`#chiedi`) e **Oggi in numeri**.
 
 - Candele M1, M3, M5, M15, M30, H1, H4, giorno e settimana di `XAUUSDT` su Binance, dall'11 dicembre 2025, con volume e delta. **Prima di quella data** le candele vengono dallo storico: da M15 in su dal maggio 2012, M1, M3 e M5 dal gennaio 2021. Arrivano scorrendo indietro, oppure con **Vai a un giorno** sotto il grafico. Lì il volume è il numero di variazioni di prezzo, con una scala sua, e il delta non c'è. H4, giorno e settimana partono dalle 23:00 italiane. Il weekend è nascosto, si può mostrare.
 - **Vai a un giorno** su M1, M3 e M5 apre il replay alla fine di quel giorno, perché anni di minuti sarebbero troppi da caricare. Lo stesso succede passando a quelle durate mentre si guarda il passato.
-- **Replay**: si sceglie un giorno dal 2012 in poi, una candela o un giorno a caso. Il futuro sparisce e la candela in corso si ricostruisce minuto per minuto, su qualsiasi durata; prima del 2021 a quarti d'ora. I trade di prova usano lo stop iniziale come rischio; se stop e obiettivo cadono nello stesso minuto vale lo stop. I risultati si salvano in `footprint-oro-trade`.
+- **Replay**: si sceglie un giorno dal 2012 in poi, una candela o un giorno a caso. Il futuro sparisce e la candela in corso si ricostruisce minuto per minuto, su qualsiasi durata; prima del 2021 a quarti d'ora. I trade di prova usano lo stop iniziale come rischio; se stop e obiettivo cadono nello stesso minuto vale lo stop. I risultati si salvano in `footprint-oro-trade` e si scaricano dalle Opzioni.
 - **Assi**: si trascina la scala dei prezzi o la riga degli orari per stringerle e allargarle, due tocchi le rimettono a misura. Vale per candele, footprint e ordini. La rotella sopra un asse cambia solo quello.
 - **VP** (volume profile fisso, spento finché non si accende): solo sulle candele. Un profilo per sessione (Asia con l'orario delle Opzioni, Londra fino alle 9:30 di New York, New York fino alle 16:00 di New York), per giornata o per settimana; oltre H1 passa alla giornata, sul giornaliero alla settimana. Riga piena il POC, tratteggi l'area di valore al 70%, su righe da 1 $. Scambi veri dove il footprint li ha, candele al minuto nelle ultime 50 ore, prima candele M5 con il volume diviso tra minimo e massimo. Prima di dicembre 2025 conta le variazioni di prezzo invece delle once: minuti dal 2021, quarti d'ora prima. Nel replay usa solo quello che si era già scambiato.
 - **Disegni**: linee, canale, rettangolo, Fibonacci, testo, misura, long e short. Colore, spessore, tratto, testo, blocco, copia, avviso al tocco. Le ancore si agganciano a massimi e minimi entro 7 pixel. Sono gli stessi nel footprint.
@@ -98,6 +91,13 @@ Tre facce: **Casi passati**, **Chiedi** (`#chiedi`) e **Oggi in numeri**.
 - **Schermo intero**: vale per grafico, footprint e ordini. I comandi stanno sopra il grafico e spariscono dopo 2,6 secondi; tornano muovendo il mouse, toccando il grafico o con Tab. Restano finché c'è uno strumento attivo, un pannello aperto o un replay. La barra del replay compare solo se un replay è già partito.
 - **Foto**: il grafico ridisegnato almeno a densità doppia, senza selezioni, con titolo, data e fonte. Si condivide, si copia o si scarica (PNG). I lotti non compaiono, perché direbbero quanto si rischia. Se si guarda il passato la data è quella del bordo destro.
 - Sul passato, volume e delta di un rettangolo sono stimati dalle candele: il volume è distribuito sui prezzi toccati.
+
+### Più grafici insieme
+- Da uno a quattro riquadri sul computer, uno o due sul telefono. Ognuno ha tipo, durata, zoom, posizione, VP e probabilità suoi; disegni e livelli sono gli stessi ovunque. La mappa degli ordini sta in un riquadro solo.
+- **Cursore insieme**: la stessa ora e lo stesso prezzo segnati su tutti; nella testata di ogni riquadro massimo, minimo e chiusura di quella candela. Si spegne da Disposizioni.
+- **Disposizioni**: sette pronte più quelle salvate con un nome (al massimo 12). Le divisioni si trascinano, due tocchi le rimettono a metà.
+- **Replay** e **Vai a un giorno** valgono per tutti i riquadri a candele, sullo stesso momento. Footprint e ordini durante il replay si fermano: mostrerebbero il futuro.
+- Come funziona: il riquadro attivo usa gli elementi di sempre (`#wrap` si sposta nella sua cella). Gli altri hanno due tele loro e si disegnano prestando le variabili del grafico (`conR` in `disposizioni.js`), non più di quattro volte al secondo. Mentre succede `RQS` è diverso da zero e nessuno tocca la pagina.
 
 ### Mappa delle probabilità
 Il ventaglio sta solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità** (o da "Cosa mostrare"). Footprint e ordini non la mostrano.
@@ -139,7 +139,7 @@ La soglia del delta (5% del volume) è un punto di partenza non testato. L'etich
 - Orari del future sull'oro al COMEX: da domenica alle 18:00 a venerdì alle 17:00 di New York, con le due ore legali calcolate a parte. In Italia di solito riapre a mezzanotte tra domenica e lunedì, alle 23:00 nelle settimane in cui l'ora legale è diversa.
 - Chiuso a Natale, Capodanno e Venerdì Santo. Si ferma prima alle 13:45 la vigilia di Natale, alle 14:30 nelle feste USA di metà settimana, alle 13:00 se Juneteenth o il 4 luglio cadono di venerdì, alle 14:45 il giorno dopo il Ringraziamento. Le regole sono in `feste()` dentro `core.js`: vanno confrontate ogni anno con il calendario CME. Il broker può avere orari diversi.
 - Controllate sulle candele 2012-2022: nei giorni di chiusura intera non c'erano scambi, tranne tre ore il Venerdì Santo del 2015.
-- I festivi valgono come i weekend: candele nascoste, setup fermi, fuori dalle statistiche. "Ieri" è l'ultima giornata aperta. Nei giorni di chiusura anticipata la mappa delle probabilità arriva fino alla chiusura.
+- I festivi valgono come i weekend: candele nascoste, fuori dalle statistiche. "Ieri" è l'ultima giornata aperta. Nei giorni di chiusura anticipata la mappa delle probabilità arriva fino alla chiusura.
 
 ## Dati
 
@@ -192,6 +192,10 @@ Le soglie sono punti di partenza, non provati sullo storico. Aprendo `#controllo
 Candele da 5 minuti di Binance, che contengono già il volume comprato a mercato. Un trade al giorno per regola, entrata alla chiusura della candela del segnale, stop oltre il suo estremo opposto, obiettivo in multipli del rischio, uscita a orario, costo per trade impostabile. Se stop e obiettivo cadono negli stessi 5 minuti vale lo stop. La soglia del delta si sceglie sui primi due terzi del periodo e si controlla sull'ultimo terzo.
 
 Alcuni exchange bloccano certi paesi, tra cui gli Stati Uniti: da lì la pagina si apre, ma una parte dei dati manca.
+
+## Dati personali
+
+Tutto quello che si salva sta nel browser di chi usa la pagina (`localStorage`, chiavi che iniziano con `footprint-oro`). Da **Opzioni, I tuoi dati** si scarica: un file JSON con tutto, uno CSV con i trade. Le sezioni Setup e Diario sono state tolte il 24 dicembre 2026: i dati di chi le usava restano dove sono e si scaricano da lì. Non ci sono account.
 
 ## Pubblicazione
 
