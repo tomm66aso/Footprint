@@ -14,6 +14,8 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `footprint.js`, `ordini.js`, `candele.js`, `oggi.js` | i grafici |
 | `riquadri.js`, `dashboard.js` | i dati della dashboard e il modo di comporla |
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
+| `mercato.js` | mercato aperto o chiuso, detto a parole (il calendario è in `core.js`) |
+| `dom.js` | DOM: ordini in attesa e scambi, riga per riga |
 | `schermo.js`, `foto.js` | schermo intero con i comandi che si nascondono, foto del grafico |
 | `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
 | `setup.js` | i setup scritti dall'utente, i casi passati, la prova dell'occhio |
@@ -93,6 +95,19 @@ Solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità**
 - Prezzi spostati su quelli del proprio broker, inserendo il prezzo XAUUSD del momento.
 
 La soglia del delta (5% del volume) è un punto di partenza non testato. L'etichetta descrive cosa è successo, non è un segnale di ingresso.
+
+### DOM
+- Si accende con il tasto **DOM**: sul computer prende il posto della colonna dei numeri accanto a grafico, footprint e ordini; sul telefono si apre a tutta pagina dalla scheda Ordini. Nel replay del grafico non compare.
+- Somma gli stessi libri della scheda Ordini (Binance, Bybit, OKX), riportati sui prezzi di Binance, a righe da 0.1, 0.5 o 1 $. Si aggiorna 4 volte al secondo; Binance manda il libro ogni mezzo secondo.
+- Ai bordi il venduto e il comprato di 5 minuti, 15 minuti, 1 ora o 4 ore. I + e − sono la variazione su 10 secondi, solo con gli stessi exchange collegati.
+- Acceso, tiene collegati i libri anche fuori dalla scheda Ordini: la heatmap intanto raccoglie. Non manda ordini.
+
+## Mercato aperto e chiuso
+
+- Orari del future sull'oro al COMEX: da domenica alle 18:00 a venerdì alle 17:00 di New York, con le due ore legali calcolate a parte. In Italia di solito riapre a mezzanotte tra domenica e lunedì, alle 23:00 nelle settimane in cui l'ora legale è diversa.
+- Chiuso a Natale, Capodanno e Venerdì Santo. Si ferma prima alle 13:45 la vigilia di Natale, alle 14:30 nelle feste USA di metà settimana, alle 13:00 se Juneteenth o il 4 luglio cadono di venerdì, alle 14:45 il giorno dopo il Ringraziamento. Le regole sono in `feste()` dentro `core.js`: vanno confrontate ogni anno con il calendario CME. Il broker può avere orari diversi.
+- Controllate sulle candele 2012-2022: nei giorni di chiusura intera non c'erano scambi, tranne tre ore il Venerdì Santo del 2015.
+- I festivi valgono come i weekend: candele nascoste, setup fermi, fuori dalle statistiche. "Ieri" è l'ultima giornata aperta. Nei giorni di chiusura anticipata la mappa delle probabilità arriva fino alla chiusura.
 
 ## Dati
 

@@ -21,7 +21,7 @@ let pk='',ek='',SIG={k:'wait',h:'In attesa dei dati',p:'Il range asiatico compar
 function panel(s){
   let k='wait',h='',p='',b='';const R=s.hi!==null?`${px(s.lo)} – ${px(s.hi)}`:'';
   const e=s.events.at(-1);
-  if(s.phase==='weekend'){h='Mercato dell\'oro chiuso';p='Nel weekend il perpetual scambia lo stesso, ma senza il COMEX aperto non leggo rotture.'}
+  if(s.phase==='weekend'){h='Mercato dell\'oro chiuso';p=`${chiusoT()[1]} Il perpetual scambia lo stesso, ma senza il COMEX aperto non leggo rotture.`}
   else if(s.phase==='pre'){h='Prima dell\'Asia';p=`Il range asiatico parte alle ${S.aS}.`}
   else if(s.phase==='nodata'){h='Range asiatico non disponibile';p=hist==='err'?'Binance non manda lo storico a questa connessione. Prova da un\'altra rete o senza VPN.':'Aspetto lo storico di Binance.'}
   else if(s.phase==='asia'){h='Range asiatico in formazione';p=`Per ora ${R}. Si chiude alle ${S.aE}.`}
@@ -67,7 +67,7 @@ function dietroD(W,H=58){
 function ladder(s,l){const h=ladD(s,l);put3($('lad'),h);$('ladp').hidden=!!h}
 // max: quante righe ci stanno; si tengono le più vicine al prezzo
 function ladD(s,l,max){
-  const L=[];if(l.y)L.push([(l.y.fri?'Venerdì':'Ieri')+', massimo',l.y.hi],[(l.y.fri?'Venerdì':'Ieri')+', minimo',l.y.lo]);
+  const L=[];if(l.y)L.push([ieriN(l.y,1)+', massimo',l.y.hi],[ieriN(l.y,1)+', minimo',l.y.lo]);
   if(s.hi!==null&&s.phase!=='weekend')L.push(['Asia, massimo',s.hi],['Asia, minimo',s.lo]);if(l.poc!==null)L.push(['POC della notte',l.poc,1]);
   {const V=area();if(V)L.push(['Area di valore, alto',V.hi,1],['POC di oggi',V.poc,1],['Area di valore, basso',V.lo,1])}
   const any=L.length;if(max&&last!==null&&L.length>=max){L.sort((a,b)=>Math.abs(a[1]-last)-Math.abs(b[1]-last));L.length=Math.max(1,max-1)}if(any&&last!==null)L.push(['Prezzo adesso',last,2,1]);

@@ -5,13 +5,13 @@ const pcP=v=>v<.01?'<1%':v>.99?'>99%':Math.round(v*100)+'%';
 const liviP=(D,d)=>{const c=cfg(),L=[],s=Math.ceil((c.aE+60)/15),p=Core.giornata(D,Core.prima(d)),a=Core.fascia(D,Core.at(d,c.aS),Core.at(d,c.aE)),w=Core.livello(D,'sett',d,c);if(p)L.push([p.h,0],[p.l,0]);if(a)L.push([a.h,s],[a.l,s]);if(w)L.push([w.A.h,0],[w.A.l,0]);return L};
 // lo studio dura un attimo e si rifà una volta al giorno
 function studioM(){if(!A5.ok)return PB.Z;const k=[oggiG(),A5.v,S.aS,S.aE].join();if(k!==PB.k&&!PB.busy){PB.busy=true;setTimeout(()=>{try{PB.Z=Core.studioP(D5,oggiG(),liviP);PB.M.clear();PB.T.clear();PB.pr={};PB.gk=''}finally{PB.k=k;PB.busy=false;dirty=true}},40)}return PB.Z}
-function mappa(){const t=ora(),p=pz(),no=x=>PB.q={no:x};if(p===null)return no('Aspetto il prezzo.');if(Core.weekend(t))return no('Mercato chiuso.');annoCoda();
+function mappa(){const t=ora(),p=pz(),no=x=>PB.q={no:x};if(p===null)return no('Aspetto il prezzo.');const mk=Core.mercato(t);if(mk.chiuso)return no('Mercato chiuso.');annoCoda();
   const Z=studioM();if(!Z)return no(annoT()||'Calcolo le probabilità…');const d=Core.trade(t),k=[PB.k,d,Math.floor(t/MIN)].join();
   if(k!==PB.gk){PB.gk=k;const G=Z.G,j=G.findIndex(g=>g.d>=d),i=j<0?G.length:j,u=j<0?i:i-i%5;   // nel replay si impara solo da quello che c'era prima
     if(!PB.M.has(u))PB.M.set(u,Core.imparaP(Z,u));if(!PB.T.has(i))PB.T.set(i,j<0?Core.tipicoP(G,i):G[i].T);const y=G[i-1],T=PB.T.get(i),M=PB.M.get(u),g=Core.giornoP(D5,d,t);
     PB.g={M,g,y,T,no:!M||!T||!y?.T?'La mappa parte da fine febbraio 2026: prima c\'è troppa poca storia per imparare.':!y.ok?'Mancano dei dati di ieri: oggi niente probabilità.':g.s<8||g.s>=94?'Le probabilità ripartono all\'1:00.':''}}
   const b=PB.g;if(b.no)return no(b.no);const st=Core.statoP(b.M,b.g,b.y,b.T,b.y.T,t);if(!st)return no('Le probabilità ripartono all\'1:00.');
-  const z17=Core.at(d,1050),z=S.gPh&&t<z17-15*MIN?z17:Core.at(d,1380);return PB.q={t,p,d,z,st,L:livelliM(d,t,p)}}
+  const z17=Core.at(d,1050),fine=mk.presto?Math.min(mk.chiude,Core.at(d,1380)):Core.at(d,1380),z=S.gPh&&t<z17-15*MIN?z17:fine;if(t>z-15*MIN)return no('Il mercato sta per chiudere.');return PB.q={t,p,d,z,st,L:livelliM(d,t,p)}}
 // livelli noti a quell'ora; quelli allo stesso prezzo diventano uno solo
 function livelliM(d,t,p){const c=cfg(),o=Core.fascia(D5,Core.at(d,-60),RP.on?Math.floor(t/P5)*P5:t),y=Core.giornata(D5,Core.prima(d)),a=t>=Core.at(d,c.aE)?Core.fascia(D5,Core.at(d,c.aS),Core.at(d,c.aE)):null,w=Core.livello(D5,'sett',d,c)?.A,L=[];
   const add=(v,n,e)=>{const x=L.find(q=>q.e===e&&Math.abs(q.p-v)<.05);x?x.N.push(n):L.push({p:v,N:[n],e})};

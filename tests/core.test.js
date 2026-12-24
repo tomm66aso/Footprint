@@ -264,3 +264,22 @@ assert.equal(Core.evento(D,R,U(2020,4,12),cc).st,'senza');const q=Core.conto(X,2
 const d=U(2020,4,12),v0=Core.verso(D,d,Core.at(d,600),K),v1=Core.verso(D,d,Core.at(d,660),K),v2=Core.verso(D,d,Infinity,K);assert.equal(v0.st,'presto');assert.equal(v1.st,v2.st);assert.equal(v1.e,v2.e);assert.equal(v1.m,0);assert(v2.chiuso&&!v1.chiuso);
 assert.deepEqual([[3599.5,1],[3600,1],[3597,1],[3596.5,1],[3601,1],[3600.5,-1],[3604,-1],[3610.8,-1],[3609,-1],[3589.2,1]].map(([a,b])=>Core.tondo(a,b)),[3600,3600,3600,null,null,3600,null,3610,null,3590]);
 console.log('dieci anni ok')}
+// calendario del mercato vero
+{const Z=s=>Date.parse(s+'Z'),G=(y,m,d)=>Date.UTC(y,m-1,d),M=s=>Core.mercato(Z(s)),iso=t=>new Date(t).toISOString().slice(0,16);
+ // vigilia di Natale 2026: chiude alle 13:45 di New York, riapre domenica 27 alle 18:00, cioè a mezzanotte italiana
+ let m=M('2026-12-24T18:44');assert(!m.chiuso&&m.presto);assert.equal(iso(m.chiude),'2026-12-24T18:45');
+ for(const t of['2026-12-24T18:46','2026-12-25T12:00','2026-12-27T22:59']){m=M(t);assert(m.chiuso,t);assert.equal(m.n,'Natale');assert.equal(iso(m.riapre),'2026-12-27T23:00')}
+ assert(!M('2026-12-27T23:01').chiuso);
+ // un weekend normale riapre alle 23:00 UTC d'inverno; a marzo, con l'ora legale solo in America, un'ora prima
+ m=M('2026-12-19T12:00');assert(m.chiuso&&m.n===null);assert.equal(iso(m.riapre),'2026-12-20T23:00');assert.equal(iso(M('2027-03-20T12:00').riapre),'2027-03-21T22:00');assert.equal(iso(M('2027-07-10T12:00').riapre),'2027-07-11T22:00');
+ // la pausa di un'ora ogni sera non è una chiusura, il pomeriggio di festa sì
+ assert(!M('2026-12-22T22:30').chiuso);m=M('2027-01-18T20:00');assert(m.chiuso);assert.equal(iso(m.riapre),'2027-01-18T23:00');
+ // chiusure intere, comprese quelle spostate
+ for(const[y,o,d]of[[2025,12,25],[2026,1,1],[2026,4,3],[2026,12,25],[2027,1,1],[2027,3,26],[2027,12,24],[2022,12,26],[2023,1,2]])assert(!Core.aperta(G(y,o,d)),[y,o,d].join('-'));
+ for(const[y,o,d]of[[2026,12,24],[2026,12,31],[2026,12,28],[2027,12,31],[2026,11,26]])assert(Core.aperta(G(y,o,d)),[y,o,d].join('-'));
+ // il 25 dicembre si nasconde come un weekend; il lunedì dopo, "ieri" è giovedì 24
+ assert(Core.weekend(Z('2026-12-24T22:00'))&&!Core.weekend(Z('2026-12-24T21:59')));assert.equal(iso(Core.chiusoDa(Z('2026-12-26T12:00'))),'2026-12-24T22:00');assert.equal(iso(Core.riaperto(Z('2026-12-25T12:00'))),'2026-12-27T22:00');assert.equal(iso(Core.riaperto(Z('2025-12-25T12:00'))),'2025-12-25T22:00');
+ const h=new Map();for(let t=Z('2026-12-20T00:00');t<Z('2026-12-29T00:00');t+=36e5)h.set(t,{h:10,l:5});let y=Core.prevDay(h,Z('2026-12-28T10:00'));assert.equal(y.d,G(2026,12,24));assert.equal(y.g,4);y=Core.prevDay(h,Z('2026-12-23T10:00'));assert.equal(y.g,null);
+ // tempo di borsa: tra giovedì 24 e lunedì 28 passa un giorno solo
+ assert.equal(Core.borsa(Z('2026-12-28T10:00'))-Core.borsa(Z('2026-12-24T10:00')),864e5);assert.equal(Core.borsa(Z('2026-12-23T10:00'))-Core.borsa(Z('2026-12-16T10:00')),5*864e5);
+ console.log('calendario ok')}

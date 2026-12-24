@@ -2,7 +2,7 @@
 const MESI=['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'],GIO=['dom','lun','mar','mer','gio','ven','sab'];
 // scritte sotto le candele: prima i cambi di giorno o di mese, poi gli orari dove c'è posto
 function etichette(V,tf,cw){const O=Array(V.length),P=[],ok=(x,m)=>!P.some(p=>Math.abs(p-x)<m),put=(i,t,f,m)=>{const x=i*cw;if(ok(x,m)){P.push(x);O[i]={t,f}}},D=V.map(k=>tf<1440?new Date(k[0]+Core.off(k[0])):new Date(Core.trade(k[0]+(tf>1440?36e5:0))));
-  const gg=(d,i)=>tf===240||tf<1440&&d.getUTCDay()%6===0&&!Core.weekend(V[i][0])?Core.trade(V[i][0])/864e5:Math.floor(d/864e5),gd=i=>new Date(gg(D[i],i)*864e5),mm=d=>d.getUTCFullYear()*12+d.getUTCMonth();
+  const gg=(d,i)=>tf===240||tf<1440&&!Core.aperta(Math.floor(d/864e5)*864e5)&&!Core.weekend(V[i][0])?Core.trade(V[i][0])/864e5:Math.floor(d/864e5),gd=i=>new Date(gg(D[i],i)*864e5),mm=d=>d.getUTCFullYear()*12+d.getUTCMonth();
   for(let i=1;i<V.length;i++)if(mm(D[i])!==mm(D[i-1]))put(i,D[i].getUTCMonth()?MESI[D[i].getUTCMonth()]:`gen ${D[i].getUTCFullYear()}`,true,tf<1440?46:44);
   if(tf<=1440)for(let i=1;i<V.length;i++)if(gg(D[i],i)!==gg(D[i-1],i-1)&&(tf<1440||D[i].getUTCDay()===1))put(i,tf<1440?`${GIO[gd(i).getUTCDay()]} ${gd(i).getUTCDate()}`:String(D[i].getUTCDate()),tf<1440,tf<1440?50:30);
   if(tf<1440){const e=[5,10,15,30,60,120,180,240,360,720].find(m=>m>=tf&&m/tf*cw>=52);if(e)for(let i=0;i<V.length;i++){const m=D[i].getUTCHours()*60+D[i].getUTCMinutes();if(m%e===0||tf===240)put(i,hm(V[i][0]),false,50)}}
@@ -39,7 +39,7 @@ function grafico(){FT=26;
   g.save();g.beginPath();g.rect(0,0,pw,H);g.clip();g.save();g.beginPath();g.rect(0,0,pw,bot+1);g.clip();
   // range asiatico di ogni giorno a schermo
   lvS=null;if(S.gA&&tf<=60&&cw*60/tf>=5){const c=cfg(),d1=Core.localDay(A[i1][0]);
-    for(let d=Core.localDay(A[i0][0]);d<=d1;d+=864e5){if(new Date(d).getUTCDay()%6===0)continue;const a=Core.at(d,c.aS),z=Core.at(d,c.aE),e=Core.at(d,c.lE),j0=Core.lowerT(A,a),j1=Core.lowerT(A,z);if(j1<=j0)continue;
+    for(let d=Core.localDay(A[i0][0]);d<=d1;d+=864e5){if(!Core.aperta(d))continue;const a=Core.at(d,c.aS),z=Core.at(d,c.aE),e=Core.at(d,c.lE),j0=Core.lowerT(A,a),j1=Core.lowerT(A,z);if(j1<=j0)continue;
       let h=-Infinity,l=Infinity;for(let j=j0;j<j1;j++){h=Math.max(h,A[j][2]);l=Math.min(l,A[j][3])}const x0=X(j0),x1=X(j1),done=j1<n,x2=done?X(Math.min(n,Core.lowerT(A,e)))+(ora()<e?pw:0):x1;
       g.fillStyle=ia(.055);g.fillRect(x0,Y(h),x1-x0,Y(l)-Y(h));if(done){g.fillStyle=ia(.6);g.fillRect(x0,Math.round(Y(h)),x2-x0,1);g.fillRect(x0,Math.round(Y(l)),x2-x0,1)}
       if(d===d1){lvS={hi:h,lo:l};if(done&&X(n)-x0>100)for(const[p,q,s]of[[h,'Asia max',-9],[l,'Asia min',Y(l)+18>bot?-9:10]]){const y=Y(p)+s;if(y<TOP||y>bot)continue;scritta(g,`${q} ${px(p)}`,Math.max(4,x0+4),y,C.ink)}}}}
@@ -61,7 +61,7 @@ function grafico(){FT=26;
   g.fillStyle=C.line;g.fillRect(0,H-FT,W,1);const LB=etichette(A.slice(i0,i1+1),tf,cw);g.font=`12px ${F}`;g.textAlign='center';LB.forEach((l,j)=>{const x=X(i0+j)+cw/2;if(l&&x>22&&x<pw-20){g.fillStyle=l.f?C.ink:C.mute;g.fillText(l.t,x,H-FT/2+1)}});
   g.restore();
   // scala: livelli di ieri, prezzo, tempo che manca alla chiusura
-  if(yL)for(const[p,t]of[[yL.hi,'max'],[yL.lo,'min']]){const y=Y(p);if(y>TOP&&y<bot&&(y<Y(p1)-19||y>Y(p1)+34)){g.fillStyle=C.line;g.fillRect(pw,y-8,AX,16);g.fillStyle=C.ink;g.font=`600 12px ${F}`;g.textAlign='left';g.fillText(`${yL.fri?'Ven':'Ieri'} ${t}`,pw+5,y+.5)}}
+  if(yL)for(const[p,t]of[[yL.hi,'max'],[yL.lo,'min']]){const y=Y(p);if(y>TOP&&y<bot&&(y<Y(p1)-19||y>Y(p1)+34)){g.fillStyle=C.line;g.fillRect(pw,y-8,AX,16);g.fillStyle=C.ink;g.font=`600 12px ${F}`;g.textAlign='left';g.fillText(`${ieriN(yL)} ${t}`,pw+5,y+.5)}}
   {const y=Math.max(TOP+9,Math.min(bot-9,Y(p1)));targa(g,Y,p1,pw,AX,TOP,bot);const z=Core.next(A[n-1][0],tf)-ora();if(z>0&&y<bot-26){const s=Math.floor(z/1000),t=s>=86400?`${Math.floor(s/86400)}g ${Math.floor(s%86400/3600)}h`:s>=3600?`${Math.floor(s/3600)}h ${String(Math.floor(s%3600/60)).padStart(2,'0')}m`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;g.fillStyle=C.line;g.fillRect(pw,y+9,AX,15);g.fillStyle=C.ink;g.font=`12px ${F}`;g.textAlign='left';g.fillText(t,pw+5,y+17)}}
   overlay();if(!RP.on&&lvS)lvS={...lvS};
   if(!ffast||now()-panT>300){panT=now();if(!RP.on){const s=Core.session(mins,cfg(),now());ladder(s,levels(s))}leggiCandela();drList();replayBar();elencoP()}}

@@ -35,6 +35,7 @@
     <div class="seg fp" id="src" role="group" aria-label="Dati usati nel footprint"><button data-v="0">Binance</button><button data-v="1">Tutti</button></div>
     <div class="seg gr fp zoom" role="group" aria-label="Zoom"><button id="zo" aria-label="Più candele, meno dettaglio">−</button><button id="zi" aria-label="Meno candele, più dettaglio">+</button></div>
     <button class="btn gr fp ico" id="pb" aria-expanded="false" aria-controls="dt" aria-label="Disegna sul grafico"><svg viewBox="0 0 19 19" aria-hidden="true"><path d="M2.5 16.5l1-4 9.500-9.500 3 3-9.500 9.500zM11 5l3 3"/></svg></button>
+    <button class="btn" id="dmb" aria-pressed="false">DOM</button>
     <button class="btn ico" id="ft" aria-label="Foto del grafico" title="Foto del grafico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.600"/></svg></button>
     <button class="btn ico" id="fs" aria-pressed="false" aria-label="Schermo intero"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.500 1.500h-5v5M11.500 1.500h5v5M6.500 16.500h-5v-5M11.500 16.500h5v-5"/></svg></button>
   </div>
@@ -109,6 +110,12 @@
     <div id="msg"><b>Carico i dati di Binance…</b><span></span></div>
   </div>
 </main>
+<div id="dmw" class="gr fp hm">
+  <div class="dmc"><div class="seg" id="dmst" role="group" aria-label="Dollari per riga"><button data-v="0.1">0.1 $</button><button data-v="0.5">0.5 $</button><button data-v="1">1 $</button></div>
+    <div class="seg" id="dmt" role="group" aria-label="Scambiato negli ultimi"><button data-v="5">5m</button><button data-v="15">15m</button><button data-v="60">1h</button><button data-v="240">4h</button></div></div>
+  <div class="dmt"><canvas id="dm" tabindex="0" role="img" aria-label="Ordini in attesa riga per riga. Frecce per scorrere, Fine per tornare al prezzo."></canvas><button class="btn" id="dmn" hidden>Centra</button></div>
+  <p id="dmr"></p>
+</div>
 <div id="rb" class="gr"></div>
 <div id="hread" class="read hm">Tocca il grafico per leggere quante once aspettano a quel prezzo.</div>
 <div id="read" class="read gr fp">Tocca una candela per leggere i suoi numeri.</div>
@@ -138,7 +145,7 @@
     <label class="chk"><input type="checkbox" id="cGL">Massimo e minimo di ieri</label>
     <label class="chk"><input type="checkbox" id="cGV">Volume</label>
     <label class="chk"><input type="checkbox" id="cGD">Delta di ogni candela</label>
-    <label class="chk"><input type="checkbox" id="cGW">Candele del weekend</label></section>
+    <label class="chk"><input type="checkbox" id="cGW">Candele a mercato chiuso</label></section>
   <section class="hm"><h3>Cosa mostrare</h3>
     <label class="chk"><input type="checkbox" id="hB">Volumi scambiati</label>
     <label class="chk"><input type="checkbox" id="hZ">Zone di imbalance</label>
@@ -171,7 +178,8 @@
       <p>Scegli un giorno, oppure tocca la candela da cui ripartire. Il futuro sparisce e le candele si formano minuto per minuto. Puoi cambiare timeframe a metà: il momento resta lo stesso.</p>
       <p><b>Long e Short</b> aprono un trade al prezzo di quel momento, con stop a una candela tipica. Sposta stop e obiettivo prima di far ripartire: il rischio si misura su quello stop. Se stop e obiettivo cadono nello stesso minuto, vale lo stop.</p></details>
     <details class="gr"><summary>Da dove arrivano le candele</summary>
-      <p>Dal perpetual XAUUSDT di Binance, che esiste dall'11 dicembre 2025: prima di allora qui non c'è storia. H4, giorno e settimana partono dalle 23:00 italiane. Il weekend è nascosto, perché l'oro vero è chiuso.</p>
+      <p>Dal perpetual XAUUSDT di Binance, che esiste dall'11 dicembre 2025: prima di allora qui non c'è storia. H4, giorno e settimana partono dalle 23:00 italiane. Weekend e festivi sono nascosti, perché l'oro vero è chiuso.</p>
+      <p>Gli orari sono quelli del future al COMEX: riapre la domenica alle 18:00 di New York, che qui di solito è mezzanotte. Nelle feste americane si ferma prima. Il tuo broker può avere orari un po' diversi.</p>
       <p>Volume e delta sono quelli di Binance. Nei rettangoli sul passato sono una stima, ricavata dalle candele.</p></details>
 
     <details class="fp"><summary>Come decide l'etichetta</summary>
@@ -196,6 +204,11 @@
       <p>Posizioni aperte da Binance, Bybit, OKX e Bitget. Il POC della notte è stimato dalle candele da 1 minuto. L'etichetta della rottura usa sempre e solo Binance.</p>
       <pre id="ctl" hidden></pre><p id="qual">Il controllo sui volumi parte dopo qualche minuto di dati completi.</p></details>
 
+    <details class="gr fp hm"><summary>DOM</summary>
+      <p>È lo stesso libro ordini della scheda Ordini, messo in scala. Al centro il prezzo; a sinistra le once che aspettano di comprare, a destra quelle che aspettano di vendere. Ai bordi quanto è stato davvero venduto e comprato a quel prezzo.</p>
+      <p><b>Riquadro:</b> un muro fermo da almeno un minuto. <b>+ e −:</b> quanto è stato aggiunto o tolto negli ultimi 10 secondi. <b>Tacche accanto al prezzo:</b> Asia, ieri, le tue linee, entrata, stop e obiettivo.</p>
+      <p>Trascina o usa la rotella per guardare più lontano, <b>Centra</b> torna al prezzo. Tocca una riga per vedere di quale exchange sono gli ordini.</p>
+      <p>Sono ordini dei perpetual su Binance, Bybit e OKX, non del COMEX né del tuo broker, e si possono ritirare in ogni momento. Lontano dal prezzo il libro è meno completo.</p></details>
     <details class="hm"><summary>Come leggere gli ordini</summary>
       <p>Ogni riga è un prezzo, a passi di 10 centesimi se ingrandisci con +. Più è chiara, più once aspettano lì. Sopra il prezzo sono vendite, sotto acquisti. <b>Solo grossi</b> spegne tutto il resto.</p>
       <p><b>Cerchi:</b> le once scambiate in quel momento a quel prezzo. <b>Barre in basso:</b> once comprate sopra, vendute sotto. Prima dell'apertura della pagina c'è solo Binance.</p>
@@ -216,7 +229,7 @@
   </div>
 </aside>
 
-<div id="hcsw" class="hm"><div class="seg" id="hcs" role="group" aria-label="Quali ordini mostrare"><button data-v="0">Tutti</button><button data-v="1">Medi</button><button data-v="2">Solo grossi</button></div></div>
+<div id="hcsw" class="hm"><div class="seg" id="hcs" role="group" aria-label="Quali ordini mostrare"><button data-v="0">Tutti</button><button data-v="1">Medi</button><button data-v="2">Solo grossi</button></div><button class="btn" id="dmp">DOM</button></div>
 <div id="toast" role="alert" hidden></div>
 
 <dialog id="imp" aria-labelledby="impt">
@@ -236,7 +249,7 @@
   <div class="dhd"><h2 id="fot">Foto del grafico</h2><button class="btn" id="fox">Chiudi</button></div>
   <img id="foi" alt="Il grafico com'è adesso, con i tuoi disegni">
   <div class="fob"><button class="btn" id="fos">Condividi</button><button class="btn" id="foc">Copia</button><a class="btn" id="fod">Scarica</a></div>
-  <p>Ci sono i tuoi disegni, ma non i lotti.</p>
+  <p id="fon">Ci sono i tuoi disegni, ma non i lotti.</p>
 </dialog>
 
 <dialog id="bt" aria-labelledby="btt">

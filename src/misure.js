@@ -21,7 +21,7 @@ function ktail(B){if(!B.live||!B.L.length)return;const z=B.L.at(-1)[0],lim=Math.
 // candele di una durata qualsiasi: la parte vecchia si unisce una volta sola, l'ultima candela a ogni lettura
 const GC=new Map();
 function serie(tf){const B=KB[baseOf(tf)];ktail(B);if(!B.L.length)return[];
-  const wk=Core.weekend(now())?Core.slot(now(),10080)+5*864e5:Infinity,ok=k=>S.gW||k[0]>=wk||!Core.weekend(k[0]),key=[B.v,S.gW,wk].join();let c=GC.get(tf);
+  const wk=Core.weekend(now())?Core.chiusoDa(now()):Infinity,ok=k=>S.gW||k[0]>=wk||!Core.weekend(k[0]),key=[B.v,S.gW,wk].join();let c=GC.get(tf);
   if(!c||c.key!==key){c={key,A:Core.group(B.L.filter(ok),tf)};GC.set(tf,c)}
   else{const T=Core.group(B.L.slice(c.n).filter(ok),tf);if(T.length){c.A.pop();c.A.push(...T)}}
   c.n=c.A.length?Core.lowerT(B.L,c.A.at(-1)[0]):0;return c.A}

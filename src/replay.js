@@ -13,10 +13,10 @@ function replayA(tf){pronto(tf);const A=serie(tf);if(!A.length)return[];const s=
   let n=Core.lowerT(A,s);const V=A.slice(Math.max(0,n-20000),n);if(RP.t>s){const h=Math.floor(RP.t/36e5)*36e5,P=[],H=KB[60].L,M=KB[1].L;if(tf>60)for(let i=Core.lowerT(H,s);i<H.length&&H[i][0]<h;i++)P.push(H[i]);
       for(let i=Core.lowerT(M,tf>60?Math.max(s,h):s);i<M.length&&M[i][0]<RP.t;i++)P.push(M[i]);const Z=P.length?Core.group(P.filter(k=>S.gW||!Core.weekend(k[0])),tf):[];if(Z.length)V.push(Z[0])}
   return V}
-const feriale=t=>{if(S.gW||!Core.weekend(t))return t;return Core.next(t,10080)};
+const feriale=t=>{if(S.gW||!Core.weekend(t))return t;return Core.riaperto(t)};
 function vai(t){t=Math.max(primo(),Math.min(Math.floor(now()/MIN)*MIN,t));if(RP.pos&&t<byId(RP.pos)?.f)t=byId(RP.pos).f;RP.t=feriale(t);RP.acc=0;dirty=true}
 function avanti(){const e=Core.next(RP.t,S.gtf);vai(e)}
-function indietro(){let t=RP.t-1;if(!S.gW&&Core.weekend(t))t=Core.slot(t,10080)+5*864e5-1;vai(Core.slot(t,S.gtf))}
+function indietro(){let t=RP.t-1;if(!S.gW&&Core.weekend(t))t=Core.chiusoDa(t)-1;vai(Core.slot(t,S.gtf))}
 function inizia(t){RP.on=true;RP.pick=false;RP.play=false;RP.da=t;off=0;man=null;sel=null;cv.classList.remove('pick');vai(t);clampOff();replayBar()}
 function esci(){if(RP.pos)chiudi();RP.on=RP.pick=RP.play=false;for(const b of[1,5,15])if(!KB[b].live){KB[b].gen++;KB[b].busy=0;KB[b].L=[];KB[b].v++;KB[b].end=false}cv.classList.remove('pick');off=0;man=null;sel=null;clampOff();replayBar()}
 // scatto del tempo: una candela ogni 2,4 secondi a velocità 1
@@ -44,7 +44,7 @@ function giudica(){const d=byId(RP.pos);if(!d){if(RP.pos){RP.pos=null;replayBar(
 const R1=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1)+'R',ICO={ind:'<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3h2.200v12H3zM15 3v12L6 9z"/></svg>',av:'<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M12.800 3H15v12h-2.200zM3 3v12l9-6z"/></svg>',play:'<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2.500v13L15.500 9z"/></svg>',pausa:'<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 3h3.500v12H4zM10.500 3H14v12h-3.500z"/></svg>'};
 const locale=t=>new Date(t+Core.off(t)).toISOString().slice(0,16),daLocale=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(s);return m?Core.at(Date.UTC(m[1],m[2]-1,m[3]),+m[4]*60+ +m[5]):null};
 let rbK='';
-function replayBar(){document.body.classList.toggle('rp',RP.on);document.body.classList.toggle('pk',RP.pick);const e=$('rb'),d=RP.pos&&byId(RP.pos),sum=RP.tr.reduce((a,x)=>a+x.r,0),k=RP.on?`on|${RP.play}|${RP.sp}|${!!d}|${RP.wait}|${RP.tr.length}`:RP.pick?'pick':'off';
+function replayBar(){if(document.body.classList.contains('rp')!==RP.on){document.body.classList.toggle('rp',RP.on);domV()}document.body.classList.toggle('pk',RP.pick);const e=$('rb'),d=RP.pos&&byId(RP.pos),sum=RP.tr.reduce((a,x)=>a+x.r,0),k=RP.on?`on|${RP.play}|${RP.sp}|${!!d}|${RP.wait}|${RP.tr.length}`:RP.pick?'pick':'off';
   if(k!==rbK){rbK=k;e.innerHTML=RP.on?`<button class="btn" data-a="ind" aria-label="Candela indietro">${ICO.ind}</button><button class="btn pieno play" data-a="play" aria-label="${RP.play?'Pausa':'Avvia'}">${RP.play?ICO.pausa:ICO.play}</button><button class="btn" data-a="av" aria-label="Candela avanti">${ICO.av}</button>
       <div class="seg" role="group" aria-label="Velocità">${[1,5,20].map(v=>`<button data-sp="${v}" aria-pressed="${v===RP.sp}">×${v}</button>`).join('')}</div>
       <input type="range" min="0" max="1000" aria-label="Momento del replay">
@@ -55,11 +55,11 @@ function replayBar(){document.body.classList.toggle('rp',RP.on);document.body.cl
   if(RP.on){const o=e.querySelector('output'),r=e.querySelector('[type=range]'),a=Math.max(primo(),RP.da-5*864e5),z=Math.min(now(),RP.da+10*864e5);put3(o,`${d?R1(risultato(d)):RP.tr.length?R1(sum):RP.wait?'Carico…':'–'}<small>${d?`${NOME[d.k].toLowerCase()} aperto`:RP.tr.length?`${RP.tr.length} trade`:'nessun trade'}</small>`);
     if(document.activeElement!==r){r.dataset.a=a;r.dataset.z=z;r.value=(RP.t-a)/(z-a)*1000}}
   const s=$('rts');s.hidden=!RP.tr.length;if(RP.tr.length){const w=RP.tr.filter(x=>x.r>0).length;put3($('rtl'),RP.tr.slice().reverse().map(x=>`<li><span>${R1(x.r)}</span><div><b>${NOME[x.k]} ${px(x.e,1)} → ${px(x.p,1)}</b><span>${dT(x.f)}, ${TFN[x.tf]}</span></div></li>`).join(''));put3($('rtp'),`In tutto <b>${R1(sum)}</b>, ${w} vinti su ${RP.tr.length}. Restano salvati per il diario.`)}}
-const giornoPrima=()=>{let d=Core.localDay(now())-864e5;while(new Date(d).getUTCDay()%6===0)d-=864e5;return d};
+const giornoPrima=()=>{let d=Core.localDay(now())-864e5;while(!Core.aperta(d))d-=864e5;return d};
 $('rb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(b.dataset.sp){RP.sp=+b.dataset.sp;return replayBar()}
   if(a==='pick'){RP.pick=true;cv.classList.add('pick');kneed(KB[60]);if(tool)pick(null)}else if(a==='no'){RP.pick=false;cv.classList.remove('pick')}
   else if(a==='data'){const t=daLocale($('rb').querySelector('input').value);if(t)return inizia(t)}
-  else if(a==='caso'){const n=Math.floor((giornoPrima()-Core.localDay(primo()+2*864e5))/864e5);let d;do d=Core.localDay(primo()+2*864e5)+Math.floor(Math.random()*n)*864e5;while(new Date(d).getUTCDay()%6===0);return inizia(Core.at(d,cfg().aE))}
+  else if(a==='caso'){const n=Math.floor((giornoPrima()-Core.localDay(primo()+2*864e5))/864e5);let d;do d=Core.localDay(primo()+2*864e5)+Math.floor(Math.random()*n)*864e5;while(!Core.aperta(d));return inizia(Core.at(d,cfg().aE))}
   else if(a==='play'){RP.play=!RP.play;RP.acc=0}else if(a==='av'){RP.play=false;avanti();giudica()}else if(a==='ind'){RP.play=false;indietro()}
   else if(a==='L'||a==='S')return apri(a);else if(a==='chiudi')chiudi();else if(a==='esci')esci();replayBar();dirty=true};
 $('rb').oninput=e=>{const r=e.target;if(r.type==='range'){RP.play=false;vai(Core.slot(+r.dataset.a+r.value/1000*(r.dataset.z-r.dataset.a),Math.max(15,Math.min(240,S.gtf))));giudica()}};

@@ -13,6 +13,29 @@ const Core=(()=>{
   const hm=ts=>new Date(ts+off(ts)).toISOString().slice(11,16);
   const toMin=s=>{const[a,b]=String(s).split(':');return +a*60+ +b};
 
+
+  /* ---- calendario del mercato vero: future sull'oro al COMEX, orari di New York ----
+     Natale, Capodanno e Venerdì Santo è chiuso; nelle altre feste USA si ferma prima. La giornata d va dalle 18:00 della sera prima alle 17:00 */
+  const wdG=d=>new Date(d).getUTCDay(),FY=new Map();
+  function feste(y){let F=FY.get(y);if(F)return F;FY.set(y,F=new Map());const D=(m,g)=>Date.UTC(y,m-1,g),lun=(m,n,g=1)=>{let d=D(m,1);while(wdG(d)!==g)d+=DAY;return d+(n-1)*7*DAY};
+    // di sabato si anticipa a venerdì, di domenica si sposta a lunedì; Capodanno di sabato non si recupera
+    const oss=(d,sab=1)=>wdG(d)===0?d+DAY:wdG(d)===6?sab?d-DAY:0:d,met=(d,n,ore)=>{if(d)F.set(d,ore===undefined?{n}:{n,ore})};
+    const a=y%19,b=Math.floor(y/100),c=y%100,e=Math.floor((b-Math.floor((b+8)/25)+1)/3),h=(19*a+b-Math.floor(b/4)-e+15)%30,l=(32+2*(b%4)+2*Math.floor(c/4)-h-c%4)%7,m=Math.floor((a+11*h+22*l)/451),q=h+l-7*m+114;
+    met(lun(1,3),'il Martin Luther King Day',870);met(lun(2,3),'il Presidents\' Day',870);{let d=D(5,31);while(wdG(d)!==1)d-=DAY;met(d,'il Memorial Day',870)}
+    for(const[d,n]of[[oss(D(6,19)),'il Juneteenth'],[oss(D(7,4)),'la festa del 4 luglio']])met(d,n,wdG(d)===5?780:870);
+    met(lun(9,1),'il Labor Day',870);const r=lun(11,4,4);met(r,'il Ringraziamento',870);met(r+DAY,'il giorno dopo il Ringraziamento',885);
+    met(D(12,24),'la vigilia di Natale',825);met(oss(D(12,25)),'Natale');met(oss(D(1,1),0),'Capodanno');met(D(Math.floor(q/31),q%31+1)-2*DAY,'il Venerdì Santo');return F}
+  const festa=d=>feste(new Date(d).getUTCFullYear()).get(d)||null;
+  const aperta=d=>{if(wdG(d)%6===0)return false;const f=festa(d);return!f||f.ore!==undefined};   // giornata di borsa con scambi veri, anche solo per mezza giornata
+  // New York è a -4 ore dalla seconda domenica di marzo alla prima di novembre, altrimenti a -5
+  function offNY(t){const y=new Date(t).getUTCFullYear(),dom=(m,n)=>{let d=Date.UTC(y,m,1);while(wdG(d)!==0)d+=DAY;return d+(n-1)*7*DAY};return(t>=dom(2,2)+7*36e5&&t<dom(10,1)+6*36e5?-4:-5)*36e5}
+  const ny=(d,min)=>{const l=d+min*MIN;return l-offNY(l+5*36e5)};
+  // com'è il mercato in un momento: chiuso (e quando riapre) o aperto (e quando chiude). La pausa di un'ora ogni sera non conta come chiusura
+  function mercato(t){let da=null,n=null,fin=Infinity;for(let d=localDay(t)-5*DAY,i=0;i<16;i++,d+=DAY){const f=festa(d);if(!aperta(d)){if(f){n=f.n;fin=Infinity}continue}
+      const a=ny(d-DAY,1080),z=ny(d,f?f.ore:1020);if(t<a){const pausa=da!==null&&a-da<=36e5*1.1;return{chiuso:!pausa,riapre:a,n:pausa||t>=fin?null:n}}
+      if(t<z)return{chiuso:false,chiude:z,n:f?f.n:null,presto:!!f,d};da=z;n=f?f.n:null;fin=ny(d,1020)}
+    return{chiuso:true,riapre:null,n:null}}
+
   const bucket=p=>Math.floor(Math.round(p*100)/10);               // righe da 0.1 $
   function addTrade(cells,p,q,sell){const b=bucket(p);let c=cells.get(b);if(!c)cells.set(b,c=[0,0]);c[sell?0:1]+=q}
 
@@ -47,9 +70,9 @@ const Core=(()=>{
 
   // legge la giornata: range asiatico, poi le candele del segnale dentro la finestra di Londra
   function session(mins,cfg,now){
-    const day=localDay(now),aS=at(day,cfg.aS),aE=at(day,cfg.aE),lE=at(day,cfg.lE),wd=new Date(day).getUTCDay();
+    const day=localDay(now),aS=at(day,cfg.aS),aE=at(day,cfg.aE),lE=at(day,cfg.lE);
     const s={aS,aE,lE,hi:null,lo:null,events:[],live:null,phase:''};
-    if(wd===0||wd===6){s.phase='weekend';return s}
+    if(!aperta(day)){s.phase='weekend';return s}
     if(now<aS){s.phase='pre';return s}
     let last=null,n=0;
     for(let m=aS;m<Math.min(aE,now);m+=MIN){const k=mins.get(m);if(!k||k.o===undefined)continue;n++;
@@ -84,11 +107,11 @@ const Core=(()=>{
       for(let i=x;i<=y;i++)P.set(i,(P.get(i)||0)+q)}
     let best=null,v=-1;for(const[k,q]of P)if(q>v){v=q;best=k}
     return best===null?null:(best+.5)*step/10}
-  // giornata di borsa precedente, dalle 23:00 alle 23:00 italiane; il lunedì è venerdì. h1: candele orarie
+  // giornata di borsa precedente, dalle 23:00 alle 23:00 italiane; weekend e festivi si saltano. h1: candele orarie
   function prevDay(h1,now){
-    let d=localDay(now+36e5)-DAY;while([0,6].includes(new Date(d).getUTCDay()))d-=DAY;
+    const oggi=localDay(now+36e5);let d=oggi-DAY;while(!aperta(d))d-=DAY;
     let hi=null,lo=null,n=0;for(let t=at(d,-60);t<at(d,1380);t+=36e5){const k=h1.get(t);if(!k)continue;n++;hi=hi===null?k.h:Math.max(hi,k.h);lo=lo===null?k.l:Math.min(lo,k.l)}
-    return n<20?null:{d,hi,lo,fri:new Date(d).getUTCDay()===5}}
+    return n<20?null:{d,hi,lo,fri:wdG(d)===5,g:d<oggi-DAY||wdG(d)===5?wdG(d):null}}
   // delta cumulativo minuto per minuto, riparte da zero a ogni inizio dell'Asia
   function cvd(mins,from,to,aS){const M=new Map();let c=0,rs=at(localDay(from),aS);if(rs<=from)rs=at(localDay(from)+DAY,aS);
     for(let m=from;m<=to;m+=MIN){if(m>=rs){c=0;rs=at(localDay(m)+DAY,aS)}const k=mins.get(m);if(k&&k.v!==undefined)c+=2*k.b-k.v;M.set(m,c)}
@@ -169,13 +192,13 @@ const Core=(()=>{
   const trade=now=>localDay(now+36e5);                 // giornata di borsa: dalle 23:00 della sera prima
   // volume tipico di ogni quarto d'ora italiano: mediana dei giorni feriali precedenti
   function usual(m15,now){const B=Array.from({length:96},()=>[]),z=at(trade(now),-60);
-    for(const[t,k]of m15){if(t>=z)continue;const l=t+off(t);if(new Date(l).getUTCDay()%6===0)continue;B[Math.floor(l%DAY/9e5)].push(k.v)}
+    for(const[t,k]of m15){if(t>=z)continue;const l=t+off(t);if(!aperta(Math.floor(l/DAY)*DAY))continue;B[Math.floor(l%DAY/9e5)].push(k.v)}
     return B.map(a=>a.length>=5?median(a):null)}
   // quante volte il solito: v è il volume tra t ed end
   function relVol(U,v,t,end){let e=0;for(let m=t;m<end;m+=MIN){const q=U[Math.floor((m+off(m))%DAY/9e5)];if(q===null)return null;e+=q/15*Math.min(1,(end-m)/MIN)}return e>0?v/e:null}
   // ampiezza della notte asiatica e della giornata intera nei giorni feriali prima di oggi
   function past(m15,cfg,now){const asia=[],day=[],T=trade(now);let f=Infinity;for(const t of m15.keys())f=Math.min(f,t);
-    for(let d=localDay(f)+DAY;d<T;d+=DAY){if(new Date(d).getUTCDay()%6===0)continue;
+    for(let d=localDay(f)+DAY;d<T;d+=DAY){if(!aperta(d))continue;
       for(const[L,a,z]of[[asia,at(d,cfg.aS),at(d,cfg.aE)],[day,at(d,-60),at(d,1380)]]){let h=-Infinity,l=Infinity,n=0;for(let t=a;t<z;t+=9e5){const k=m15.get(t);if(k){n++;h=Math.max(h,k.h);l=Math.min(l,k.l)}}
         if(n>=.97*(z-a)/9e5)L.push({d,r:h-l})}}
     return{asia,day}}
@@ -220,7 +243,11 @@ const Core=(()=>{
   function segDist(x,y,x0,y0,x1,y1){const dx=x1-x0,dy=y1-y0,q=dx*dx+dy*dy,u=q?Math.max(0,Math.min(1,((x-x0)*dx+(y-y0)*dy)/q)):0;return Math.hypot(x-x0-u*dx,y-y0-u*dy)}
 
   /* ---- candele di ogni durata: H4, giorno e settimana partono dalle 23:00 italiane, come la giornata ---- */
-  const HOUR=36e5,weekend=t=>new Date(trade(t)).getUTCDay()%6===0;   // da venerdì alle 23:00 a domenica alle 23:00
+  const HOUR=36e5,weekend=t=>!aperta(trade(t));   // giornate senza scambi veri: da venerdì alle 23:00 a domenica alle 23:00, e i festivi
+  // inizio e fine del pezzo chiuso che contiene t, a giornate intere
+  const chiusoDa=t=>{let d=trade(t);while(!aperta(d-DAY))d-=DAY;return at(d,-60)},riaperto=t=>{let d=trade(t);while(!aperta(d))d+=DAY;return at(d,-60)};
+  // tempo di borsa: conta solo le giornate aperte
+  const GB=[0],G0=Date.UTC(2025,11,1);function borsa(t){const d=trade(t),i=Math.max(0,Math.round((d-G0)/DAY));while(GB.length<=i)GB.push(GB.at(-1)+(aperta(G0+(GB.length-1)*DAY)?1:0));return GB[i]*DAY+(aperta(d)?Math.min(DAY,t-at(d,-60)):0)+Math.min(0,d-G0)}
   // inizio della candela che contiene t. tf in minuti: 240, 1440 e 10080 seguono la giornata di borsa
   function slot(t,tf){if(tf<240){const w=tf*MIN;return Math.floor(t/w)*w}
     const d=trade(t),a=at(d,-60);if(tf===240)return a+Math.min(5,Math.floor((t-a)/(4*HOUR)))*4*HOUR;
@@ -277,8 +304,8 @@ const Core=(()=>{
     return((out===null?last:out)-e.c)*side/risk-o.cost/risk}
   function collect(m5,cfg,from,to,exit){
     const days=[];let bad=0;
-    for(let d=localDay(from);d<=localDay(to);d+=DAY){const wd=new Date(d).getUTCDay();
-      if(wd===0||wd===6||at(d,exit)>to)continue;
+    for(let d=localDay(from);d<=localDay(to);d+=DAY){
+      if(!aperta(d)||at(d,exit)>to)continue;
       const s=session(m5,{...cfg,res:5},at(d,cfg.lE));
       if(s.hi===null||s.cover<.97){bad++;continue}
       days.push({d,ev:s.events})}
@@ -309,7 +336,7 @@ const Core=(()=>{
   function fascia(D,t,z){let i=Math.max(0,Math.ceil((t-D.da)/D.w));const e=Math.min(D.n,Math.ceil((z-D.da)/D.w));let o=0,h=-Infinity,l=Infinity,c=0,v=0,b=0;
     for(;i<e;i++){if(!D.c[i])continue;if(!o)o=D.o[i];if(D.h[i]>h)h=D.h[i];if(D.l[i]<l)l=D.l[i];c=D.c[i];v+=D.v[i];b+=D.b[i]}
     return o?{t,o:o/100,h:h/100,l:l/100,c:c/100,v,d:2*b-v}:null}
-  const wd=d=>new Date(d).getUTCDay(),lavoro=d=>wd(d)%6!==0;
+  const wd=wdG,lavoro=aperta;
   const feriali=(D,a,z)=>{const L=[];for(let d=Math.max(localDay(D.da)+DAY,a??0);d<=z;d+=DAY)if(lavoro(d))L.push(d);return L};
   const prima=(d,n=1)=>{while(n>0){d-=DAY;if(lavoro(d))n--}return d};
   const giornata=(D,d)=>fascia(D,at(d,-60),at(d,1380));             // dalle 23:00 della sera prima alle 23:00
@@ -443,6 +470,6 @@ const Core=(()=>{
       n+=gn;gg.push(i);E.push([gp,gy,gn])}
     const U=E.slice(-ult).reduce((a,e)=>[a[0]+e[0],a[1]+e[1],a[2]+e[2]],[0,0,0]);
     return{n,giorni:gg.length,ult:U[2]?{p:U[0]/U[2],y:U[1]/U[2],n:Math.min(ult,E.length)}:null,S:S.map(f=>{if(!f.n)return null;const y=f.y/f.n;let v=0;for(const[a,b]of f.g.values())v+=(a-y*b)**2;return{n:f.n,p:f.p/f.n,y,e:1.96*Math.sqrt(v)/f.n}})}}
-  return{MIN,DAY,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
+  return{MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
 })();
 /*CORE-END*/

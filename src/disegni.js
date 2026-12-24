@@ -125,8 +125,8 @@ $('sty').onkeydown=e=>{if(e.key==='Enter')e.target.blur?.();if(e.key==='Escape')
 /* ---- avvisi al tocco ---- */
 let toT;function avviso(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toT);toT=setTimeout(()=>e.hidden=true,6000)}
 let AC=null;function suono(v){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume?.();if(!v)return;for(const[t,f]of[[0,880],[.18,1174]]){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+t+.3);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+.32)}}catch{}}
-// tempo di borsa: sul grafico il weekend non c'è, quindi una linea lo salta
-const borsa=t=>{if(S.gW)return t;const w=Core.slot(t,10080);return Math.round(w/6048e5)*432e6+Math.min(t-w,432e6)};
+// tempo di borsa: sul grafico weekend e festivi non ci sono, quindi una linea li salta
+const borsa=t=>S.gW?t:Core.borsa(t);
 function prezziDi(d){const t=now();if(d.k==='h')return[d.p];if(isP(d))return[d.e,d.s,d.g];if(d.k==='f')return Core.FIB.map(f=>d.b.p+(d.a.p-d.b.p)*f);
   if(d.k==='r')return t>=Math.min(d.a.t,d.b.t)&&t<=Math.max(d.a.t,d.b.t)?[d.a.p,d.b.p]:[];
   const[a,b]=d.a.t<d.b.t?[d.a,d.b]:[d.b,d.a],u=(borsa(t)-borsa(a.t))/(borsa(b.t)-borsa(a.t)||1);if(u<0||u>1&&!d.ex)return[];const p=a.p+(b.p-a.p)*u;return d.k==='c'?[p,p+d.o]:[p]}

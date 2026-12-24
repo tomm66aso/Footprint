@@ -148,7 +148,7 @@ function draw(){FT=58;
   cx.restore();
   if(CV&&view.cv){cx.font=`600 12px ${F}`;cx.textAlign='left';cx.fillStyle=C.ink;cx.fillText(view.cv[0],pw+7,Math.max(H-FT-CV+9,Math.min(H-FT-7,view.cv[1])))}
   if(S.lv&&lev.y)for(const[p,t]of[[lev.y.hi,'max'],[lev.y.lo,'min']]){const y=Y(p);if(y>TOP&&y<TOP+ph&&(last===null||Math.abs(y-Y(last))>17)){
-      cx.fillStyle=C.line;cx.fillRect(xa,y-8,AX-VP,16);cx.fillStyle=C.ink;cx.font=`600 12px ${F}`;cx.textAlign='left';cx.fillText(`${lev.y.fri?'Ven':'Ieri'} ${t}`,xa+5,y+.5)}}
+      cx.fillStyle=C.line;cx.fillRect(xa,y-8,AX-VP,16);cx.fillStyle=C.ink;cx.font=`600 12px ${F}`;cx.textAlign='left';cx.fillText(`${ieriN(lev.y)} ${t}`,xa+5,y+.5)}}
 
   // prezzo attuale
   if(last!==null){const y=Y(last);if(y>TOP&&y<TOP+ph){cx.fillStyle=C.ink;cx.fillRect(xa,y-9,AX-VP,18);cx.fillStyle=C.bg;cx.font=`700 13px ${F}`;cx.textAlign='left';cx.fillText(px(last),xa+4,y+.5)}}
