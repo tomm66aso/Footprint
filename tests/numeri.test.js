@@ -3,6 +3,7 @@ const assert = require('assert'), N = require('../api/numeri.js');
 const L = (s, x) => N.LEGGI[s](N.testo(x));
 // istante dell'uscita, con l'ora legale e senza
 assert.equal(N.uscita('Transmission of material in this news release is embargoed until 8:30 a.m. (ET) Friday, December 4, 2026 USDL-26-1747'), Date.UTC(2026, 11, 4, 13, 30));
+assert.equal(N.uscita('is embargoed until USDL-26-1747 8:30 a.m. (ET) Friday, December 4, 2026'), Date.UTC(2026, 11, 4, 13, 30));   // il numero del comunicato può stare in mezzo
 assert.equal(N.uscita('For release 10:00 a.m. (ET) Tuesday, July 7, 2026'), Date.UTC(2026, 6, 7, 14, 0));
 assert.equal(N.uscita('senza data'), null);
 // occupazione

@@ -15,7 +15,7 @@ function ny(y, m, d, hh, mm) {
 const testo = h => h.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&#8722;|&minus;|\u2212|\u2013/g, '-').replace(/&#8217;|&rsquo;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 // l'istante scritto in testa al comunicato
 function uscita(x) {
-  const m = x.match(/(?:embargoed until|for release)\s+(\d{1,2}):(\d\d) ?([ap])\.?m\.?,? ?\(?E[SD]?T\)?,?\s+(?:[A-Z][a-z]+,? )?([A-Z][a-z]+) (\d{1,2}), (\d{4})/i), i = m ? MESI.indexOf(m[4].toLowerCase()) : -1;
+  const m = x.match(/(?:embargoed until|for release)[^:]{0,60}?\b(\d{1,2}):(\d\d) ?([ap])\.?m\.?,? ?\(?E[SD]?T\)?,?\s+(?:[A-Z][a-z]+,? )?([A-Z][a-z]+) (\d{1,2}), (\d{4})/i), i = m ? MESI.indexOf(m[4].toLowerCase()) : -1;
   return i < 0 ? null : ny(+m[6], i + 1, +m[5], +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0), +m[2]);
 }
 const SU = 'increased|rose|grew|advanced|climbed|edged up|moved up|inched up', GIU = 'decreased|declined|fell|dropped|edged down|moved down|inched down';
