@@ -1,4 +1,4 @@
-// Dati pubblici USA che il browser non può leggere da solo: tassi reali del Tesoro e calendario delle uscite.
+// Dati pubblici USA che il browser non può leggere da solo: tassi del Tesoro, tasso della Fed e calendario delle uscite con le attese.
 // Una risposta vale un'ora per tutti: le fonti ricevono al massimo qualche richiesta al giorno.
 const UA = 'footprint-oro/1.0 (+https://footprint-oro.vercel.app)';
 const get = async (u, kind) => {
@@ -65,22 +65,60 @@ function rates(xml) {
   }
   return out;
 }
+// curva dei titoli di Stato: [giorno, 3 mesi, 6 mesi, 1 anno, 2 anni, 10 anni]
+function curva(xml) {
+  const out = [];
+  for (const e of xml.split('<entry').slice(1)) {
+    const d = e.match(/NEW_DATE[^>]*>(\d{4}-\d\d-\d\d)/), v = ['3MONTH', '6MONTH', '1YEAR', '2YEAR', '10YEAR'].map(k => { const m = e.match(new RegExp('BC_' + k + '[^>]*>(-?[\\d.]+)')); return m ? +m[1] : null; });
+    if (d && v[2] !== null) out.push([d[1], ...v]);
+  }
+  return out;
+}
+// tasso a cui le banche si prestano il denaro ogni notte, con la fascia decisa dalla Fed
+const effr = j => (j.refRates || []).filter(r => r.type === 'EFFR' && r.percentRate > 0).map(r => ({ d: r.effectiveDate, r: r.percentRate, lo: r.targetRateFrom, hi: r.targetRateTo })).slice(0, 1);
+
+// calendario della settimana con previsione e dato precedente: [titolo, nome, peso, sigla, quale misura]. Vale la prima riga trovata per ogni sigla
+const FF = [[/^Non-Farm Employment Change$/, 'Occupazione USA (NFP)', 2, 'NFP'], [/^Core CPI m\/m$/, 'Inflazione USA (CPI)', 2, 'CPI', 'core, sul mese'], [/^CPI m\/m$/, 'Inflazione USA (CPI)', 2, 'CPI', 'sul mese'],
+  [/^Core PCE Price Index m\/m$/, 'Inflazione PCE, redditi e spese', 2, 'PCE', 'core, sul mese'], [/^Core Retail Sales m\/m$/, 'Vendite al dettaglio', 2, 'Vendite', 'senza auto'], [/^Retail Sales m\/m$/, 'Vendite al dettaglio', 2, 'Vendite'],
+  [/^(Advance|Prelim|Final) GDP q\/q$/, 'PIL USA', 2, 'PIL', 'annualizzato'], [/^PPI m\/m$/, 'Prezzi alla produzione (PPI)', 2, 'PPI', 'sul mese'], [/^ISM Manufacturing PMI$/, 'ISM manifattura', 2, 'ISM'], [/^ISM (Services|Non-Manufacturing) PMI$/, 'ISM servizi', 1, 'ISM servizi'],
+  [/^ADP Non-Farm Employment Change$/, 'Occupati privati ADP', 2, 'ADP'], [/^Unemployment Claims$/, 'Sussidi di disoccupazione', 1, 'Sussidi'], [/^CB Consumer Confidence$/, 'Fiducia dei consumatori', 1, 'Fiducia'], [/^(Prelim|Revised) UoM Consumer Sentiment$/, 'Fiducia Michigan', 1, 'Michigan'],
+  [/^JOLTS Job Openings$/, 'Posti di lavoro vacanti (JOLTS)', 1, 'JOLTS'], [/^Core Durable Goods Orders m\/m$/, 'Ordini di beni durevoli', 1, 'Durevoli', 'senza trasporti'], [/^Employment Cost Index q\/q$/, 'Costo del lavoro (ECI)', 1, 'ECI'],
+  [/^Federal Funds Rate$/, 'Decisione della Fed sui tassi', 2, 'Fed'], [/^FOMC Meeting Minutes$/, 'Verbali della Fed', 1, 'Verbali'], [/^Fed Chair\b.*(Speaks|Testifies)$/, 'Parla il capo della Fed', 1, 'Discorso Fed']];
+function ff(j) {
+  const out = [];
+  for (const x of FF) for (const e of Array.isArray(j) ? j : []) {
+    if (e.country !== 'USD' || !x[0].test(String(e.title).trim())) continue;
+    const t = Date.parse(e.date), v = z => String(z || '').trim().slice(0, 12);
+    if (!t || out.some(o => o.s === x[3] && Math.abs(o.t - t) < 36e5)) continue;
+    out.push({ t, n: x[1], k: x[2], s: x[3], f: 'FF', a: v(e.forecast), p: v(e.previous), m: x[4] || '' });
+  }
+  return out;
+}
+// le attese si attaccano all'uscita ufficiale; quello che manca nei calendari ufficiali si aggiunge
+function unisci(uff, att) {
+  for (const x of att) { const u = uff.find(e => e.s === x.s && Math.abs(e.t - x.t) < 2 * 36e5); if (u) Object.assign(u, { a: x.a, p: x.p, m: x.m }); else uff.push(x); }
+  return uff;
+}
+const TESN = y => TES(y).replace('daily_treasury_real_yield_curve', 'daily_treasury_yield_curve');
 const TES = y => 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_real_yield_curve&field_tdr_date_value=' + y;
 
 async function handler(req, res) {
   const now = Date.now(), y = new Date(now).getUTCFullYear(), err = {};
   const safe = (id, p) => p.catch(e => { err[id] = String(e.message || e).slice(0, 80); return []; });
-  const [a, b, B0, E, C, ...G] = await Promise.all([
+  const [a, b, B0, E, C, N0, N, R, W, ...G] = await Promise.all([
     safe('tassi ' + (y - 1), get(TES(y - 1)).then(rates)), safe('tassi', get(TES(y)).then(rates)),
     safe('BLS', get('https://www.bls.gov/schedule/news_release/bls.ics').then(bls)),
     safe('BEA', get('https://apps.bea.gov/API/signup/release_dates.json', 'json').then(bea)),
     safe('Census', get('https://www.census.gov/economic-indicators/calendar-listview.html').then(census)),
+    safe('curva ' + (y - 1), new Date(now).getUTCMonth() ? Promise.resolve([]) : get(TESN(y - 1)).then(curva)), safe('curva', get(TESN(y)).then(curva)),
+    safe('Fed di New York', get('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json', 'json').then(effr)),
+    safe('attese', get('https://nfs.faireconomy.media/ff_calendar_thisweek.json', 'json').then(ff)),
     ...PAGES.map(([p, i]) => safe('BLS ' + p, get('https://www.bls.gov/schedule/news_release/' + p + '.htm').then(h => blsPage(h, i))))]);
   const seen = new Set(), B = [...B0, ...G.flat()].filter(e => !seen.has(e.s + e.t) && seen.add(e.s + e.t));
-  const ev = [...B, ...E, ...C, ...fed()].filter(e => e.t > now - 36e5 * 40 && e.t < now + 864e5 * 45).sort((p, q) => p.t - q.t || q.k - p.k);
+  const ev = unisci([...B, ...E, ...C, ...fed()], W).filter(e => e.t > now - 36e5 * 40 && e.t < now + 864e5 * 45).sort((p, q) => p.t - q.t || q.k - p.k);
   const bad = Object.keys(err).length;
   res.setHeader('cache-control', 'public, max-age=300, s-maxage=' + (bad ? 600 : 3600) + ', stale-while-revalidate=86400');
-  res.status(200).json({ t: now, tassi: [...a, ...b].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-260), eventi: ev, fonti: { BLS: B.length, BEA: E.length, Census: C.length }, err });
+  res.status(200).json({ t: now, tassi: [...a, ...b].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-260), eventi: ev, curva: [...N0, ...N].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-30), effr: R[0] || null, fonti: { BLS: B.length, BEA: E.length, Census: C.length, attese: W.length }, err });
 }
 module.exports = handler;
-Object.assign(module.exports, { ny, bls, blsPage, bea, census, rates });
+Object.assign(module.exports, { ny, bls, blsPage, bea, census, rates, curva, effr, ff, unisci });

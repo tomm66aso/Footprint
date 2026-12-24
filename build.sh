@@ -1,11 +1,14 @@
 #!/bin/sh
-# Lo lancia Vercel dopo aver copiato il repo in ./repo: prepara la pagina e la funzione /api/oggi
+# Lo lancia Vercel dopo aver copiato il repo in ./repo: prepara la pagina e le funzioni /api/oggi e /api/notizie
 set -e
 O=.vercel/output
-mkdir -p $O/static $O/functions/api/oggi.func
+mkdir -p $O/static
 sh repo/pagina.sh repo $O/static/index.html
 cp repo/storia/oro-m15.bin.gz $O/static/oro-m15.bin
-cp repo/api/oggi.js $O/functions/api/oggi.func/index.js
-echo '{"runtime":"nodejs22.x","handler":"index.js","launcherType":"Nodejs","shouldAddHelpers":true,"maxDuration":20}' > $O/functions/api/oggi.func/.vc-config.json
+for f in oggi notizie; do
+  mkdir -p $O/functions/api/$f.func
+  cp repo/api/$f.js $O/functions/api/$f.func/index.js
+  echo '{"runtime":"nodejs22.x","handler":"index.js","launcherType":"Nodejs","shouldAddHelpers":true,"maxDuration":20}' > $O/functions/api/$f.func/.vc-config.json
+done
 echo '{"version":3,"routes":[{"handle":"filesystem"}]}' > $O/config.json
-sha256sum $O/static/index.html $O/functions/api/oggi.func/index.js
+sha256sum $O/static/index.html $O/functions/api/*.func/index.js
