@@ -96,8 +96,23 @@ function ff(j) {
 }
 // le attese si attaccano all'uscita ufficiale; quello che manca nei calendari ufficiali si aggiunge
 function unisci(uff, att) {
-  for (const x of att) { const u = uff.find(e => e.s === x.s && Math.abs(e.t - x.t) < 2 * 36e5); if (u) Object.assign(u, { a: x.a, p: x.p, m: x.m }); else uff.push(x); }
+  for (const x of att) { const u = uff.find(e => e.s === x.s && Math.abs(e.t - x.t) < 2 * 36e5); if (u) x.a !== undefined && Object.assign(u, { a: x.a, p: x.p, m: x.m }); else uff.push(x); }
   return uff;
+}
+// uscite che cadono sempre allo stesso modo e che i calendari ufficiali qui sopra non danno: servono per i giorni che il calendario della settimana non copre ancora
+const festaUSA = (y, m, d) => { const w = new Date(Date.UTC(y, m - 1, d)).getUTCDay(), F = (a, b) => m === a && (d === b || d === b - 1 && w === 5 || d === b + 1 && w === 1); return F(1, 1) || F(6, 19) || F(7, 4) || F(11, 11) || F(12, 25) || m === 9 && w === 1 && d <= 7 || m === 11 && w === 4 && d > 21 && d < 29 || m === 5 && w === 1 && d > 24 || m === 1 && w === 1 && d > 14 && d < 22 || m === 2 && w === 1 && d > 14 && d < 22 || m === 10 && w === 1 && d > 7 && d < 15; };
+function regole(da, a, uff) {
+  const out = [], D = 864e5, p = t => { const x = new Date(t); return [x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate(), x.getUTCDay()]; }, lav = t => { const [y, m, d, w] = p(t); return w > 0 && w < 6 && !festaUSA(y, m, d); };
+  for (let t = Math.floor(da / D) * D; t < a; t += D) {
+    const [y, m, d, w] = p(t);
+    if (!lav(t)) continue;
+    let n = 0; for (let k = 1; k <= d; k++) if (lav(Date.UTC(y, m - 1, k))) n++;                      // quale giorno lavorativo del mese
+    if (n === 1) out.push({ t: ny(y, m, d, 10, 0), n: 'ISM manifattura', k: 2, s: 'ISM', f: 'regola' });
+    if (n === 3) out.push({ t: ny(y, m, d, 10, 0), n: 'ISM servizi', k: 1, s: 'ISM servizi', f: 'regola' });
+    if (w === 4 || w === 3 && !lav(t + D)) out.push({ t: ny(y, m, d, 8, 30), n: 'Sussidi di disoccupazione', k: 1, s: 'Sussidi', f: 'regola' });
+    if (w === 3 && uff.some(e => e.s === 'NFP' && Math.abs(e.t - (t + 2 * D + 13.5 * 36e5)) < 6 * 36e5)) out.push({ t: ny(y, m, d, 8, 15), n: 'Occupati privati ADP', k: 2, s: 'ADP', f: 'regola' });
+  }
+  return out;
 }
 const TESN = y => TES(y).replace('daily_treasury_real_yield_curve', 'daily_treasury_yield_curve');
 const TES = y => 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_real_yield_curve&field_tdr_date_value=' + y;
@@ -115,10 +130,12 @@ async function handler(req, res) {
     safe('attese', get('https://nfs.faireconomy.media/ff_calendar_thisweek.json', 'json').then(ff)),
     ...PAGES.map(([p, i]) => safe('BLS ' + p, get('https://www.bls.gov/schedule/news_release/' + p + '.htm').then(h => blsPage(h, i))))]);
   const seen = new Set(), B = [...B0, ...G.flat()].filter(e => !seen.has(e.s + e.t) && seen.add(e.s + e.t));
-  const ev = unisci([...B, ...E, ...C, ...fed()], W).filter(e => e.t > now - 36e5 * 40 && e.t < now + 864e5 * 45).sort((p, q) => p.t - q.t || q.k - p.k);
+  // il calendario della settimana finisce di sabato: da lì in poi valgono le regole
+  const fino = W.length ? W.reduce((a, e) => Math.max(a, e.t), 0) : 0, sab = fino ? fino + (6 - new Date(fino).getUTCDay()) * 864e5 : now - 864e5;
+  const ev = unisci([...B, ...E, ...C, ...fed()], [...W, ...regole(sab, now + 21 * 864e5, [...B0, ...G.flat()])]).filter(e => e.t > now - 36e5 * 40 && e.t < now + 864e5 * 45).sort((p, q) => p.t - q.t || q.k - p.k);
   const bad = Object.keys(err).length;
   res.setHeader('cache-control', 'public, max-age=300, s-maxage=' + (bad ? 600 : 3600) + ', stale-while-revalidate=86400');
   res.status(200).json({ t: now, tassi: [...a, ...b].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-260), eventi: ev, curva: [...N0, ...N].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-30), effr: R[0] || null, fonti: { BLS: B.length, BEA: E.length, Census: C.length, attese: W.length }, err });
 }
 module.exports = handler;
-Object.assign(module.exports, { ny, bls, blsPage, bea, census, rates, curva, effr, ff, unisci });
+Object.assign(module.exports, { ny, bls, blsPage, bea, census, rates, curva, effr, ff, unisci, regole, festaUSA });

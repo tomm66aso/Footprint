@@ -10,12 +10,12 @@ new ResizeObserver(size).observe($('wrap'));
 Promise.all([400,500,600,700].map(w=>document.fonts?.load(`${w} 13px "Archivo Narrow"`))).catch(()=>{}).then(()=>{dirty=hfast=true;lento=0});
 let lp=0,pf=0,shown='';
 // prezzo in testata: dal vivo, oppure quello del replay
-function testata(){const rp=S.view==='gr'&&RP.on,p=pz(),o=rp?null:open0(),d=p!==null&&o!==null?p-o:null,s=p===null?'–':px(p),k=s+(rp?RP.t:d===null?'':d.toFixed(1));if(k===shown)return;shown=k;$('price').textContent=s;const c=$('chg');
-  c.dataset.d=rp?'rp':d===null?'':d>=0?'su':'giu';c.textContent=rp?`${ampio.matches?`Replay, ${giorno(RP.t,1)}`:giorno(RP.t,1).slice(4)} ${new Date(RP.t+Core.off(RP.t)).getUTCFullYear()}, ${hm(RP.t)}`:d===null?'':`${d>=0?'+':'−'}${Math.abs(d).toFixed(1)} $${ampio.matches?' dalle 23:00':''}`;document.title=(last===null?'':px(last,1)+' · ')+'Oro dal vivo'}
+function testata(){const rp=S.view==='gr'&&RP.on,p=pz(),o=rp?null:open0(),d=p!==null&&o!==null?p-o:null,s=p===null?'–':px(p),k=S.view+s+(rp?RP.t:d===null?'':d.toFixed(1));if(k===shown)return;shown=k;$('price').textContent=s;const c=$('chg');
+  c.dataset.d=rp?'rp':d===null?'':d>=0?'su':'giu';c.textContent=rp?`${ampio.matches?`Replay, ${giorno(RP.t,1)}`:giorno(RP.t,1).slice(4)} ${new Date(RP.t+Core.off(RP.t)).getUTCFullYear()}, ${hm(RP.t)}`:d===null?'':`${d>=0?'+':'−'}${Math.abs(d).toFixed(1)} $${ampio.matches&&!GK.includes(S.view)?' dalle 23:00':''}`;document.title=(last===null?'':px(last,1)+' · ')+'Oro dal vivo'}
 function frame(t){requestAnimationFrame(frame);const v=S.view,g=v==='gr'||v==='fp';
   if(glide){const d=Math.min(40,t-glide.t);glide.t=t;off+=glide.x*d/V.cw;if(man)man.mid+=glide.y*d/man.ppd;const k=Math.exp(-d/260);glide.x*=k;glide.y*=k;if(Math.hypot(glide.x,glide.y)<.03||!g)glide=null;live1()}
   if(v==='gr')scorri(Math.min(120,t-pf));pf=t;
-  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:v==='st'?CS.visto&&CS.q<1?0:300:v==='db'?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='st'?setupV(t):v==='db'?cruscotto(t):v==='gr'?grafico():draw();ffast=false;testata()}}
+  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:v==='st'?CS.visto&&CS.q<1?0:300:v==='db'?300:v==='ma'||v==='di'?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='st'?S.stv?numeriV(t):setupV(t):v==='db'?cruscotto(t):v==='ma'?macroV(t):v==='di'?diarioV(t):v==='gr'?grafico():draw();ffast=false;testata()}}
 requestAnimationFrame(frame);
 setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
@@ -28,4 +28,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;lent
 addEventListener('online',()=>{restart();for(const x of X)if(!x.ok)xOpen(x)});
 loadOg();setInterval(loadOg,36e5);klines().then(slow).then(oiNow);setInterval(()=>{if(hist==='ok'&&!document.hidden)annoApri()},2500);open();X.forEach(xOpen);setInterval(oiNow,15000);setInterval(slow,600000);
 new ResizeObserver(()=>equity()).observe($('eq'));
-window.__fp={D5,A5,SU:()=>SU,SV:()=>SV,TRD:()=>TRD,AP:()=>AP,CS,casiDi,fase,cfg,fuoco,FS,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,DL:()=>DL,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
+window.__fp={D5,A5,SU:()=>SU,SV:()=>SV,TRD:()=>TRD,AP:()=>AP,CS,casiDi,MK,MKw,perche,legamiM,giornateM,NZ:()=>NZ,filo,situazione,livelliO,MA,cfg,fuoco,FS,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};

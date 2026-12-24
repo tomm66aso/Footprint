@@ -1,6 +1,6 @@
 # Oro dal vivo
 
-Piattaforma sull'oro: dashboard da comporre, grafico a candele con disegni e replay, footprint, ordini in attesa. È una pagina sola, senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget, Gate e CFTC. Solo tassi e calendario USA passano da una piccola funzione (`api/oggi.js`), perché quei siti non si leggono dal browser.
+Piattaforma sull'oro in cinque sezioni: Oggi, Grafico (candele, footprint, ordini, DOM), Macro, Setup, Diario. È una pagina sola, senza chiavi: il browser di chi la apre si collega direttamente ai dati pubblici di Binance, Bybit, OKX, Bitget, Gate e CFTC. Solo tassi, calendario USA e titoli delle notizie passano da due piccole funzioni (`api/oggi.js`, `api/notizie.js`), perché quei siti non si leggono dal browser.
 
 ## Com'è fatto il codice
 
@@ -12,7 +12,10 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `core.js` | calcoli puri, senza pagina né rete, coperti dai test |
 | `base.js`, `dati.js`, `libri.js`, `misure.js` | impostazioni, collegamenti agli exchange, libri ordini, storia delle candele, sentiment |
 | `footprint.js`, `ordini.js`, `candele.js`, `oggi.js` | i grafici |
-| `riquadri.js`, `dashboard.js` | i dati della dashboard e il modo di comporla |
+| `giornata.js`, `dashboard.js` | la sezione Oggi: frase, giornata intera, filo degli orari, i tre riquadri |
+| `macro.js`, `usa.js` | la sezione Macro; come ha reagito l'oro ai dati USA dal 2012 al 2022 |
+| `mercati.js`, `notizie.js` | gli altri mercati e quanto spiegano dell'oro; titoli e dollari mossi dopo ognuno |
+| `riquadri.js` | i riquadri di Macro, Setup e Diario |
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
 | `mercato.js` | mercato aperto o chiuso, detto a parole (il calendario è in `core.js`) |
 | `dom.js` | DOM: ordini in attesa e scambi, riga per riga |
@@ -21,31 +24,47 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `setup.js` | i setup scritti dall'utente, i casi passati, la prova dell'occhio |
 | `dieci.js` | dieci anni di candele M15 per provare i setup, verso della giornata, stop vicino ai numeri tondi |
 | `mappa.js` | mappa delle probabilità sul grafico a candele: ventaglio, targhe, elenco, verifica |
-| `momenti.js`, `tratti.js` | la parte alta della dashboard: preparo, opero, in trade, rivedo; piano, limiti, trade segnati |
+| `momenti.js`, `tratti.js` | setup in corso, trade segnati, piano, limiti, la sezione Diario |
 
 Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per vedere la pagina: `sh pagina.sh . index.html`.
 
-## Dashboard (`#dashboard`)
+## Oggi (`#oggi`)
 
-- **Momenti della giornata**: Preparo (fino alla fine dell'Asia), Opero (fino all'uscita dell'ultimo setup), In trade (con un trade segnato), Rivedo. Cambia da sola, si può forzare.
+- **La frase**: dove sta il prezzo rispetto ad Asia e ieri, oppure il setup o il trade in corso. Sotto, quanto si è mosso finora contro una giornata tipica (mediana dei 20 giorni prima) e il dato USA che conta.
+- **La giornata**: dalle 23:00 alle 23:00. A sinistra le candele M15, a destra quello che manca. Accanto ai livelli c'è la probabilità di arrivarci prima della chiusura, dallo stesso modello della mappa. La barra di un dato USA è larga quanto l'oro si muove di solito nei 15 minuti dopo.
+- **Il filo**: rotture, setup scattati, trade, dati e notizie al loro orario, con i dollari mossi dall'oro nei 15 minuti dopo. Se sono troppi restano i più importanti.
+- **Perché si muove**: il movimento dalle 23:00 diviso tra dollaro (euro/dollaro), tassi USA (ETF sui titoli a 20 anni), borse (S&P 500) e "solo oro". I pesi vengono da una regressione sui rendimenti a 15 minuti dell'ultimo mese; la quota spiegata è misurata su giornate lasciate fuori dal calcolo. Provato sul 2013-2022 con euro e yen: spiegano in media un quarto dei movimenti di giornata, dal 10% al 55% secondo l'anno. Quello che resta della mattina non dice niente sul pomeriggio: è una lettura, non un segnale.
+- **I tuoi setup**: a che punto sono e la media in R nei dieci anni. **Il prossimo dato**: da che parte è andato l'oro.
+- **La fascia** compare solo quando c'è da decidere: setup scattato (a favore, contro, stop, lotti), trade aperto, trade da segnare a mano. La pagina non manda ordini. Stop e obiettivo si controllano sui minuti di Binance, anche dopo aver chiuso e riaperto la pagina. Se cadono nello stesso minuto vale lo stop.
 - **A favore e contro**: per ogni condizione misurabile si confrontano i casi dell'ultimo anno che erano come adesso con gli altri. Compare solo se i due gruppi hanno almeno 20 casi e la quota che arriva a 1R cambia di almeno 8 punti. Sentiment, fondi, dati USA e livelli sul percorso sono contesto, non misurato (pallino vuoto).
-- **Trade segnati a mano**: la pagina non manda ordini. Stop e obiettivo si controllano sui minuti di Binance, anche dopo aver chiuso e riaperto la pagina. Se cadono nello stesso minuto vale lo stop.
-- **Limiti**: trade al giorno, perdita massima in R, minuti prima dei dati USA. Avvisano soltanto.
-- **È già stato fatto?**: nelle giornate con il prezzo nello stesso punto del range (±15%) alla stessa ora, quante volte massimo e minimo erano già quelli definitivi. **Giornate simili**: percorso dalle 23:00 più vicino, misurato sull'ampiezza tipica dei 20 giorni prima.
-- Sotto, i riquadri: più disposizioni con nome (Oggi, Mattina, Londra, New York, Settimana, più le proprie). **Componi** apre l'elenco di tutti i dati: si mettono, si tolgono, si trascinano dal titolo, si allargano dall'angolo. Tutto resta nel browser (`footprint-oro-dash`).
-- **Atteso oggi** e **La giornata**: movimento atteso dalle opzioni sull'oro di Bybit (`XAUT`). Parte dal prezzo delle 23:00 e cresce con la radice del tempo: prezzo × volatilità × √(ore / anno). La volatilità è interpolata a 24 ore, presa alla prima apertura della giornata e poi ferma.
-- **Notte**: confronto con le 22 mattine feriali precedenti, su candele da 15 minuti.
-- **Prossima ora**: ampiezza stimata dei prossimi 60 minuti. Regressione sul logaritmo dell'ampiezza con ora del giorno, ultima ora e ultime 24, imparata nel browser su un anno di candele da un'ora. Non dice la direzione.
-- **Sentiment**: quota long dei conti su Binance e Bybit, delle posizioni dei conti grandi e dei fondi sul COMEX. Le prime tre vanno bene per uso proprio: per venderla servono permessi scritti.
-- **Dati USA**: BLS, BEA, Census e Fed. Mancano le richieste di disoccupazione e gli indici ISM. Le date della Fed 2027 sono scritte in `api/oggi.js` e vanno riviste a mano.
-- **Fondi sul COMEX**: report CFTC `72hh-3qpy`, tre anni. **Tassi reali**: Treasury a 10 anni indicizzato all'inflazione.
+
+## Macro (`#macro`)
+
+- **I dati in arrivo**: BLS, BEA, Census e Fed per le date ufficiali. Previsione e dato precedente vengono dal calendario settimanale di Forex Factory, che copre solo la settimana in corso. Oltre, ISM (primo e terzo giorno lavorativo del mese), ADP (mercoledì prima dell'occupazione) e sussidi (giovedì) seguono la loro regola abituale. Le date della Fed 2027 sono scritte in `api/oggi.js` e vanno riviste a mano.
+- **Scenario**: 16 dati, dal 2012 al 2022, divisi tra sopra e sotto le attese: percentuale nei primi 15 minuti, media, percorso fino alle 22:00. Misure in parti di una giornata tipica, riportate in dollari di oggi. Sotto il 56% o con meno di 25 casi dice "nessun verso chiaro". Numeri e metodo in `storia/usa.py`.
+- **Altri mercati**: prezzo, variazione dalle 23:00, correlazione con l'oro sui rendimenti di un'ora dell'ultimo mese.
+- **La Fed**: il tasso atteso si ricava dai titoli di Stato a 3, 6 e 12 mesi, togliendo il pezzo più corto. È una stima: dentro c'è anche un piccolo premio.
+- **Notizie**: titoli dai feed RSS di Investing.com Italia, filtrati per tema; se non rispondono, da Google News. Solo titolo, orario, testata e collegamento. Vanno bene per uso proprio: per vendere la piattaforma servono permessi.
+- **Chi è già dentro**: quota long dei conti su Binance e Bybit, dei conti grandi e dei fondi sul COMEX. Anche queste per uso proprio. **Fondi sul COMEX**: report CFTC `72hh-3qpy`, tre anni. **Tassi reali**: Treasury a 10 anni indicizzato all'inflazione. **Opzioni aperte**: Bybit `XAUT`.
+
+## Diario (`#diario`)
+
+- Piano del giorno, limiti (trade al giorno, perdita massima in R, minuti prima dei dati USA: avvisano soltanto), regole rispettate, ultimi trade, dove e quando si guadagna, uscite alternative, nota, checklist. Tutto resta nel browser.
 
 ## Setup (`#setup`)
+
+Due facce: **Casi passati** e **Oggi in numeri**.
 
 - Un setup è un livello (range asiatico, ieri, settimana scorsa, prima ora di Londra), un comportamento (falsa rottura, rottura, rottura e ritorno), un orario, una durata di candela, un obiettivo in R e un'uscita. Al massimo uno al giorno, il primo.
 - Ingresso alla chiusura della candela. Stop: estremo raggiunto (falsa rottura), altro lato della candela (rottura), estremo del ritorno. L'esito si misura su candele da 5 minuti; nello stesso intervallo vale lo stop. Spread e commissioni esclusi.
 - **Il tuo occhio**: i casi escono in ordine mescolato, senza data e con i prezzi in dollari dall'ingresso. Si confrontano quelli presi con tutti gli altri; da 20 presi e 20 lasciati compare anche il margine di errore.
 - **Cosa cambia il risultato**: sette condizioni note già all'ingresso. Sono tante prove sugli stessi dati: una differenza può uscire anche per caso.
+
+### Oggi in numeri
+- **È già stato fatto?**: nelle giornate con il prezzo nello stesso punto del range (±15%) alla stessa ora, quante volte massimo e minimo erano già quelli definitivi. **Giornate simili**: percorso dalle 23:00 più vicino, misurato sull'ampiezza tipica dei 20 giorni prima.
+- **Notte**: confronto con le 22 mattine feriali precedenti, su candele da 15 minuti.
+- **Prossima ora**: ampiezza stimata dei prossimi 60 minuti. Regressione sul logaritmo dell'ampiezza con ora del giorno, ultima ora e ultime 24, imparata nel browser su un anno di candele da un'ora. Non dice la direzione.
+- **Atteso oggi**: movimento atteso dalle opzioni sull'oro di Bybit (`XAUT`). Parte dal prezzo delle 23:00 e cresce con la radice del tempo: prezzo × volatilità × √(ore / anno). La volatilità è interpolata a 24 ore, presa alla prima apertura della giornata e poi ferma.
 
 ## Dieci anni di storia
 
@@ -69,10 +88,11 @@ Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per ved
 - Sul passato, volume e delta di un rettangolo sono stimati dalle candele: il volume è distribuito sui prezzi toccati.
 
 ### Mappa delle probabilità
-Solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità** (o da "Cosa mostrare"). Footprint e ordini non la mostrano.
+Il ventaglio sta solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità** (o da "Cosa mostrare"). Footprint e ordini non la mostrano.
 - **Cosa dice**: la probabilità che il prezzo arrivi a un livello entro le 23:00 (o le 17:30). Vale per massimi e minimi di oggi, Asia, ieri e settimana scorsa, per le linee orizzontali e per i rettangoli. Su long e short dice chi viene toccato per primo, obiettivo o stop.
 - **Come lo calcola** (`core.js`, da `giornoP` a `provaP`): la giornata è divisa in 96 quarti d'ora. L'ampiezza che resta viene dal profilo tipico degli ultimi 40 giorni e da quanto si è mosso il prezzo nell'ultima ora, oggi e ieri. La distanza del livello in ampiezze dà una probabilità, corretta con una logistica su quello che è successo davvero.
 - **Non sa la direzione** e non sa dei dati USA in arrivo.
+- La sezione Oggi usa lo stesso modello per dire quante volte su 100 si arriva a un livello.
 - **Verifica**: ogni giorno impara solo da quelli prima. Su dati veri, 23 dicembre 2026: 45.182 previsioni su 216 giorni, dette e successe entro 4 punti in ogni fascia del 10%. La pagina rifà il conto da sola in "Quanto ci prende".
 - Prima dell'1:00, dopo le 22:30 e nel weekend non risponde. Nel replay parte da fine febbraio 2026.
 
@@ -118,6 +138,7 @@ Perpetual sull'oro. Non è il future GC del COMEX e non è lo spot del broker. P
 | Scambi e candele dal vivo | `wss://fstream.binance.com/market/ws/xauusdt@aggTrade/xauusdt@kline_1m/xauusdt@forceOrder` |
 | Candele passate | `GET https://fapi.binance.com/fapi/v1/klines` |
 | Scambi passati (ultime 48 ore) | `GET https://fapi.binance.com/fapi/v1/aggTrades` |
+| Altri mercati | stesse candele per `XAGUSDT`, `TMFUSDT`, `SPYUSDT`, `QQQUSDT`, `CLUSDT`, `COPPERUSDT`, `XPTUSDT`, `BTCUSDT`; `EURUSDT` da `api.binance.com` |
 | Bybit `XAUUSDT` | `wss://stream.bybit.com/v5/public/linear`, quantità in once |
 | OKX `XAU-USDT-SWAP` | `wss://ws.okx.com:8443/ws/v5/public` (in alternativa porta standard e server europeo), 1 contratto = 0.001 once |
 | Bitget `XAUUSDT` | `wss://ws.bitget.com/v2/ws/public`, quantità in once |
@@ -134,7 +155,7 @@ Gli altri quattro exchange si contano da quando si apre la pagina. Prima di somm
 
 ## Scheda Ordini
 
-Si apre dalla linguetta in alto o con `#ordini` in fondo all'indirizzo. I libri ordini si leggono ogni 2 secondi, solo mentre la scheda è aperta (anche in secondo piano: le letture partono dai messaggi degli exchange, non dai timer). L'ultima ora resta a 2 secondi, le 24 ore precedenti a 10 secondi. Le letture si salvano nel browser (IndexedDB, un pezzo ogni 10 minuti, circa 14 MB al giorno) e tornano dopo un ricaricamento. Ogni browser vede solo quello che ha raccolto lui.
+Si apre da Grafico, tasto Ordini, o con `#ordini` in fondo all'indirizzo. I libri ordini si leggono ogni 2 secondi, solo mentre la scheda è aperta (anche in secondo piano: le letture partono dai messaggi degli exchange, non dai timer). L'ultima ora resta a 2 secondi, le 24 ore precedenti a 10 secondi. Le letture si salvano nel browser (IndexedDB, un pezzo ogni 10 minuti, circa 14 MB al giorno) e tornano dopo un ricaricamento. Ogni browser vede solo quello che ha raccolto lui.
 
 | Exchange | Canale |
 | --- | --- |
@@ -164,4 +185,4 @@ Alcuni exchange bloccano certi paesi, tra cui gli Stati Uniti: da lì la pagina 
 
 Sito: https://footprint-oro.vercel.app
 
-Il progetto Vercel `footprint-oro` scarica questo repo da `main` e lancia `build.sh`, che prepara la pagina e la funzione `/api/oggi`. L'aggiornamento non è automatico: dopo una modifica serve un nuovo deploy da Vercel (Redeploy). Per renderlo automatico, l'app GitHub di Vercel deve avere accesso a questo repo.
+Il progetto Vercel `footprint-oro` scarica questo repo da `main` e lancia `build.sh`, che prepara la pagina e le funzioni `/api/oggi` e `/api/notizie`. L'aggiornamento non è automatico: dopo una modifica serve un nuovo deploy da Vercel (Redeploy). Per renderlo automatico, l'app GitHub di Vercel deve avere accesso a questo repo.

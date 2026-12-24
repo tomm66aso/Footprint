@@ -17,7 +17,7 @@ const acc=e=>{const a=accord(e.t,e.end,e.dir);return a.tot>1?` Accordo: ${a.ok} 
 const riga=e=>({confermata:`Chiude a ${px(e.c)}, fuori dal range, con delta ${sgn(e.d)} once (${pct(e.d/e.v)} del volume).`,
   assorbita:`Tocca ${px(e.ext)} con delta ${sgn(e.d)} once (${pct(e.d/e.v)}), poi richiude dentro a ${px(e.c)}.`,
   debole:`${e.out?'Chiude fuori a':'Tocca '+px(e.ext)+' e chiude a'} ${px(e.c)}, ma il delta è solo ${pct(e.d/e.v)} del volume.`})[e.kind];
-let pk='',ek='',SIG={k:'wait',h:'In attesa dei dati',p:'Il range asiatico compare appena arriva lo storico.'},EVH='';
+let pk='',ek='';
 function panel(s){
   let k='wait',h='',p='',b='';const R=s.hi!==null?`${px(s.lo)} – ${px(s.hi)}`:'';
   const e=s.events.at(-1);
@@ -32,9 +32,9 @@ function panel(s){
       :last!==null?`Range ${R}. Mancano ${Math.max(0,s.hi-last).toFixed(1)} $ al massimo e ${Math.max(0,last-s.lo).toFixed(1)} $ al minimo.`:`Range ${R}.`}
   {const n=groups(now(),now()+36e5).find(g=>g.k===2);if(n)p+=` Alle ${hm(n.t)} dati USA: ${n.L.map(e=>e.s).join(', ')}.`}
   if(s.cover!==undefined&&s.cover<.97&&s.phase!=='asia'&&s.hi!==null)p+=' Attenzione: mancano alcuni minuti della notte.';
-  SIG={k,h,p:b||p};const key=k+h+p;if(key!==pk){pk=key;const g=$('sig');g.dataset.s=k;g.firstElementChild.textContent=h;g.lastElementChild.textContent=p}
+  const key=k+h+p;if(key!==pk){pk=key;const g=$('sig');g.dataset.s=k;g.firstElementChild.textContent=h;g.lastElementChild.textContent=p}
   const li=s.events.length?s.events.map(e=>`<li><span>${hm(e.t)}</span><div><b>${e.dir>0?'▲ Rialzo':'▼ Ribasso'}, ${e.kind}</b><span>${riga(e)}${acc(e)}${retro(e)}</span></div></li>`).reverse().join(''):'<li class="solo">Ancora nessuna.</li>';
-  EVH=li;if(li!==ek){ek=li;$('ev').innerHTML=li}}
+  if(li!==ek){ek=li;$('ev').innerHTML=li}}
 
 // pannello: quota di delta per exchange nella candela del segnale in corso
 const who=()=>{const d=whoD();$('whoh').textContent=d.t;put3($('who'),d.h);put3($('whop'),d.p)};

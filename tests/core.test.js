@@ -283,3 +283,9 @@ console.log('dieci anni ok')}
  // tempo di borsa: tra giovedì 24 e lunedì 28 passa un giorno solo
  assert.equal(Core.borsa(Z('2026-12-28T10:00'))-Core.borsa(Z('2026-12-24T10:00')),864e5);assert.equal(Core.borsa(Z('2026-12-23T10:00'))-Core.borsa(Z('2026-12-16T10:00')),5*864e5);
  console.log('calendario ok')}
+// il legame con gli altri mercati: torna i coefficienti veri e una quota spiegata onesta
+{let h=7;const r=()=>{h=Math.imul(h^h>>>15,2246822507)+0x9e3779b9|0;return((h>>>0)/4294967296-.5)*2},G=[...Array(22)].map(()=>{const x=[...Array(88)].map(()=>[r(),r()]);return{x,y:x.map(([a,b])=>.6*a-1.1*b+r()*.8)}}),q=Core.legami(G);
+  assert(Math.abs(q.b[0]-.6)<.05&&Math.abs(q.b[1]+1.1)<.06,q.b);assert(q.r2>.6&&q.r2<.8,q.r2);
+  const z=Core.legami(G.map(g=>({x:g.x,y:g.y.map(()=>r())})));assert(z.r2<.02,z.r2);assert.equal(Core.legami(G.slice(0,5)),null);
+  assert(Core.correla([...Array(50)].map((_,i)=>[i,-2*i]))<-.999);assert.equal(Core.correla([[1,2]]),null);console.log('legami ok')}
+

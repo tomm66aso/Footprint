@@ -5,6 +5,7 @@ O=.vercel/output
 mkdir -p $O/static
 sh repo/pagina.sh repo $O/static/index.html
 cp repo/storia/oro-m15.bin.gz $O/static/oro-m15.bin
+cp repo/storia/usa.json $O/static/usa.json
 for f in oggi notizie; do
   mkdir -p $O/functions/api/$f.func
   cp repo/api/$f.js $O/functions/api/$f.func/index.js

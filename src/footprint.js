@@ -26,7 +26,7 @@ const complete=b=>(b.t>=cover||hist==='err'&&b.t+S.tf*MIN>cover)&&!gaps.some(g=>
 
 const hv=$('hv'),hx=hv.getContext('2d'),ov=$('ov'),ox=ov.getContext('2d');
 let DPR0=0;   // densità forzata, solo mentre si scatta una foto
-function size(){if(S.view==='db'||S.view==='st')return;const r=$('wrap').getBoundingClientRect(),d=DPR0||Math.min(3,devicePixelRatio||1);
+function size(){if(!GK.includes(S.view))return;const r=$('wrap').getBoundingClientRect(),d=DPR0||Math.min(3,devicePixelRatio||1);
   view.W=r.width;view.H=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);hv.width=cv.width;hv.height=cv.height;hx.setTransform(d,0,0,d,0,0);ov.width=cv.width;ov.height=cv.height;ox.setTransform(d,0,0,d,0,0);dirty=true}
 
 const minStep=tf=>tf===1?2:tf<=5?5:tf<=30?10:20;

@@ -470,6 +470,16 @@ const Core=(()=>{
       n+=gn;gg.push(i);E.push([gp,gy,gn])}
     const U=E.slice(-ult).reduce((a,e)=>[a[0]+e[0],a[1]+e[1],a[2]+e[2]],[0,0,0]);
     return{n,giorni:gg.length,ult:U[2]?{p:U[0]/U[2],y:U[1]/U[2],n:Math.min(ult,E.length)}:null,S:S.map(f=>{if(!f.n)return null;const y=f.y/f.n;let v=0;for(const[a,b]of f.g.values())v+=(a-y*b)**2;return{n:f.n,p:f.p/f.n,y,e:1.96*Math.sqrt(v)/f.n}})}}
-  return{MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
+  /* quanto del movimento dell'oro spiegano gli altri mercati. G: giornate {y:[...], x:[[...],...]} di rendimenti a 15 minuti.
+     b: di quanto si muove l'oro quando si muove ognuno, a parità degli altri. r2: quota spiegata su giornate lasciate fuori dal calcolo, quindi onesta */
+  function risolvi(M,v){const n=v.length,A=M.map((r,i)=>[...r,v[i]]);for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;if(Math.abs(A[p][i])<1e-18)return null;[A[i],A[p]]=[A[p],A[i]];for(let j=0;j<n;j++)if(j!==i){const f=A[j][i]/A[i][i];for(let k=i;k<=n;k++)A[j][k]-=f*A[i][k]}}return A.map((r,i)=>r[n]/r[i])}
+  function legami(G){const k=G[0]?.x[0]?.length;if(!k||G.length<8)return null;
+    const Q=G.map(g=>{const M=Array.from({length:k},()=>Array(k).fill(0)),v=Array(k).fill(0);let yy=0;g.y.forEach((y,t)=>{yy+=y*y;for(let i=0;i<k;i++){v[i]+=g.x[t][i]*y;for(let j=0;j<k;j++)M[i][j]+=g.x[t][i]*g.x[t][j]}});return{M,v,yy}});
+    const T={M:Array.from({length:k},(_,i)=>Array.from({length:k},(_,j)=>Q.reduce((a,q)=>a+q.M[i][j],0))),v:Array.from({length:k},(_,i)=>Q.reduce((a,q)=>a+q.v[i],0))},yy=Q.reduce((a,q)=>a+q.yy,0);
+    const stima=q=>risolvi(T.M.map((r,i)=>r.map((m,j)=>(m-(q?q.M[i][j]:0))*(i===j?1.02:1))),T.v.map((m,i)=>m-(q?q.v[i]:0))),b=stima(null);if(!b||!yy)return null;
+    let er=0;for(const q of Q){const c=stima(q);if(!c)return null;er+=q.yy;for(let i=0;i<k;i++){er-=2*c[i]*q.v[i];for(let j=0;j<k;j++)er+=c[i]*c[j]*q.M[i][j]}}
+    return{b,r2:1-er/yy,n:G.length}}
+  const correla=L=>{const n=L.length;if(n<20)return null;let a=0,b=0;for(const[x,y]of L){a+=x;b+=y}a/=n;b/=n;let p=0,q=0,r=0;for(const[x,y]of L){p+=(x-a)*(y-b);q+=(x-a)**2;r+=(y-b)**2}return q&&r?p/Math.sqrt(q*r):null};
+  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
 })();
 /*CORE-END*/

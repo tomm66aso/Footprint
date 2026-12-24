@@ -54,10 +54,10 @@ async function loadCh(){if(document.hidden&&CH)return;try{const r=await fetch('h
     if(iv&&!L[d0]){L[d0]=+iv.toFixed(4);for(const k of Object.keys(L).sort().slice(0,-90))delete L[k];try{localStorage.setItem('footprint-oro-iv',JSON.stringify(L))}catch{}}
     IV0={d:d0,iv:L[d0]||iv,now:iv}}
   catch{chErr=true}dirty=true}
-async function loadOg(){try{const r=await fetch('/api/oggi');if(!r.ok)throw 0;const d=await r.json();EV=d.eventi||[];TA=d.tassi||[];oggiErr=Object.keys(d.err||{}).join(', ')}catch{oggiErr='tutto'}dirty=true}
+async function loadOg(){try{const r=await fetch('/api/oggi');if(!r.ok)throw 0;const d=await r.json();EV=(d.eventi||[]).sort((a,b)=>a.t-b.t);TA=d.tassi||[];CU=d.curva||[];EF=d.effr||null;oggiErr=Object.keys(d.err||{}).join(', ')}catch{oggiErr='tutto'}dirty=true}
 async function loadCot(){try{const r=await fetch('https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$select=report_date_as_yyyy_mm_dd,m_money_positions_long_all,m_money_positions_short_all&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=157');if(!r.ok)throw 0;
     COT=(await r.json()).map(d=>({t:Date.parse(d.report_date_as_yyyy_mm_dd.slice(0,10)),l:+d.m_money_positions_long_all,s:+d.m_money_positions_short_all})).filter(d=>d.l>0).reverse();cotErr=false}catch{cotErr=true}dirty=true}
-let ogOn=false;function oggiOn(){if(ogOn)return;ogOn=true;loadCh();loadCot();setInterval(()=>{if(haW('gio','att','opz'))loadCh()},3e5);setInterval(loadCot,6*36e5)}
+let ogOn=false;function oggiOn(){if(ogOn)return;ogOn=true;loadCh();loadCot();setInterval(()=>{if(S.view==='ma'||S.view==='st')loadCh()},3e5);setInterval(loadCot,6*36e5)}
 // uscite allo stesso minuto: una riga sola
 const groups=(a,z)=>{const G=[];for(const e of EV){if(e.t<a||e.t>=z)continue;const g=G.at(-1);if(g&&g.t===e.t){g.L.push(e);g.k=Math.max(g.k,e.k)}else G.push({t:e.t,k:e.k,L:[e]})}return G};
 async function oiNow(){if(hist!=='ok'||document.hidden||btBusy||now()<pausedTill)return;try{const d=await get('openInterest?symbol='+SYM);oiPush('binance',+d.openInterest)}catch{}}
@@ -118,7 +118,7 @@ async function klines(){
 
 /* scambi passati: prima i buchi, poi indietro fino alla candela più a sinistra che stai guardando */
 let btBusy=false,busy=false,nextAt=0,sent=0,fails=0;
-const wantFrom=()=>S.view==='db'?haW('foo')?fooFrom:Infinity:S.view==='gr'?Infinity:S.view==='hm'?now()-Math.min(4*36e5,Math.max(36e5,hoff+S.hw*MIN)):S.colW>=26&&view.left?view.left:Infinity;
+const wantFrom=()=>S.view!=='fp'&&S.view!=='hm'?Infinity:S.view==='hm'?now()-Math.min(4*36e5,Math.max(36e5,hoff+S.hw*MIN)):S.colW>=26&&view.left?view.left:Infinity;
 async function pump(){
   if(btBusy||busy||now()<nextAt||now()<pausedTill||minId===null||hist==='err')return;
   const g=gaps[0];
