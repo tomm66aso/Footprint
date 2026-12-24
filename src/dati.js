@@ -4,7 +4,8 @@ let minId=null,maxId=null,cover=Infinity,lastT=0,last=null,gaps=[],hist='wait',l
 let off=0,sel=null,dirty=true,step=10,pausedTill=0,exhausted=false;
 const minute=t=>{let m=mins.get(t);if(!m)mins.set(t,m={cells:new Map()});return m};
 
-function put(d){const t=Math.floor(d.T/MIN)*MIN;Core.addTrade(minute(t).cells,+d.p,+d.q,d.m);vput(d.T,+d.p,+d.q,d.m)}
+function put(d){const t=Math.floor(d.T/MIN)*MIN;Core.addTrade(minute(t).cells,+d.p,+d.q,d.m);vput(d.T,+d.p,+d.q,d.m);if(d.T>now()-FKEEP){const k=Math.floor(d.T/5000);BIN.set(k,(BIN.get(k)||0)+ +d.q)}}
+const BIN=new Map();                 // once di Binance ogni 5 secondi, per il ritmo nel DOM
 const fine=new Map(),FKEEP=45*MIN;   // ultimi 45 minuti: 5 secondi -> prezzo -> [vendute, comprate]
 function vput(T,p,q,sell){if(T<now()-FKEEP)return;const k=Math.floor(T/5000);let c=fine.get(k);if(!c)fine.set(k,c=new Map());Core.addTrade(c,p,q,sell)}
 function putK(t,o,h,l,c,v,b){const m=minute(t);if(m.v!==undefined&&m.v>v)return;Object.assign(m,{o,h,l,c,v,b})}
@@ -118,8 +119,8 @@ async function klines(){
 
 /* scambi passati: prima i buchi, poi indietro fino alla candela più a sinistra che stai guardando */
 let btBusy=false,busy=false,nextAt=0,sent=0,fails=0;
-const vuole=(v,w,l)=>v!=='fp'&&v!=='hm'?Infinity:v==='hm'?now()-Math.min(4*36e5,Math.max(36e5,hoff+S.hw*MIN)):w>=26&&l?l:Infinity;
-const wantFrom=()=>GK.includes(S.view)&&multi()?Math.min(vuole(S.view,S.colW,view.left),...altri().map(i=>vuole(S.ri.P[i].v,S.ri.P[i].colW,RI.T[i].view.left))):vuole(S.view,S.colW,view.left);
+const vuole=(v,w,l,p=S)=>v==='gr'?vuoleB(p):v!=='fp'&&v!=='hm'?Infinity:v==='hm'?now()-Math.min(4*36e5,Math.max(36e5,hoff+S.hw*MIN)):w>=26&&l?l:Infinity;
+const wantFrom=()=>Math.min(domOn()?now()-3*MIN:Infinity,GK.includes(S.view)&&multi()?Math.min(vuole(S.view,S.colW,view.left),...altri().map(i=>vuole(S.ri.P[i].v,S.ri.P[i].colW,RI.T[i].view.left,S.ri.P[i]))):vuole(S.view,S.colW,view.left));
 async function pump(){
   if(btBusy||busy||now()<nextAt||now()<pausedTill||minId===null||hist==='err')return;
   const g=gaps[0];
@@ -133,7 +134,7 @@ async function pump(){
       const ok=a.filter(d=>d.a<top);
       if(top===minId){ // non applicare se nel frattempo si è ripartiti da zero
         if(!ok.length)exhausted=true;
-        else{for(const d of ok)put(d);minId=from;cover=ok[0].T}}}
+        else{for(const d of ok)put(d);passatiB(ok);minId=from;cover=ok[0].T}}}
     fails=0}
   catch{if(++fails>=4)exhausted=true}
   busy=false;dirty=true;

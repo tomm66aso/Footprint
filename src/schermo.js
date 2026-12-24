@@ -1,7 +1,7 @@
 /* ---- schermo intero: il grafico prende tutto, i comandi galleggiano e si nascondono da soli ---- */
 let qT=0,tocco=null;const BD=document.body,dito=matchMedia('(hover:none)'),intero=()=>BD.classList.contains('full');
 // quando devono restare: replay, disegno in corso, pannello aperto, mouse o tastiera sui comandi
-const serve=()=>RP.on||!!tool||!$('sty').hidden||BD.classList.contains('dt')||!!document.querySelector('dialog[open]')||!dito.matches&&!!document.querySelector('header:hover,#dt:hover,#pmb:hover,#au:hover,#now:hover')||!!document.activeElement?.closest('header,#dt,#pmb')&&document.activeElement.matches(':focus-visible');
+const serve=()=>RP.on||!!tool||!$('sty').hidden||BD.classList.contains('dt')||!!document.querySelector('dialog[open]')||!dito.matches&&!!document.querySelector('header:hover,#dt:hover,#pmw:hover,#hcsw:hover,#au:hover,#now:hover')||!!document.activeElement?.closest('header,#dt,#pmw,#hcsw')&&document.activeElement.matches(':focus-visible');
 function dormi(){clearTimeout(qT);if(!intero())return;if(serve())qT=setTimeout(dormi,900);else BD.classList.add('quieto')}
 function sveglia(){BD.classList.remove('quieto');clearTimeout(qT);if(intero())qT=setTimeout(dormi,2600)}
 function entra(){(S.view==='hm'?hv:cv).focus({preventScroll:true});if(!S.fsI){S.fsI=1;save();avviso(dito.matches?'Tocca il grafico per far tornare i comandi.':'Muovi il mouse per far tornare i comandi.')}}

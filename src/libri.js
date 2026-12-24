@@ -76,10 +76,10 @@ setInterval(store,30000);addEventListener('pagehide',store);
 
 /* ---- scambi grossi: gli scambi dello stesso lato entro 150 ms contano come uno ---- */
 const CL={},sizes=[];let bigThr=25;
-function closeC(c){sizes.push(c.q);if(sizes.length>3000)sizes.splice(0,500);if(c.q>=5){big.push({t:c.t,p:c.pq/c.q,q:c.q,sell:c.sell,id:c.id});if(big.length>4000)big.splice(0,500)}
+function closeC(c){sizes.push(c.q);if(sizes.length>3000)sizes.splice(0,500);nuovaB(c);if(c.q>=5){big.push({t:c.t,p:c.pq/c.q,q:c.q,sell:c.sell,id:c.id});if(big.length>4000)big.splice(0,500)}
   if(sizes.length>=200&&sizes.length%25===0)bigThr=Math.max(5,[...sizes].sort((a,b)=>a-b)[Math.floor(sizes.length*.99)])}
 function aggr(id,T,pn,p,q,sell){
   const b=BK.find(b=>b.id===id);if(b&&b.ok)Core.hitWall(b.W,pn,q,sell,now());
-  const k=id+sell,c=CL[k];if(c&&T-c.t1<=150){c.q+=q;c.pq+=p*q;c.t1=T;return}
-  if(c)closeC(c);CL[k]={id,sell,t:T,t1:T,q,pq:p*q}}
+  const k=id+sell,c=CL[k];if(c&&T-c.t1<=150){c.q+=q;c.pq+=p*q;c.t1=T;if(p<c.lo)c.lo=p;if(p>c.hi)c.hi=p;return}
+  if(c)closeC(c);CL[k]={id,sell,t:T,t1:T,q,pq:p*q,lo:p,hi:p}}
 

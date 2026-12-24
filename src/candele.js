@@ -46,7 +46,7 @@ function grafico(){FT=26;
       if(d===d1){lvS={hi:h,lo:l};if(done&&X(n)-x0>100)for(const[p,q,s]of[[h,'Asia max',-9],[l,'Asia min',Y(l)+18>bot?-9:10]]){const y=Y(p)+s;if(y<TOP||y>bot)continue;scritta(g,`${q} ${px(p)}`,Math.max(4,x0+4),y,C.ink)}}}}
   if(S.gS)volumiS(g,Y,X,A,i0,i1,pw,bot,tf,ppd);
   // dati USA; sotto il tasto delle probabilità se capitano lì
-  const lp=$('pmb').offsetLeft+$('pmb').offsetWidth+24;
+  const lp=$('pmw').offsetLeft+$('pmb').offsetWidth+24;
   for(const e of groups(A[i0][0],ora()+tfm*30)){if(e.k<2||tf>240)continue;const x=Xt(slotAt(e.t))+cw/2;if(x>pw)break;g.fillStyle=ia(.5);for(let y=TOP;y<bot;y+=7)g.fillRect(Math.round(x),y,1,3);const t=e.L.map(q=>q.s).join(', ');chip(g,t,x,x<lp?TOP+42:TOP+2,C.chip,C.ink,pw,'center')}
   if(S.gP)ventaglio(g,Y,pw,tf);
   const bw=Math.max(1,cw<4?cw-.6:cw-Math.max(1.5,cw*.22)),wk=Math.max(1,Math.min(1.6,cw*.14)),OI1={Y,X,A,i0,i1,cw,bw,pw,bot,tf,n};sottoI(g,OI1);

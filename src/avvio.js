@@ -21,11 +21,11 @@ setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
 setInterval(()=>{quality();control();if(live&&now()-lastMsg>25000)restart();
   const old=now()-50*36e5;for(const t of mins.keys())if(t<old)mins.delete(t);
-  const of=Math.floor((now()-FKEEP)/5000);for(const k of fine.keys())if(k<of)fine.delete(k)},5000);
+  const of=Math.floor((now()-FKEEP)/5000);for(const Q of[fine,BIN])for(const k of Q.keys())if(k<of)Q.delete(k)},5000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;lento=0;dirty=true;if(now()-lastMsg>12000)restart();
   if(hmOn)for(const b of BK)if(!b.ws||now()-b.msg>30000){b.try=0;bReset(b)}
   for(const x of X)if(!x.ws||now()-x.msg>30000){const w=x.ws;if(w){xAgain(x);try{w.close()}catch{}}x.try=0;xOpen(x)}});
 addEventListener('online',()=>{restart();for(const x of X)if(!x.ok)xOpen(x)});
 loadOg();setInterval(loadOg,36e5);klines().then(slow).then(oiNow);setInterval(()=>{if(hist==='ok'&&!document.hidden)annoApri()},2500);open();X.forEach(xOpen);setInterval(oiNow,15000);setInterval(slow,600000);
 new ResizeObserver(()=>equity()).observe($('eq'));
-window.__fp={LB,AG,minL,sbil,strada,muriI,assorbI,solitoI,cumulaI,altezze,GRUPPI,mangiato,contaL,RI,attiva,disponi,applica,CUR:()=>CUR,conR,off:()=>off,periodiV,profiloV,D5,A5,ST,abitudiniS,altreV,tradeT,csvT,tuttoT,MK,MKw,perche,legamiM,giornateM,NZ:()=>NZ,filo,situazione,livelliO,MA,cfg,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
+window.__fp={GRB,freschiD,bolleDm,ARB,BST,BOK,bolleV,SW,BIN,LB,AG,minL,sbil,strada,muriI,assorbI,solitoI,cumulaI,altezze,GRUPPI,mangiato,contaL,RI,attiva,disponi,applica,CUR:()=>CUR,conR,off:()=>off,periodiV,profiloV,D5,A5,ST,abitudiniS,altreV,tradeT,csvT,tuttoT,MK,MKw,perche,legamiM,giornateM,NZ:()=>NZ,filo,situazione,livelliO,MA,cfg,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};

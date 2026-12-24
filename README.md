@@ -20,6 +20,7 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `riquadri.js` | i riquadri di Macro e di "Oggi in numeri" |
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
 | `mercato.js` | mercato aperto o chiuso, detto a parole (il calendario è in `core.js`) |
+| `bolle.js` | Bolle: aggressioni grosse sulle candele, dal vivo e dall'archivio |
 | `dom.js` | DOM: ordini in attesa e scambi, riga per riga |
 | `schermo.js`, `foto.js` | schermo intero con i comandi che si nascondono, foto del grafico |
 | `anno.js` | un anno di candele da 5 minuti, scaricato da Binance e tenuto nel browser (IndexedDB) |
@@ -111,10 +112,23 @@ Il tasto **Indicatori** apre un pannello con un interruttore per ogni cosa che s
 - **Strada libera**: once visibili nei 5 $ sopra e sotto il prezzo, sui tre libri. Non conta quelle che arrivano dopo.
 - **Sbilanciamento**: (acquisti − vendite) / totale in attesa entro lo 0.2% dal prezzo, media dei minuti della candela. Fino a ieri dall'archivio pubblico di Binance (`data.binance.vision`, `bookDepth`, circa mezzo megabyte al giorno, letto dal browser e tenuto in IndexedDB già ridotto a un valore al minuto), oggi dai tre exchange e solo a pagina aperta. L'archivio ha quella fascia dal 15 gennaio 2026. Fino a H4 e per tre settimane alla volta.
 - **Assorbimento**: delta di almeno tre volte il solito e prezzo che non si muove da quella parte per più del 15% del movimento solito. Il solito è la mediana delle candele degli ultimi cinque giorni (al massimo 480). Solo a candela chiusa, poi non cambia.
-- **Scambi grossi**: scambi singoli sopra il novantanovesimo percentile, visti a pagina aperta, tenuti 24 ore nel browser.
+- **Bolle** (tasto **Bolle** sopra il grafico, `S.bq` la misura): le aggressioni più grosse di ogni candela. Un'aggressione è quello che lo stesso lato scambia a mercato su un exchange con meno di 150 ms tra uno scambio e l'altro. Tutte: da 50 once, tre per candela. Medie: da 100, due. Grosse: da 200, due. Le ultime 24 ore arrivano dal vivo da tutti gli exchange, i giorni prima solo da Binance, dall'archivio pubblico (`aggTrades`, da 5 a 15 MB al giorno, circa 7 di media sulle 27 giornate lette). Lo legge un lavoro a parte nel browser, che tiene solo le aggressioni da 50 once in su, poche decine di kB al giorno in IndexedDB. Sul computer i giorni che mancano si caricano da soli fino a cinque, oltre e sul telefono si chiede. Fino a H4, dall'11 dicembre 2025. L'archivio di ieri esce in mattinata.
 - **Delta cumulativo**: riparte con l'inizio dell'Asia, su H4 ogni settimana, oltre non riparte.
 
-**Prova** su circa 80 giornate da gennaio a dicembre 2026, solo dati di Binance, una lettura ogni 5 minuti: nel decimo di momenti con il libro più sbilanciato verso gli acquisti il prezzo è salito nei 15 minuti dopo nel 51% dei casi, in quello verso le vendite nel 51%. Dopo 777 assorbimenti misurati su 15 minuti è tornato indietro nel 44% dei casi nei 15 successivi. Descrivono il presente, non prevedono: per questo non ci sono frecce. Non provati: gli effetti di pochi secondi, l'assorbimento vicino ai livelli, muri e strada libera.
+**Prova** su circa 80 giornate da gennaio a dicembre 2026, solo dati di Binance, una lettura ogni 5 minuti: nel decimo di momenti con il libro più sbilanciato verso gli acquisti il prezzo è salito nei 15 minuti dopo nel 51% dei casi, in quello verso le vendite nel 51%. Dopo 777 assorbimenti misurati su 15 minuti è tornato indietro nel 44% dei casi nei 15 successivi. Descrivono il presente, non prevedono: per questo non ci sono frecce. Non provati: l'assorbimento vicino ai livelli, muri e strada libera.
+
+**Prova di bolle e spazzate** su 27 giornate del 2026, prezzo di partenza due secondi dopo l'aggressione, quante volte il prezzo è dalla stessa parte:
+
+| | casi | 1 min | 5 min | 15 min |
+| --- | --- | --- | --- | --- |
+| Da 100 a 200 once | 8.600 | 49,1% | 49,5% | 49,2% |
+| Da 200 a 400 once | 2.539 | 49,4% | 48,5% | 49,5% |
+| Da 400 once | 934 | 49,9% | 52,6% | 49,8% |
+| Spazzate da 0.5 $ | 20.297 | 49,5% | 48,5% | 49,2% |
+| Spazzate da 1 $ | 11.607 | 49,4% | 48,5% | 49,2% |
+| Momenti a caso | | 49,7% | 49,7% | 50% |
+
+Tutte le differenze stanno dentro l'errore calcolato giorno per giorno: non anticipano il prezzo.
 
 ### Mappa delle probabilità
 Il ventaglio sta solo sul grafico a candele, si accende e si spegne con il tasto **Probabilità** (o da **Indicatori**). Footprint e ordini non la mostrano.
@@ -149,6 +163,7 @@ La soglia del delta (5% del volume) è un punto di partenza non testato. L'etich
 - Si accende con il tasto **DOM**: sul computer prende il posto della colonna dei numeri accanto a grafico, footprint e ordini; sul telefono si apre a tutta pagina dalla scheda Ordini. Nel replay del grafico non compare.
 - Somma gli stessi libri della scheda Ordini (Binance, Bybit, OKX), riportati sui prezzi di Binance, a righe da 0.1, 0.5 o 1 $. Si aggiorna 4 volte al secondo; Binance manda il libro ogni mezzo secondo.
 - Ai bordi il venduto e il comprato di 5 minuti, 15 minuti, 1 ora o 4 ore. I + e − sono la variazione su 10 secondi, solo con gli stessi exchange collegati.
+- Le aggressioni, ognuna con il suo tasto (`S.dmI`). **Spinta**: once comprate e vendute a mercato negli ultimi 30 secondi, e quante volte il solito va Binance rispetto allo stesso quarto d'ora dell'ultimo mese. **Colpi**: nelle colonne ai bordi gli ultimi 30 secondi sono colorati, il resto è grigio. **Bolle**: gli ultimi 2 minuti accanto ai prezzi, a passi di 5 secondi. **Spazzate**: una sola aggressione da almeno 50 once che attraversa almeno 1 $, segnata con una freccia lunga quanto il tratto preso, più la frase in fondo. Con le bolle accese sul computer il DOM si allarga.
 - Acceso, tiene collegati i libri anche fuori dalla scheda Ordini: la heatmap intanto raccoglie. Non manda ordini.
 
 ## Mercato aperto e chiuso
@@ -194,8 +209,8 @@ Si apre da Grafico, tasto Ordini, o con `#ordini` in fondo all'indirizzo. I libr
 
 - Gate è escluso: tiene blocchi quasi uguali, tra 800 e 1300 once, ogni 2 $, che coprirebbero tutto il resto.
 - Bitget è escluso: il canale dal vivo mostra 200 livelli, circa 5 $ attorno al prezzo, e i blocchi grossi si spostano ogni pochi secondi (letture del 23 dicembre 2026). Creerebbe muri finti e una fascia più chiara solo vicino al prezzo.
-- **Heatmap**: letture a passi di 0.1 $ fino a 40 $ sopra e sotto il prezzo (sul grafico le righe si uniscono quando sarebbero più sottili di 3 pixel), somma dei tre exchange, con i prezzi riallineati a Binance. Scala logaritmica presa dalle righe visibili: il colore parte dal 28% più grande (Medi) o dal 70% (Tutti) e arriva pieno all'1% più grande. Solo grossi tiene i colori di Medi e mostra il 7% più grande.
-- **Cerchi e barre in basso**: once scambiate, comprate e vendute a mercato. Prima dell'apertura della pagina c'è solo Binance.
+- **Heatmap**: letture a passi di 0.1 $ fino a 40 $ sopra e sotto il prezzo (sul grafico le righe si uniscono quando sarebbero più sottili di 3 pixel), somma dei tre exchange, con i prezzi riallineati a Binance. Scala logaritmica presa dalle righe visibili: il colore parte dal 28% più grande (Medi) o dal 70% (Tutti) e arriva pieno all'1% più grande. Grossi tiene i colori di Medi e mostra il 7% più grande.
+- **Bolle e barre in basso**: once scambiate, comprate e vendute a mercato. Il tasto Bolle le accende e ne cambia la misura (`S.hB`, `S.hbq`). Prima dell'apertura della pagina c'è solo Binance.
 - **Barre a destra**: libro all'istante in cui finisce il grafico.
 - **Muro**: in un solo exchange, almeno 6 volte la sua riga tipica e almeno 20 once, fermo da almeno un minuto.
 - **Mangiato**: gli scambi dell'ultimo minuto a quel prezzo spiegano almeno metà della sparizione. **Ritirato**: sparito senza scambi, con il prezzo a meno di 5 $, e non ricomparso entro 2 $ sullo stesso lato.

@@ -34,17 +34,12 @@ const cumulaI=(A,i0,i1,tf)=>{const s=cfg().aS;return tf<=60?Core.cumula(A,i0,i1,
 /* ---- strada libera: le once in attesa nei 5 dollari sopra e sotto il prezzo, sommate sui tre libri ---- */
 const STR={t:0,v:null},PASSO=5;function strada(){if(now()-STR.t<900)return STR.v;STR.t=now();let su=0,giu=0,n=0;if(last!==null)for(const b of BK){if(!b.ok||now()-b.msg>15000||!b.bid.size||!b.ask.size)continue;n++;for(const[p,q]of b.ask){const d=p-b.sh-last;if(d<=PASSO&&d>-1)su+=q}for(const[p,q]of b.bid){const d=last-p+b.sh;if(d<=PASSO&&d>-1)giu+=q}}return STR.v=n?{su,giu,n}:null}
 
-/* ---- scambi grossi: quelli visti restano nel browser per 24 ore ---- */
-async function ricordaG(){const d=await dbp;if(!d)return;try{const q=await new Promise((ok,no)=>{const r=d.transaction('libri').objectStore('libri').get(-3);r.onsuccess=()=>ok(r.result);r.onerror=no});if(!q)return;const z=big[0]?.t??Infinity;big.unshift(...q.L.filter(b=>b.t>now()-864e5&&b.t<z));if(sizes.length<200&&q.s>=5)bigThr=q.s;dirty=true}catch{}}
-async function salvaG(){const d=await dbp;if(!d||!big.length)return;try{d.transaction('libri','readwrite').objectStore('libri').put({L:big.filter(b=>b.t>now()-864e5).slice(-1500),s:bigThr},-3)}catch{}}
-ricordaG();setInterval(salvaG,30000);addEventListener('pagehide',salvaG);
-
 /* ---- disegno ---- */
 const vivoI=()=>['mu','sp','st','sb'].some(haI);
 // altezza delle corsie sotto il prezzo: volume, delta, sbilanciamento, delta cumulativo. Insieme non superano mai metà del grafico
 function altezze(sp,bassa){const Z={v:S.gV&&!bassa?44:0,d:S.gD&&!bassa?38:0,s:haI('sb')?bassa?32:42:0,c:haI('cd')?bassa?34:46:0},t=Z.v+Z.d+Z.s+Z.c,f=Math.min(1,sp*.46/(t||1));if(f<1)for(const k in Z)Z[k]=Z[k]&&Math.max(22,Math.round(Z[k]*f));return Z}
 // posto a destra dell'ultima candela per le targhe dei muri
-const postoI=(pw,cw,prob)=>(haI('mu')&&!RP.on?Math.min(prob?236:92,pw*(prob?.52:.43)):haI('gr')?15:0)/cw;
+const postoI=(pw,cw,prob)=>(haI('mu')&&!RP.on?Math.min(prob?236:92,pw*(prob?.52:.43)):haI('gr')?18:0)/cw;
 // i muri di adesso; quelli dello stesso lato a meno di 60 centesimi, su exchange diversi, sono uno solo
 function muriI(){const L=[];for(const w of wallsNow()){const e=L.find(e=>e.s===w.s&&Math.abs(e.p-w.p)<=.6);if(e){e.p=(e.p*e.q+w.p*w.q)/(e.q+w.q);e.q+=w.q;e.t0=Math.min(e.t0,w.t0);if(!e.N.includes(w.n))e.N.push(w.n)}else L.push({p:w.p,s:w.s,q:w.q,t0:w.t0,N:[w.n]})}return L.sort((a,b)=>b.q-a.q)}
 // sotto le candele: le linee dei muri
@@ -54,9 +49,7 @@ function sottoI(g,{Y,X,pw,bot,n}){VI=[];if(!haI('mu')||RP.on||X(n)-view.cw>=pw)r
 let VI=[];   // le targhe si disegnano dopo le candele
 function sopraI(g,o){const{Y,X,A,i0,i1,cw,bw,pw,bot,tf,n}=o,t0=A[i0][0],t1=ora(),in1=y=>y>TOP&&y<bot;
   if(haI('as'))for(let i=i0;i<=i1;i++){const a=assorbI(A,i,tf);if(a){const w=Math.max(4,bw),y=a>0?Y(A[i][2])-9:Y(A[i][3])+5;g.fillStyle=C.bg;g.fillRect(X(i)+cw/2-w/2-1,y-1,w+2,6);g.fillStyle=C.ans;g.fillRect(X(i)+cw/2-w/2,y,w,4)}}
-  if(haI('gr')&&tf<=240){const L=big.filter(b=>b.t>=t0&&b.t<=t1&&b.q>=bigThr&&in1(Y(b.p))).sort((a,b)=>b.q-a.q).slice(0,40),mx=L[0]?.q||1,r=Math.min(13,4+cw*.65);g.textAlign='center';g.textBaseline='middle';g.font=`600 11px ${F}`;
-    const M=[];for(const b of L){const x=Xt(b.t),y=Y(b.p),z=2.5+r*Math.sqrt(b.q/mx);if(x>pw+z||M.some(m=>Math.hypot(m[0]-x,m[1]-y)<m[2]*1.25))continue;M.push([x,y,z]);   // sotto uno più grande non si disegna
-      g.beginPath();g.arc(x,y,z,0,7);g.fillStyle=`rgba(${b.sell?C.sellFA:C.buyFA},.85)`;g.fill();g.lineWidth=1.25;g.strokeStyle=C.ink;g.stroke();if(z>=12){g.fillStyle='#fff';g.fillText(vol(b.q),x,y+.5)}}}
+  if(haI('gr'))bolleD(g,o);
   if(haI('sp')&&tf<=240)for(const e of gone.filter(e=>e.t>=t0&&e.t<=t1&&in1(Y(e.p))).sort((a,b)=>b.q-a.q).slice(0,30)){const x=Math.round(Xt(e.t)),y=Math.round(Y(e.p));if(e.eaten){g.fillStyle=C.bg;g.fillRect(x-6,y-6,12,12);g.fillStyle=C.ink;g.fillRect(x-4,y-4,8,8)}else for(const[w,c]of[[5,C.bg],[2.25,C.ink]]){g.beginPath();g.moveTo(x-4,y-4);g.lineTo(x+4,y+4);g.moveTo(x+4,y-4);g.lineTo(x-4,y+4);g.lineWidth=w;g.strokeStyle=c;g.stroke()}}
   for(const f of VI)f();if(haI('st')&&!RP.on&&X(n)-cw<pw)stradaD(g,pw,bot)}
 function stradaD(g,pw,bot){const v=strada(),lungo=pw>=330,W=lungo?232:150,x=8,y=bot-54,R=v?[[`${lungo?'Per salire':'Su'} di ${PASSO} $`,v.su,C.sell],[`${lungo?'Per scendere':'Giù'} di ${PASSO} $`,v.giu,C.buy]]:[];if(y<TOP+40)return;
@@ -78,7 +71,7 @@ function leggiI(b){if(!S.gI||!view.A||b.t===undefined)return'';const A=view.A,tf
   if(haI('as')){const a=assorbI(A,i,tf);if(a)P.push(a>0?'<b>Acquisti assorbiti</b>':'<b>Vendite assorbite</b>')}
   if(haI('sb')&&tf<=240&&b.t>=L0){const v=sbil(b.t,tf);if(v!==null)P.push(`Libro vicino al prezzo: <b>${Math.round((v>=0?.5+v/2:.5-v/2)*100)}% ${v>=0?'acquisti':'vendite'}</b>`)}
   if(haI('cd')){const q=cumulaI(A,i,i,tf)[0];if(q)P.push(`Delta cumulativo <b>${sgn(q[0])}</b>`)}
-  if(haI('gr')){const L=big.filter(x=>x.t>=b.t&&x.t<z&&x.q>=bigThr).sort((x,y)=>y.q-x.q);if(L.length)P.push(`Scambio più grosso <b>${vol(L[0].q)} once ${L[0].sell?'vendute':'comprate'}</b> a ${px(L[0].p,1)}`)}
+  if(haI('gr')&&tf<=240){const L=bolleV(A,i,i,tf,1);if(L.length)P.push(`Aggressione più grossa <b>${vol(L[0].q)} once ${L[0].sell?'vendute':'comprate'}</b> a ${px(L[0].p,1)}`)}
   if(haI('sp'))for(const e of gone.filter(e=>e.t>=b.t&&e.t<z).sort((x,y)=>y.q-x.q).slice(0,2))P.push(`Muro di <b>${vol(e.q)}</b> once a ${px(e.p,1)} su ${e.n}, ${e.eaten?'mangiato':'ritirato'}`);
   return P.length?' · '+P.join(' · '):''}
 
@@ -94,9 +87,9 @@ S.gG=(Array.isArray(S.gG)?S.gG:[]).filter(q=>q&&typeof q.n==='string'&&q.v).slic
 function gruppiI(){const o=statoG(),b=(n,v,i)=>`<button type="button" data-g="${i}" aria-pressed="${pariG(v,o)}">${esc(n)}</button>`;put3($('ing'),GRUPPI.map(([n,v],i)=>b(n,v,'p'+i)).join('')+S.gG.map((q,i)=>`<span>${b(q.n,q.v,i)}<button type="button" data-x="${i}" aria-label="Elimina il gruppo ${esc(q.n)}">×</button></span>`).join(''))}
 function segnaI(){if(!ID.open)return;if(S.view!=='gr')return chiudiI();for(const e of ID.querySelectorAll('[data-i]'))e.checked=haI(e.dataset.i);for(const[i,k]of[['cGP','gP'],['cGS','gS'],['cGA','gA'],['cGL','gL'],['cGV','gV'],['cGD','gD'],['cGW','gW'],['cSM','sMu']])$(i).checked=!!S[k];$('inq').textContent=multi()?`Candele ${TFN[S.gtf]}`:'';gruppiI();adessoI()}
 // quello che c'è in questo momento, accanto alle voci dal vivo
-function adessoI(){const n=wallsNow().length,g=gone.length,v=strada(),m=RP.on?'Nel replay no':'';put3($('inmu'),m||(!hmOn?'':H.length&&now()-hFrom>Core.WALL+4000?n?`Adesso ${n}`:'Adesso nessuno':'Un minuto…'));put3($('insp'),hmOn&&g?`${g} in memoria`:'');put3($('inst'),m||(hmOn&&v?`${v.n} exchange su 3`:''));put3($('ingr'),`Da ${vol(bigThr)} once`)}
+function adessoI(){const n=wallsNow().length,g=gone.length,v=strada(),m=RP.on?'Nel replay no':'';put3($('inmu'),m||(!hmOn?'':H.length&&now()-hFrom>Core.WALL+4000?n?`Adesso ${n}`:'Adesso nessuno':'Un minuto…'));put3($('insp'),hmOn&&g?`${g} in memoria`:'');put3($('inst'),m||(hmOn&&v?`${v.n} exchange su 3`:''));segnaBo()}
 function mettiI(k,on){S.gI=IND.filter(q=>q===k?on:haI(q)).join(' ')}
-function fattoI(){if(off<0)off=0;PB.casa=0;if(vivoI()&&!RP.on)ordersOn();if(S.gS)annoApri();save();segnaP();segnaV();segnaI();testateR();clampOff();dirty=true;sveglia()}
+function fattoI(){if(off<0)off=0;PB.casa=0;if(vivoI()&&!RP.on)ordersOn();if(S.gS)annoApri();save();segnaP();segnaV();segnaBo();segnaI();testateR();clampOff();dirty=true;sveglia()}
 function posI(b){if(!wide.matches){ID.style.cssText='';return}const r=b.getBoundingClientRect(),y=r.bottom+8;ID.style.left=Math.max(8,Math.min(innerWidth-392,r.left))+'px';ID.style.top=y+'px';ID.style.maxHeight=Math.max(260,innerHeight-y-14)+'px'}
 let ancI=null;function apriI(b){if(ID.open)return chiudiI();ancI=b;ID.show();posI(b);ID.scrollTop=0;$('inb').setAttribute('aria-expanded',true);segnaI();sveglia()}
 function chiudiI(){if(!ID.open)return;const f=ID.contains(document.activeElement);ID.close();$('inb').setAttribute('aria-expanded',false);if(f&&ancI?.isConnected)ancI.focus({preventScroll:true});ancI=null;sveglia()}

@@ -67,10 +67,10 @@ function heat1(){
   for(const[w,c]of[[4.5,ba(.8)],[2,'#ffffff']]){g.beginPath();let pt=0;L.forEach(([t,p],i)=>{i&&t-pt<3*MIN?g.lineTo(Xh(t),Y(p)):g.moveTo(Xh(t),Y(p));pt=t});g.lineWidth=w;g.strokeStyle=c;g.lineJoin='round';g.stroke()}
   // da dove ci sono gli ordini
   const fc=Hs[0]||H[0],f0=fc&&fc.t-fc.d;if(f0&&Xh(f0)>30&&Xh(f0)<pw){const x=Xh(f0);g.fillStyle=C.mute;for(let y=0;y<ph;y+=7)g.fillRect(Math.round(x),y,1,3);const t='ordini da qui';g.font=`12px ${F}`;g.textAlign='left';const w=g.measureText(t).width+10,lx=Math.min(pw-w,x);g.fillStyle=C.line;g.fillRect(lx,2,w,17);g.fillStyle=C.ink;g.fillText(t,lx+5,11)}
-  // cerchi: i 45 maggiori volumi del periodo, il colore è di chi ha spinto di più
+  // bolle: i maggiori volumi del periodo, quante lo decide la misura scelta; il colore è di chi ha spinto di più
   // la fetta di tempo è larga almeno quanto un cerchio: così non si accavallano e il prezzo resta visibile
   const dd=[1e4,15e3,3e4,6e4,12e4,3e5,6e5,9e5,18e5,36e5].find(d=>d/ms*pw>=(wide?30:25))||36e5,dots=S.hB?traded(Math.floor(T0/dd)*dd,T1,dd,R).dots:[];
-  dotV=S.hB?dots.filter(d=>d.t>=T0&&d.t<=T1&&Math.abs(d.p-hC)<=R).sort((a,b)=>b.q-a.q).slice(0,wide?90:45):[];
+  dotV=S.hB?dots.filter(d=>d.t>=T0&&d.t<=T1&&Math.abs(d.p-hC)<=R).sort((a,b)=>b.q-a.q).slice(0,HBN[S.hbq][wide?0:1]):[];
   const rm=Math.min(wide?20:15,dd/ms*pw*.56)-2;
   {const M=[];for(const d of dotV){const k=Math.floor(d.t/dd),e=M.find(e=>e.k===k&&Math.abs(Y(e.p)-Y(d.p))<rm*1.9);if(e){const q=e.q+d.q;e.p=(e.p*e.q+d.p*d.q)/q;e.t=(e.t*e.q+d.t*d.q)/q;e.s+=d.s;e.b+=d.b;e.q=q}else M.push({...d,k})}dotV=M.sort((a,b)=>b.q-a.q)}   // cerchi uno sull'altro nella stessa fetta: uno solo
   if(dotV.length){const mx=dotV[0].q;g.textAlign='center';g.font=`600 11px ${F}`;for(const d of dotV){const z=2+rm*Math.sqrt(d.q/mx);d.z=z;const x=Xh(d.t),y=Y(d.p);g.beginPath();g.arc(x,y,z,0,7);g.fillStyle=d.b>=d.s?'rgba(27,100,190,.88)':'rgba(176,56,58,.88)';g.fill();g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.85)';g.stroke();

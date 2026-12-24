@@ -320,3 +320,12 @@ console.log('dieci anni ok')}
   const D = 96 * 9e5, C = []; for (let i = 0; i < 200; i++) C.push([i * 9e5, 1, 1, 1, 1, 10, 6]);   // +2 a candela, riparte a mezzanotte
   const g = t => Math.floor(t / D) * D, P = Core.cumula(C, 90, 199, g, s => s + D); assert.deepEqual([P[0], P[5], P[6], P[7], P[109]], [[182, false], [192, false], [2, true], [4, false], [16, false]]);
   C[100][7] = 1; assert.equal(Core.cumula(C, 90, 110, g, s => s + D)[10], null); console.log('indicatori ok'); }
+// bolle: gli scambi dello stesso lato entro 150 ms contano come uno solo, anche se il testo arriva a pezzi
+{ const t = Date.UTC(2026, 11, 22), r = (p, q, d, s) => `1,${p},${q},1,1,${t + d},${s}`;
+  const x = ['agg_trade_id,price,quantity,first_trade_id,last_trade_id,transact_time,is_buyer_maker', r(100, 30, 0, 'true'), r(99.5, 30, 100, 'true'), r(101, 60, 110, 'false'), r(99, 40, 250, 'true'), r(99, 45, 401, 'true'), r(98, 50, 900, 'True')].join('\n');
+  for (const n of [7, 61, 5000]) { const A = Core.aggressioni(50); for (let i = 0; i < x.length; i += n) A.leggi(x.slice(i, i + n)); const L = A.fine();
+    assert.deepEqual(L.map(b => [b.t - t, b.q, b.sell, b.lo, b.hi]), [[0, 100, true, 99, 100], [110, 60, false, 101, 101], [900, 50, true, 98, 98]]); assert.ok(Math.abs(L[0].p - 99.45) < 1e-9); }
+  // le due più grosse di ogni candela, niente dopo l'istante del replay
+  const C = [[0], [100], [200], [400]], b = (t, q) => ({ t, q }), L = [b(5, 60), b(50, 90), b(99, 70), b(100, 40), b(150, 55), b(250, 80), b(299, 81), b(320, 500), b(410, 99)];
+  assert.deepEqual(Core.perCandela(C, 0, 3, 100, [L], 50, 2, 1e9).map(e => e.q).sort((a, b) => a - b), [55, 70, 80, 81, 90, 99]);
+  assert.deepEqual(Core.perCandela(C, 1, 3, 100, [L], 50, 2, 260).map(e => e.q).sort((a, b) => a - b), [55, 80]); console.log('bolle ok'); }

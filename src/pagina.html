@@ -96,7 +96,7 @@
     <canvas id="hv" class="hm" tabindex="0" role="img" aria-label="Heatmap degli ordini in attesa nel tempo. Frecce per scorrere, Fine per tornare a ora."></canvas>
     <canvas id="cv" class="gr fp" tabindex="0" role="img" aria-label="Grafico del prezzo. Frecce per scorrere, più e meno per lo zoom, Fine per tornare a ora."></canvas>
     <canvas id="ov" class="gr fp hm" aria-hidden="true"></canvas>
-    <div id="pmb" class="gr"><div><button type="button" id="inb" aria-expanded="false" aria-controls="ind" aria-haspopup="dialog"><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1 10l4-5 4 3 7-7M1 13.200h16"/></svg>Indicatori</button></div><div role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div><div role="group" aria-label="Volume profile"><button id="vs" aria-pressed="false" title="Volume profile">VP</button><button id="vsm" hidden title="Sessione, giorno o settimana"></button></div></div>
+    <div id="pmw" class="gr"><div id="pmb"><div><button type="button" id="inb" aria-expanded="false" aria-controls="ind" aria-haspopup="dialog"><svg viewBox="0 0 18 14" aria-hidden="true"><path d="M1 10l4-5 4 3 7-7M1 13.200h16"/></svg>Indicatori</button></div><div role="group" aria-label="Bolle"><button type="button" id="bo" aria-pressed="false">Bolle</button><button type="button" id="boq" hidden title="Cambia misura"></button></div><div role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div><div role="group" aria-label="Volume profile"><button id="vs" aria-pressed="false" title="Volume profile">VP</button><button id="vsm" hidden title="Sessione, giorno o settimana"></button></div></div><button type="button" id="boc" hidden></button></div>
     <button class="btn gr fp" id="au" hidden aria-label="Torna alla scala dei prezzi automatica">Auto</button>
     <div id="dh" class="gr fp" role="status" hidden></div>
     <div id="sty" class="gr fp" role="group" aria-label="Modifica il disegno" hidden></div>
@@ -107,6 +107,7 @@
 <div id="dmw" class="gr fp hm">
   <div class="dmc"><div class="seg" id="dmst" role="group" aria-label="Dollari per riga"><button data-v="0.1">0.1 $</button><button data-v="0.5">0.5 $</button><button data-v="1">1 $</button></div>
     <div class="seg" id="dmt" role="group" aria-label="Scambiato negli ultimi"><button data-v="5">5m</button><button data-v="15">15m</button><button data-v="60">1h</button><button data-v="240">4h</button></div></div>
+  <div class="dmi" id="dmi" role="group" aria-label="Aggressioni"><button type="button" data-v="sp" title="Quanto si compra e si vende a mercato negli ultimi 30 secondi">Spinta</button><button type="button" data-v="co" title="Colora i colpi degli ultimi 30 secondi, prezzo per prezzo">Colpi</button><button type="button" data-v="bo" title="Gli ultimi due minuti di scambi accanto ai prezzi">Bolle</button><button type="button" data-v="sz" title="Aggressioni che attraversano almeno un dollaro in un colpo">Spazzate</button></div>
   <div class="dmt"><canvas id="dm" tabindex="0" role="img" aria-label="Ordini in attesa riga per riga. Frecce per scorrere, Fine per tornare al prezzo."></canvas><button class="btn" id="dmn" hidden>Centra</button></div>
   <p id="dmr"></p>
 </div>
@@ -134,7 +135,7 @@
   <section class="fp"><h3>Rotture di oggi</h3><ul id="ev" class="el"><li class="solo">Ancora nessuna.</li></ul></section>
 
   <section class="hm"><h3>Cosa mostrare</h3>
-    <label class="chk"><input type="checkbox" id="hB">Volumi scambiati</label>
+    <label class="chk"><input type="checkbox" id="hB">Bolle: volumi scambiati</label>
     <label class="chk"><input type="checkbox" id="hZ">Zone di imbalance</label>
     <label class="chk"><input type="checkbox" id="hW">Muri spariti</label></section>
   <section class="fp"><h3>Cosa mostrare</h3>
@@ -194,11 +195,12 @@
     <details class="gr fp hm"><summary>DOM</summary>
       <p>È lo stesso libro ordini della scheda Ordini, messo in scala. Al centro il prezzo; a sinistra le once che aspettano di comprare, a destra quelle che aspettano di vendere. Ai bordi quanto è stato davvero venduto e comprato a quel prezzo.</p>
       <p><b>Riquadro:</b> un muro fermo da almeno un minuto. <b>+ e −:</b> quanto è stato aggiunto o tolto negli ultimi 10 secondi. <b>Tacche accanto al prezzo:</b> Asia, ieri, le tue linee, entrata, stop e obiettivo.</p>
+      <p><b>Spinta:</b> once comprate e vendute a mercato negli ultimi 30 secondi, e quanto è veloce Binance rispetto allo stesso orario dell'ultimo mese. <b>Colpi:</b> la parte colorata ai bordi è degli ultimi 30 secondi. <b>Bolle:</b> gli ultimi due minuti, alla stessa altezza dei prezzi. <b>Spazzate:</b> un'aggressione sola, almeno 50 once, che attraversa almeno un dollaro.</p>
       <p>Trascina o usa la rotella per guardare più lontano, <b>Centra</b> torna al prezzo. Tocca una riga per vedere di quale exchange sono gli ordini.</p>
       <p>Sono ordini dei perpetual su Binance, Bybit e OKX, non del COMEX né del tuo broker, e si possono ritirare in ogni momento. Lontano dal prezzo il libro è meno completo.</p></details>
     <details class="hm"><summary>Come leggere gli ordini</summary>
-      <p>Ogni riga è un prezzo, a passi di 10 centesimi se ingrandisci con +. Più è chiara, più once aspettano lì. Sopra il prezzo sono vendite, sotto acquisti. <b>Solo grossi</b> spegne tutto il resto.</p>
-      <p><b>Cerchi:</b> le once scambiate in quel momento a quel prezzo. <b>Barre in basso:</b> once comprate sopra, vendute sotto. Prima dell'apertura della pagina c'è solo Binance.</p>
+      <p>Ogni riga è un prezzo, a passi di 10 centesimi se ingrandisci con +. Più è chiara, più once aspettano lì. Sopra il prezzo sono vendite, sotto acquisti. <b>Grossi</b> spegne tutto il resto.</p>
+      <p><b>Bolle:</b> le once scambiate in quel momento a quel prezzo. <b>Barre in basso:</b> once comprate sopra, vendute sotto. Prima dell'apertura della pagina c'è solo Binance.</p>
       <p><b>Muro:</b> almeno 6 volte la riga tipica di quell'exchange, minimo 20 once, fermo da almeno un minuto. <b>Mangiato:</b> gli scambi dell'ultimo minuto spiegano almeno metà della sparizione. <b>Ritirato:</b> è sparito senza scambi, con il prezzo a meno di 5 dollari.</p>
       <p><b>Zona di imbalance:</b> tre o più imbalance in fila in una candela da 5 minuti. Finisce quando il prezzo la attraversa.</p>
       <p>Sono descrizioni, non segnali: queste regole non sono state provate sullo storico.</p></details>
@@ -216,7 +218,7 @@
   </div>
 </aside>
 
-<div id="hcsw" class="hm"><div class="seg" id="hcs" role="group" aria-label="Quali ordini mostrare"><button data-v="0">Tutti</button><button data-v="1">Medi</button><button data-v="2">Solo grossi</button></div><button class="btn" id="dmp">DOM</button></div>
+<div id="hcsw" class="hm"><div class="seg" id="hcs" role="group" aria-label="Quali ordini mostrare"><button data-v="0">Tutti</button><button data-v="1">Medi</button><button data-v="2">Grossi</button></div><div class="hb2" role="group" aria-label="Bolle"><button type="button" id="hbo" aria-pressed="true">Bolle</button><button type="button" id="hbq" title="Cambia misura"></button></div><button class="btn" id="dmp">DOM</button></div>
 <div id="toast" role="alert" hidden></div>
 
 <dialog id="dsd" aria-labelledby="dsh">
@@ -238,7 +240,8 @@
   </section>
   <section><h3>Dagli scambi</h3>
     <label class="ii"><span><b>Assorbimento</b><small>Una spinta almeno tripla del solito e il prezzo resta fermo. Trattino sopra: acquisti assorbiti. Sotto: vendite.</small></span><input type="checkbox" role="switch" data-i="as"></label>
-    <label class="ii"><span><b>Scambi grossi</b><em id="ingr"></em><small>I più grossi visti a pagina aperta, nelle ultime 24 ore.</small></span><input type="checkbox" role="switch" data-i="gr"></label>
+    <label class="ii"><span><b>Bolle</b><em id="ingr"></em><small>Le aggressioni più grosse di ogni candela: blu chi compra a mercato, rosso chi vende. Anche nel passato, fino a H4.</small></span><input type="checkbox" role="switch" data-i="gr"></label>
+    <div class="row ibq"><div class="seg" id="inbq" role="group" aria-label="Misura delle bolle"><button type="button" data-v="0">Tutte</button><button type="button" data-v="1">Medie</button><button type="button" data-v="2">Grosse</button></div><button type="button" class="btn" id="ingc" hidden></button></div>
     <label class="ii"><span><b>Delta cumulativo</b><small>Acquisti meno vendite a mercato, sommati da inizio notte.</small></span><input type="checkbox" role="switch" data-i="cd"></label>
     <label class="ii"><span><b>Delta di ogni candela</b></span><input type="checkbox" role="switch" id="cGD"></label>
     <label class="ii"><span><b>Volume</b></span><input type="checkbox" role="switch" id="cGV"></label>
@@ -253,9 +256,11 @@
   <section><h3>Salva questo gruppo</h3><form id="inf" class="row"><label class="vh" for="infn">Nome del gruppo</label><input id="infn" maxlength="24" autocomplete="off" placeholder="Per esempio: apertura di Londra"><button class="btn pieno">Salva</button></form></section>
   <section><details><summary>Come leggerli e cosa dicono le prove</summary>
     <p><b>Leggono il presente, non prevedono.</b> Prova su circa 80 giorni del 2026, dati di Binance. Nei momenti in cui il libro era più sbilanciato, verso gli acquisti o verso le vendite, dopo 15 minuti il prezzo era salito nel 51% dei casi: come una moneta. Dopo 777 assorbimenti è tornato indietro nel 44% dei casi.</p>
+    <p><b>Bolle e spazzate:</b> provate su 27 giornate del 2026. Dopo 2.500 aggressioni da 200 a 400 once il prezzo si è mosso dalla stessa parte nel 49% dei casi a un minuto e nel 49,5% a un quarto d'ora. Dopo 11.600 spazzate di almeno un dollaro, nel 49%. Dicono dove qualcuno ha spinto forte, non dove va il prezzo.</p>
     <p><b>Muro:</b> almeno 6 volte la riga tipica di quell'exchange, minimo 20 once. Chi lo ha messo può toglierlo in ogni momento.</p>
     <p><b>Strada libera:</b> conta solo gli ordini visibili adesso. Altri possono arrivare mentre il prezzo si muove.</p>
     <p><b>Sbilanciamento:</b> acquisti e vendite in attesa entro lo 0.2% dal prezzo. Fino a ieri viene dall'archivio di Binance, oggi dai tre exchange e solo da quando la pagina è aperta.</p>
+    <p><b>Bolla:</b> quello che lo stesso lato ha scambiato su un exchange senza fermarsi più di 150 millesimi di secondo. Tutte: da 50 once. Medie: da 100. Grosse: da 200. I giorni passati vengono dall'archivio di Binance, circa 8 MB l'uno la prima volta, poi restano nel browser.</p>
     <p><b>Assorbimento:</b> il solito si misura sulle candele degli ultimi cinque giorni. Il segno compare a candela chiusa e poi non cambia.</p>
     <p>Gli ordini sono quelli dei perpetual su Binance, Bybit e OKX, non del COMEX né del tuo broker.</p></details></section>
 </dialog>
