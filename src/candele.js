@@ -22,14 +22,14 @@ let H1M={v:-1,M:new Map()};const h1map=()=>{const B=KB[60];if(B.v!==H1M.v)H1M={v
 function grafico(){FT=26;
   const{W,H}=view,g=cx,tf=S.gtf,B=KB[baseOf(tf)],m=$('msg');g.fillStyle=C.bg;g.fillRect(0,0,W,H);g.textBaseline='middle';
   if(!RP.on){kneed(B);kneed(KB[60]);if(VAI)arrivaS()}const A=RP.on?replayA(tf):serie(tf);
-  if(!A.length){view.A=null;m.hidden=false;const t=B.err>1?'<b>Binance non manda lo storico a questa connessione</b><span>Prova da un\'altra rete, per esempio dai dati del telefono. Riprovo da solo.</span>':'<b>Carico le candele…</b><span></span>';put3(m,t);ox.clearRect(0,0,W,H);PB.q=null;elencoP();return}
-  m.hidden=true;const p1=A.at(-1)[4];g.font=`700 13px ${F}`;VP=0;AX=Math.max(58,Math.ceil(g.measureText(px(p1)).width)+12);
-  const VV=S.gV?44:0,VD=S.gD?38:0,pw=W-AX,ph=H-FT-TOP-VV-VD,cw=S.gcw,n=A.length,tfm=tf*MIN,bot=TOP+ph;if(ph<80)return;
+  if(!A.length){view.A=null;if(RQS){vuoto(g,W,H,B.err>1?'Binance non manda lo storico':'Carico le candele…');view.Y=null;return ox.clearRect(0,0,W,H)}m.hidden=false;const t=B.err>1?'<b>Binance non manda lo storico a questa connessione</b><span>Prova da un\'altra rete, per esempio dai dati del telefono. Riprovo da solo.</span>':'<b>Carico le candele…</b><span></span>';put3(m,t);ox.clearRect(0,0,W,H);PB.q=null;elencoP();return}
+  if(!RQS)m.hidden=true;const p1=A.at(-1)[4];g.font=`700 13px ${F}`;VP=0;AX=Math.max(58,Math.ceil(g.measureText(px(p1)).width)+12);
+  const bassa=multi()&&H<330,VV=S.gV&&!bassa?44:0,VD=S.gD&&!bassa?38:0,pw=W-AX,ph=H-FT-TOP-VV-VD,cw=S.gcw,n=A.length,tfm=tf*MIN,bot=TOP+ph;if(ph<80)return;
   Object.assign(view,{A,pw,xa:pw,cw,tfm,L:A[n-1][0],ph});
   if(S.gP)mappa();{const r=S.gP?-spazioM(pw,cw,tfm):0;if(off===0||off===PB.casa){off=r;PB.casa=r}}   // fermo sull'adesso: a destra resta posto per il ventaglio
   const X=i=>pw-(n-i-off)*cw,i0=Math.max(0,Math.floor(n-off-pw/cw)),i1=Math.min(n-1,Math.ceil(n-off));view.left=A[Math.min(i0,n-1)][0];
   // vicino al bordo sinistro: altre candele di Binance, e quando finiscono lo storico
-  if(i0<80){if(inS()){if(tf<60&&A[0][0]>fondoS(tf)+2*tfm&&(tf<15?RC.A[0]?.[0]===A[0][0]:true)&&!RV.b){RV.b=1;RV.x++;setTimeout(()=>RV.b=0,400)}}else if(!B.end&&B!==KB[60])kolder(B);else if(B.end&&B.L.length)altroS(tf)}
+  if(i0<80){if(inS()){if(tf<60&&A[0][0]>fondoS(tf)+2*tfm&&(tf<15?RC.A[0]?.[0]===A[0][0]:true)&&!RV.b){const r=RV;r.b=1;r.x++;setTimeout(()=>r.b=0,400)}}else if(!B.end&&B!==KB[60])kolder(B);else if(B.end&&B.L.length)altroS(tf)}
   let hi=-Infinity,lo=Infinity,vm=1,vs=1,dm=1;for(let i=i0;i<=i1;i++){const k=A[i];hi=Math.max(hi,k[2]);lo=Math.min(lo,k[3]);if(k[7]){vs=Math.max(vs,k[5]);continue}vm=Math.max(vm,k[5]);dm=Math.max(dm,Math.abs(2*k[6]-k[5]))}
   const ps=RP.on&&RP.pos&&byId(RP.pos);if(ps){hi=Math.max(hi,ps.s,ps.g);lo=Math.min(lo,ps.s,ps.g)}
   if(S.gP&&PB.q?.st&&!man&&tf<240&&Xt(PB.q.t)<pw){const z=Math.min(PB.q.z,Tx(pw)),a=z>PB.q.t?Math.min(PB.q.st.amp(z)*PB.q.st.k[1],hi-lo):0;hi=Math.max(hi,PB.q.p+a);lo=Math.min(lo,PB.q.p-a)}
@@ -70,7 +70,7 @@ function grafico(){FT=26;
   if(yL)for(const[p,t]of[[yL.hi,'max'],[yL.lo,'min']]){const y=Y(p);if(y>TOP&&y<bot&&(y<Y(p1)-19||y>Y(p1)+34)){g.fillStyle=C.line;g.fillRect(pw,y-8,AX,16);g.fillStyle=C.ink;g.font=`600 12px ${F}`;g.textAlign='left';g.fillText(`${ieriN(yL)} ${t}`,pw+5,y+.5)}}
   {const y=Math.max(TOP+9,Math.min(bot-9,Y(p1)));targa(g,Y,p1,pw,AX,TOP,bot);const z=Core.next(A[n-1][0],tf)-ora();if(z>0&&y<bot-26){const s=Math.floor(z/1000),t=s>=86400?`${Math.floor(s/86400)}g ${Math.floor(s%86400/3600)}h`:s>=3600?`${Math.floor(s/3600)}h ${String(Math.floor(s%3600/60)).padStart(2,'0')}m`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;g.fillStyle=C.line;g.fillRect(pw,y+9,AX,15);g.fillStyle=C.ink;g.font=`12px ${F}`;g.textAlign='left';g.fillText(t,pw+5,y+17)}}
   overlay();if(!RP.on&&lvS)lvS={...lvS};
-  if(!ffast||now()-panT>300){panT=now();if(!RP.on){const s=Core.session(mins,cfg(),now());ladder(s,levels(s))}leggiCandela();drList();replayBar();elencoP()}}
+  if(!RQS&&(!ffast||now()-panT>300)){panT=now();if(!RP.on){const s=Core.session(mins,cfg(),now());ladder(s,levels(s))}leggiCandela();drList();replayBar();elencoP()}}
 const giorno=(t,tf)=>{const d=new Date(tf<1440?t+Core.off(t):Core.trade(t+(tf>1440?36e5:0)));return`${tf>1440?'Settimana del ':GIO[d.getUTCDay()]+' '}${d.getUTCDate()} ${MESI[d.getUTCMonth()]}${tf>=1440||d.getUTCFullYear()!==new Date(now()).getUTCFullYear()?' '+d.getUTCFullYear():''}`};
 function leggiCandela(){const t=hov?slotAt(Tx(hov[0])):sel,b=t!==null&&view.A?barAt(t):null;let h='Tocca una candela per leggere i suoi numeri.';
   if(b){const c=b.c/b.o-1;h=`${giorno(b.t,S.gtf)}${S.gtf<1440?`, <b>${hm(b.t)}</b>`:''} · Apre <b>${px(b.o)}</b> · Max <b>${px(b.h)}</b> · Min <b>${px(b.l)}</b> · Chiude <b>${px(b.c)}</b> (${p2(c)}) · ${b.S?`Variazioni di prezzo <b>${vol(b.v)}</b>`:`Volume <b>${vol(b.v)}</b> · Delta <b>${sgn(b.d)}</b> (${pct(b.v?b.d/b.v:0)})`}`}

@@ -19,8 +19,8 @@ const exn=id=>id==='binance'?'Binance':X.find(x=>x.id===id).n;
 function heat(){const c=C;C=TH.scuro;try{heat1()}finally{C=c}}
 function heat1(){
   const{W,H:HH}=view,g=hx,wide=W>640;g.font=`700 13px ${F}`;const ax=last===null?58:Math.max(58,Math.ceil(g.measureText(px(last)).width)+10),bw=wide?128:62,pw=W-ax-bw,FTH=24,VH=wide?70:52,ph=HH-FTH-VH;
-  g.fillStyle=C.bg;g.fillRect(0,0,W,HH);const ses=Core.session(mins,cfg(),now()),ms=S.hw*MIN,T1=now()-hoff,T0=T1-ms;panel(ses);orders(ses);
-  if(last===null||ph<80)return;$('msg').hidden=true;
+  g.fillStyle=C.bg;g.fillRect(0,0,W,HH);const ses=Core.session(mins,cfg(),now()),ms=S.hw*MIN,T1=now()-hoff,T0=T1-ms;if(!RQS){panel(ses);orders(ses)}
+  if(last===null||ph<80)return;if(!RQS)$('msg').hidden=true;
   const CO=cols(T0,T1);
   // al passato si guarda il prezzo di allora
   let ref=last;if(hoff>0)ref=CO.at(-1)?.p??mins.get(Math.floor(T1/MIN)*MIN)?.c??last;
@@ -83,7 +83,7 @@ function heat1(){
   if(hsel){const x=Xh(hsel.t),y=Y(hsel.p);g.strokeStyle=C.ink;g.lineWidth=1;g.setLineDash([2,3]);g.beginPath();g.moveTo(x,0);g.lineTo(x,ph);g.moveTo(0,y);g.lineTo(pw,y);g.stroke();g.setLineDash([])}
   g.restore();
   const y=Y(last);if(y>0&&y<ph){g.fillStyle=C.ink;g.fillRect(W-ax,y-9,ax,18);g.fillStyle=C.bg;g.font=`700 13px ${F}`;g.textAlign='left';g.fillText(px(last),W-ax+4,y+.5)}
-  hread()}
+  if(RQS)overlay();else hread()}
 
 const wallsNow=()=>BK.flatMap(b=>b.ok?[...b.W.values()].filter(w=>now()-w.t0>=Core.WALL&&w.low===0).map(w=>({n:b.n,s:w.s,q:w.q,p:(w.px??(w.k+.5)/2)-b.sh,nat:w.px??w.k/2,t0:w.t0})):[]).sort((a,b)=>b.q-a.q);
 const dur=x=>x<9e4?Math.round(x/1000)+'\u00a0s':x<54e5?Math.round(x/6e4)+'\u00a0min':(x/36e5).toFixed(1)+'\u00a0h';

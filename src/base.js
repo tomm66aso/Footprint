@@ -7,8 +7,10 @@ const S={tema:'scuro',view:'db',rk:100,num:false,vp:true,ab:true,hw:5,hr:10,hB:t
   gtf:15,gcw:12,gA:true,gV:true,gL:true,gW:false,gD:true,gP:true,gPh:0,sto:0,stv:0,gk:'gr',dst:{},
   aS:'01:00',aE:'09:00',lE:'13:00',sTf:15,thr:5,stp:0,off:null,offAt:0,use:false};
 const readL=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},writeL=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const NUOVO=(()=>{try{return!Object.keys(localStorage).some(k=>k.startsWith('footprint-oro'))}catch{return false}})();   // mai stato qui
 Object.assign(S,readL('footprint-oro',{}));if(S.view==='og')S.view='db';
-const save=()=>writeL('footprint-oro',S);
+// RQS: si sta disegnando un riquadro che non è quello attivo (numero del riquadro, da 1)
+let RQS=0;const save=()=>{if(RQS)return true;riSalva();return writeL('footprint-oro',S)};
 const cfg=()=>({aS:Core.toMin(S.aS),aE:Core.toMin(S.aE),lE:Core.toMin(S.lE),sTf:S.sTf,thr:S.thr/100});
 
 /* ---- colori: gli stessi del foglio di stile, qui servono ai grafici ---- */

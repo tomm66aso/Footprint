@@ -1,7 +1,7 @@
 /* ---- DOM: gli ordini in attesa riga per riga, con quello che è stato scambiato a ogni prezzo ---- */
 // m: riga al centro scelta a mano (null = segue il prezzo), k0: riga al centro, q: riga toccata, g: misure dell'ultimo disegno
 const DM={m:null,k0:null,q:null,g:null,L:[],lt:0,R:null,rk:''};if(![.1,.5,1].includes(S.dmS))S.dmS=.5;if(![5,15,60,240].includes(S.dmT))S.dmT=15;
-const domOn=()=>!!S.dm&&(wide.matches?S.view==='hm'||S.view==='fp'||S.view==='gr'&&!RP.on:S.view==='hm'),kD=p=>Math.floor(p/S.dmS+1e-6);
+const domOn=()=>!!S.dm&&(wide.matches&&multi()?GK.includes(S.view)&&!RP.on:wide.matches?S.view==='hm'||S.view==='fp'||S.view==='gr'&&!RP.on:S.view==='hm'),kD=p=>Math.floor(p/S.dmS+1e-6);
 function domV(){const on=domOn();if(on)ordersOn();if(BD.classList.contains('dom')!==on){BD.classList.toggle('dom',on);DM.m=null}$('dmb').setAttribute('aria-pressed',!!S.dm);$('dmb').textContent=wide.matches?'DOM':'Torna alla mappa';
   for(const b of $('dmst').children)b.setAttribute('aria-pressed',+b.dataset.v===S.dmS);for(const b of $('dmt').children)b.setAttribute('aria-pressed',+b.dataset.v===S.dmT);if(on)dom()}
 // once in attesa per riga, exchange per exchange; prezzi già riportati su Binance

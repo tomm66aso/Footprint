@@ -27,7 +27,7 @@ function volumiS(g,Y,X,A,i0,i1,pw,bot,tf,ppd){const modo=modoV(tf);VL=[];if(tf>1
     const yp=Math.round(Y(poc));if(yp>TOP&&yp<bot){g.fillStyle=C.ink;g.fillRect(x0,yp-1,x1-x0,2)}
     g.font=`600 13px ${F}`;const lar=fx-lx,nome=lar>g.measureText(p.n).width+8,et=`POC ${px(poc,0)}`;if(nome&&modo===1&&!(p.n==='Asia'&&S.gA)&&top-9>TOP-2&&top<bot)VL.push(()=>scritta(g,p.n,lx+3,Math.max(TOP+6,top-9),C.mute));
     {const le=g.measureText(et).width;if(lar>le+(p.b>z?10:44)&&yp>TOP+14&&yp<bot-4)VL.push(()=>scritta(g,et,fx-le-4,yp-9,C.ink))}}}
-function segnaV(){const b=$('vsm');$('vs').setAttribute('aria-pressed',!!S.gS);b.hidden=!S.gS||S.gtf>1440;if(!b.hidden)put3(b,VPN[modoV(S.gtf)]);b.setAttribute('aria-label',`Volume profile ${VPN[modoV(S.gtf)]}, cambia periodo`)}
+function segnaV(){if(RQS)return;const b=$('vsm');$('vs').setAttribute('aria-pressed',!!S.gS);b.hidden=!S.gS||S.gtf>1440;if(!b.hidden)put3(b,VPN[modoV(S.gtf)]);b.setAttribute('aria-label',`Volume profile ${VPN[modoV(S.gtf)]}, cambia periodo`)}
 $('vs').onclick=()=>{S.gS=!S.gS;save();segnaV();if(S.gS)annoApri();dirty=true};
 $('vsm').onclick=()=>{const m=modoV(S.gtf),min=S.gtf>240?3:S.gtf>60?2:1;S.gSm=m>=3?min:m+1;save();segnaV();dirty=true};
 segnaV();

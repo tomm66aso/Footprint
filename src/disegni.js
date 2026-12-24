@@ -17,7 +17,7 @@ const okMin=m=>m>=cover&&!gaps.some(q=>q.t0<m+MIN&&q.t1>=m);
 // punto sul grafico: tempo al centro della candela, prezzo agganciato ai massimi e minimi vicini
 function snap(x,y){const t=slotAt(Tx(x));let p=Math.round(Py(y)*10)/10,b=barAt(t),d=7;const ses=lvS;
   for(const q of[b?.h,b?.l,ses?.hi,ses?.lo]){if(q===undefined||q===null)continue;const k=Math.abs(view.Y(q)-y);if(k<d){d=k;p=q}}return{t:t+view.tfm/2,t0:t,p:rnd(p)}}
-function pick(k){tool=k;work=null;dsel=null;DR=DR.filter(d=>d.k!=='m');if(k&&S.dh){S.dh=false;occhio()}for(const b of $('dt').querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===k);cv.classList.toggle('tool',!!k);
+function pick(k){if(k&&S.view==='hm'&&multi()){const i=S.ri.P.findIndex((p,j)=>visR(j)&&p.v!=='hm');if(i>=0)attiva(i)}tool=k;work=null;dsel=null;DR=DR.filter(d=>d.k!=='m');if(k&&S.dh){S.dh=false;occhio()}for(const b of $('dt').querySelectorAll('[data-k]'))b.setAttribute('aria-pressed',b.dataset.k===k);cv.classList.toggle('tool',!!k);
   document.body.classList.remove('dt');$('pb').setAttribute('aria-expanded',false);
   if((k==='L'||k==='S')&&off<.5){const n=Math.max(1,Math.round(view.pw/view.cw*.3));if(off>-n){off=-n;clampOff()}}   // spazio a destra per la posizione
   bar2();dirty=true}
@@ -165,17 +165,18 @@ function paint(g,X,Y,o){
         const ar=(a,b,c,e)=>{const k=Math.atan2(e-b,c-a);g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.lineTo(c-7*Math.cos(k-.5),e-7*Math.sin(k-.5));g.moveTo(c,e);g.lineTo(c-7*Math.cos(k+.5),e-7*Math.sin(k+.5));g.stroke()};if(z-u>4)ar(mx,y0,mx,y1);if(q-l>4)ar(x0,my,x1,my);
         const dp=d.b.p-d.a.p,n=Math.max(1,Math.round((q-l)/view.cw)),yy=up?u-30<top?z+12:u-29:z+30>bot?u-29:z+12;
         chip(g,`${up?'+':'−'}${Math.abs(dp).toFixed(1)} $ (${p2(dp/d.a.p)}), ${lung(Math.abs(d.b.t-d.a.t))}, ${n} ${n===1?'candela':'candele'}`,mx,yy,C.ans,C.ansInk,pw,'center');chip(g,boxT(d),mx,yy+18,C.ans,C.ansInk,pw,'center')}}
-    g.setLineDash([]);if(on&&d!==work)for(const[,x,y]of knobs(d,X,Y,pw,top,ph)){g.beginPath();g.arc(x,y,6,0,7);g.fillStyle=C.bg;g.fill();g.lineWidth=2.25;g.strokeStyle=C.ink;g.stroke()}}
+    g.setLineDash([]);if(on&&d!==work&&!RQS)for(const[,x,y]of knobs(d,X,Y,pw,top,ph)){g.beginPath();g.arc(x,y,6,0,7);g.fillStyle=C.bg;g.fill();g.lineWidth=2.25;g.strokeStyle=C.ink;g.stroke()}}
   g.restore()}
 function overlay(){
-  const{W,H}=view,g=ox;g.clearRect(0,0,W,H);if(!view.Y||S.view!=='fp'&&!gr())return;const{pw,ph,xa}=view,bot=TOP+ph;
+  const{W,H}=view,g=ox;g.clearRect(0,0,W,H);if(S.view==='hm')return cursoreR(g);if(!view.Y||S.view!=='fp'&&!gr())return;const{pw,ph,xa}=view,bot=TOP+ph;
   g.save();g.beginPath();g.rect(0,0,pw,bot);g.clip();paint(g,Xt,view.Y,{pw,top:0,ph:bot});if(gr()&&S.gP)targhe(g);
   if(hov){g.strokeStyle=ia(.5);g.lineWidth=1;g.setLineDash([3,3]);g.beginPath();g.moveTo(0,hov[1]+.5);g.lineTo(pw,hov[1]+.5);const x=RP.pick&&gr()?Xt(slotAt(Tx(hov[0])))+view.cw:Math.round(Xt(slotAt(Tx(hov[0])))+view.cw/2)+.5;g.moveTo(x,0);g.lineTo(x,bot);g.stroke();g.setLineDash([]);if(RP.pick&&gr()){g.fillStyle=ba(.6);g.fillRect(x,0,pw-x,bot)}}
   g.restore();
   // prezzi dei disegni sulla scala
   const tag=(p,bg,fg)=>{const y=view.Y(p);if(y<9||y>bot-7)return;g.fillStyle=bg;g.fillRect(xa,y-8.5,W-xa,17);g.fillStyle=fg;g.font=`600 12px ${F}`;g.textAlign='left';g.textBaseline='middle';g.fillText(px(p),xa+5,y+.5)};
   if(!S.dh)for(const d of work?[...DR,work]:DR){if(d.k==='h')tag(d.p,colD(d),C.penInk);else if(isP(d)&&(d===work||d.id===dsel)){tag(d.g,C.okF,'#fff');tag(d.s,C.sellF,'#fff');tag(d.e,C.ans,C.ansInk)}}
-  if(hov){tag(Py(hov[1]),C.chip,C.ink);const t=slotAt(Tx(hov[0]));chip(g,TF()>=1440?giorno(t,TF()):dT(t),hov[0],H-11,C.chip,C.ink,pw,'center')}}
+  if(hov){tag(Py(hov[1]),C.chip,C.ink);const t=slotAt(Tx(hov[0]));chip(g,TF()>=1440?giorno(t,TF()):dT(t),hov[0],H-11,C.chip,C.ink,pw,'center')}
+  cursoreR(g)}
 
 /* elenco dei disegni nella colonna */
 function drList(){const L=DR.filter(d=>d.k!=='m'&&(!d.rp||!d.out)),z=DR.filter(d=>d.rp&&d.out).length;

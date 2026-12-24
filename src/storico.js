@@ -39,7 +39,7 @@ function arrivaS(){if(!VAI||RP.on){VAI=null;return}const{t,dove,segno}=VAI,tf=S.
   const A=serie(tf);if(!A.length)return;view.A=A;const i=Math.min(A.length-1,Core.lowerT(A,t));off=Math.max(0,A.length-1-i-pw/S.gcw*(1-dove));man=null;sel=segno?A[i][0]:null;VAI=null;clampOff();replayBar()}
 
 /* nel replay: le candele chiuse prima del cursore, più quella che si sta formando */
-const inS=()=>RP.on&&RP.t<cuci(),RV={x:0,da:0};let RC=null;
+const inS=()=>RP.on&&RP.t<cuci();let RC=null,RV={x:0,da:0};
 const minutiS=t=>t>=M1DA;                             // dal 2021 la candela si forma minuto per minuto, prima a quarti d'ora
 function prontoS(){if(!H10.D){dieci();return false}if(!minutiS(RP.t))return true;mese(meseK(Math.min(RP.t+3*864e5,cuci()-1)));return!!mese(meseK(RP.t))}
 function replayS(tf){if(!prontoS())return RC?.tf===tf&&RC.V||[];const t=RP.t,s=Core.slot(t,tf),J=cuci();if(RV.da!==RP.da){RV.da=RP.da;RV.x=0}let A;

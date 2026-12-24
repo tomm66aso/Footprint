@@ -4,8 +4,7 @@ $('oRR').value=S.rr;$('oX').value=S.exit;$('oC').value=S.cost;
 for(const i of['aS','aE','lE','thr'])$(i).value=S[i];$('sTf').value=S.sTf;$('stp').value=S.stp;
 for(const[i,k]of[['cLv','lv'],['cCv','cv'],['cLq','lq'],['cNm','num'],['cVp','vp'],['cAb','ab'],['hB','hB'],['hZ','hZ'],['hW','hW'],['cGA','gA'],['cGL','gL'],['cGV','gV'],['cGD','gD'],['cGW','gW'],['cGP','gP']]){$(i).checked=S[k];$(i).onchange=e=>{S[k]=e.target.checked;save();dirty=true}}
 if(![1,3,5,15,30,60].includes(S.tf))S.tf=5;if(!TFN[S.gtf])S.gtf=15;
-mark();mark2();mark3();offText();occhio();monta();show(DAHASH(location.hash)||(HASH[S.view]?S.view:'db'),1);
-new ResizeObserver(size).observe($('wrap'));
+elencoDis();costruisci();mark();mark2();mark3();offText();occhio();monta();vaiV(DAHASH(location.hash)||(HASH[S.view]?S.view:'db'));
 // i grafici non fanno partire da soli il caricamento dei caratteri: glielo si chiede
 Promise.all([400,500,600,700].map(w=>document.fonts?.load(`${w} 13px "Archivo Narrow"`))).catch(()=>{}).then(()=>{dirty=hfast=true;lento=0});
 let lp=0,pf=0,shown='';
@@ -15,8 +14,9 @@ function testata(){const rp=S.view==='gr'&&RP.on,p=pz(),o=rp?null:open0(),d=p!==
 function frame(t){requestAnimationFrame(frame);const v=S.view,g=v==='gr'||v==='fp';
   if(glide){const d=Math.min(40,t-glide.t);glide.t=t;off+=glide.x*d/V.cw;if(man)man.mid+=glide.y*d/man.ppd;const k=Math.exp(-d/260);glide.x*=k;glide.y*=k;if(Math.hypot(glide.x,glide.y)<.03||!g)glide=null;live1()}
   if(v==='gr')scorri(Math.min(120,t-pf));pf=t;
-  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:['st','db','ma'].includes(v)?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='st'?statV(t):v==='db'?cruscotto(t):v==='ma'?macroV(t):v==='gr'?grafico():draw();ffast=false;testata()}}
-requestAnimationFrame(frame);
+  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:['st','db','ma'].includes(v)?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='st'?statV(t):v==='db'?cruscotto(t):v==='ma'?macroV(t):v==='gr'?grafico():draw();ffast=false;testata();if(GK.includes(v))sporcaR()}
+  if(GK.includes(v)&&multi())giraRi(t)}
+requestAnimationFrame(frame);if(NUOVO&&(!location.hash||location.hash==='#oggi'))apriIni();
 setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
 setInterval(()=>{quality();control();if(live&&now()-lastMsg>25000)restart();
@@ -28,4 +28,4 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)return;lent
 addEventListener('online',()=>{restart();for(const x of X)if(!x.ok)xOpen(x)});
 loadOg();setInterval(loadOg,36e5);klines().then(slow).then(oiNow);setInterval(()=>{if(hist==='ok'&&!document.hidden)annoApri()},2500);open();X.forEach(xOpen);setInterval(oiNow,15000);setInterval(slow,600000);
 new ResizeObserver(()=>equity()).observe($('eq'));
-window.__fp={periodiV,profiloV,D5,A5,ST,abitudiniS,altreV,tradeT,csvT,tuttoT,MK,MKw,perche,legamiM,giornateM,NZ:()=>NZ,filo,situazione,livelliO,MA,cfg,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};
+window.__fp={RI,attiva,disponi,applica,CUR:()=>CUR,conR,off:()=>off,periodiV,profiloV,D5,A5,ST,abitudiniS,altreV,tradeT,csvT,tuttoT,MK,MKw,perche,legamiM,giornateM,NZ:()=>NZ,filo,situazione,livelliO,MA,cfg,annoSalva,dis:()=>({DR,dsel,tool,work,man,G}),Xt,Tx,Py,vw:()=>view,overlay,DM,libroD,mins,S,Core,X,OI,h1,liq,accord,BK,H,gone,big,wallsNow,Hs,fine,m15,day0,area,abs,prof,rel,KB,RP,serie,SE,prossima,vai,allarmi,esito,boxOf,ext:()=>({CH,EV,TA,COT,IV0,PAST,U15,oggiErr,HM}),mem:()=>[mem,memT],store,dots:()=>dotV,cols,zone:()=>ZN,thr:()=>bigThr,testo:()=>btTxt,state:()=>({minId,maxId,cover,gaps,hist,live,off,step,exhausted,last})};

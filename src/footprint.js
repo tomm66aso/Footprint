@@ -12,7 +12,7 @@ function celle(g,b,f,x,cw,Y,st,rh,mx,mode,top,bot,tutti){
       if(all||im&2||c[1]>=mx*.4){g.fillStyle=im&2?'#fff':C.ink;g.textAlign='left';g.font=`${im&2?700:500} ${fs}px ${F}`;g.fillText(vol(c[1]),cxl+w+5,y+h/2+.5)}}}
   if(P!==null){g.strokeStyle=C.ink;g.lineWidth=1.5;g.strokeRect(cxl+.5,Y((P+1)*st)+.5,cw-11,Math.max(1,rh-2))}}
 const piede=(g,x,y,w,h,d,v)=>{const q=v?Math.min(1,Math.abs(d/v)*4):0;g.fillStyle=C.bg;g.fillRect(x,y,w,h);g.fillStyle=`rgba(${d>=0?C.buyFA:C.sellFA},${.25+.75*q})`;g.fillRect(x,y,w,h);g.fillStyle=C===TH.scuro||q>.8?'#fff':C.ink};
-const cv=$('cv'),cx=cv.getContext('2d');
+const cv=$('cv');let cx=cv.getContext('2d');
 let view={left:0,W:0,H:0};
 let AX=58,VP=0;let FT=58;const DS=0,TOP=12,STEPS=[1,2,5,10,20,50,100,200];
 const shift=()=>S.use&&S.off!==null?S.off:0;
@@ -24,22 +24,22 @@ const lastSlot=()=>Math.floor(now()/(S.tf*MIN))*S.tf*MIN;
 const maxOff=()=>{if(S.view==='gr')return Math.max(0,(view.A?.length||0)-3);let f=Infinity;for(const[t,m]of mins)if(m.o!==undefined&&t<f)f=t;return f===Infinity?0:Math.max(0,(lastSlot()-f)/(S.tf*MIN)-2)};
 const complete=b=>(b.t>=cover||hist==='err'&&b.t+S.tf*MIN>cover)&&!gaps.some(g=>g.t0<b.t+S.tf*MIN&&g.t1>=b.t);
 
-const hv=$('hv'),hx=hv.getContext('2d'),ov=$('ov'),ox=ov.getContext('2d');
+const hv=$('hv'),ov=$('ov');let hx=hv.getContext('2d'),ox=ov.getContext('2d');
 let DPR0=0;   // densità forzata, solo mentre si scatta una foto
 function size(){if(!GK.includes(S.view))return;const r=$('wrap').getBoundingClientRect(),d=DPR0||Math.min(3,devicePixelRatio||1);
   view.W=r.width;view.H=r.height;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);hv.width=cv.width;hv.height=cv.height;hx.setTransform(d,0,0,d,0,0);ov.width=cv.width;ov.height=cv.height;ox.setTransform(d,0,0,d,0,0);dirty=true}
 
 const minStep=tf=>tf===1?2:tf<=5?5:tf<=30?10:20;
 function draw(){FT=58;
-  const{W,H}=view;cx.font=`700 13px ${F}`;VP=S.vp?W>640?84:36:0;AX=VP+Math.max(58,last===null?0:Math.ceil(cx.measureText(px(last)).width)+10);
-  const CV=S.cv?48:0,pw=W-AX,xa=pw+VP,ph=H-FT-TOP-CV,tfm=S.tf*MIN,cw=S.colW,mode=cw>=66?2:cw>=26?1:0;
+  const{W,H}=view;cx.font=`700 13px ${F}`;VP=S.vp?W>640?84:W>360||!multi()?36:0:0;AX=VP+Math.max(58,last===null?0:Math.ceil(cx.measureText(px(last)).width)+10);
+  const CV=S.cv&&!(multi()&&H<300)?48:0,pw=W-AX,xa=pw+VP,ph=H-FT-TOP-CV,tfm=S.tf*MIN,cw=S.colW,mode=cw>=66?2:cw>=26?1:0;
   cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);
   const L=lastSlot(),X0=t=>pw-((L-t)/tfm-off+1)*cw;   // bordo sinistro della candela
   const n0=Math.max(0,Math.floor(off)),n1=Math.ceil(off+pw/cw);
   const bars=[];for(let n=n0;n<=n1;n++){const b=Core.bar(mins,L-n*tfm,S.tf,false,0,S.all);if(b)bars.push(b)}
   view.left=L-n1*tfm;
   if(!bars.length)return;
-  if(!$('msg').hidden)$('msg').hidden=true;
+  if(!RQS&&!$('msg').hidden)$('msg').hidden=true;
   let hi=-Infinity,lo=Infinity;for(const b of bars){hi=Math.max(hi,b.h);lo=Math.min(lo,b.l)}
   const ses=Core.session(mins,cfg(),now());
   if(!mode&&ses.hi!==null&&view.left<ses.lE){hi=Math.max(hi,ses.hi);lo=Math.min(lo,ses.lo)}
@@ -156,7 +156,7 @@ function draw(){FT=58;
   Object.assign(view,{Y,pw,xa,cw,tfm,L,A:null});
   view.Y=Y;view.st=st;view.mid=mid;view.rh=rh;view.ph=ph;
   overlay();
-  if(!ffast||now()-panT>400){panT=now();panel(ses);who();dietro();ladder(ses,lev);reading();drList()}}
+  if(!RQS&&(!ffast||now()-panT>400)){panT=now();panel(ses);who();dietro();ladder(ses,lev);reading();drList()}}
 let man=null,ffast=false,panT=0;
 // righe di una candela chiusa e completa: non cambiano più, si calcolano una volta sola
 const CB=new Map();function cellsOf(t){const k=t+'|'+S.tf+'|'+step+'|'+S.all;let b=CB.get(k);if(b)return b;b=Core.bar(mins,t,S.tf,true,step,S.all);
@@ -171,6 +171,6 @@ function volProfile(pw,ph,Y,st,rh){
   cx.save();cx.beginPath();cx.rect(pw+1,DS+1,VP-2,ph+TOP-DS);cx.clip();
   for(const[k,c]of P){const y1=Y((k+1)*s/10),h=s/10/st*rh;if(y1+h<DS||y1>TOP+ph)continue;const p=(k+.5)*s/10;cx.fillStyle=p>=V.lo&&p<=V.hi?C.bar:C.chip;cx.fillRect(pw+2,y1+.5,(c[0]+c[1])/mx*(VP-6),Math.max(1,h-1))}
   const y=Y(V.poc);cx.fillStyle=C.ink;cx.fillRect(pw+1,Math.round(y)-1,VP-2,2);cx.restore()}
-const AB=new Map();let abK='';function abs(t){const k=S.tf+'|'+minId;if(k!==abK){abK=k;AB.clear()}const live=t+S.tf*MIN>now();if(live)return 0;let v=AB.get(t);
-  if(v===undefined){const b=Core.bar(mins,t,S.tf,true,1),q=rel(t,b);v=q!==null&&q<1?0:Core.absorbed(b);AB.set(t,v)}return v}
+const AB=new Map();let abK='';function abs(t){if(minId!==abK){abK=minId;AB.clear()}const live=t+S.tf*MIN>now();if(live)return 0;const y=t+'|'+S.tf;let v=AB.get(y);
+  if(v===undefined){const b=Core.bar(mins,t,S.tf,true,1),q=rel(t,b);v=q!==null&&q<1?0:Core.absorbed(b);AB.set(y,v)}return v}
 

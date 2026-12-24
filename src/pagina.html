@@ -32,7 +32,10 @@
     <div class="seg fp" id="tf" role="group" aria-label="Durata delle candele"><button data-v="1">M1</button><button data-v="3">M3</button><button data-v="5">M5</button><button data-v="15">M15</button><button data-v="30">M30</button><button data-v="60">H1</button></div>
     <div class="seg fp" id="src" role="group" aria-label="Dati usati nel footprint"><button data-v="0">Binance</button><button data-v="1">Tutti</button></div>
     <div class="seg gr fp zoom" role="group" aria-label="Zoom"><button id="zo" aria-label="Più candele, meno dettaglio">−</button><button id="zi" aria-label="Meno candele, più dettaglio">+</button></div>
-    <button class="btn gr fp ico" id="pb" aria-expanded="false" aria-controls="dt" aria-label="Disegna sul grafico"><svg viewBox="0 0 19 19" aria-hidden="true"><path d="M2.5 16.5l1-4 9.500-9.500 3 3-9.500 9.500zM11 5l3 3"/></svg></button>
+    <button class="btn gr fp hm ico" id="pb" aria-expanded="false" aria-controls="dt" aria-label="Disegna sul grafico"><svg viewBox="0 0 19 19" aria-hidden="true"><path d="M2.5 16.5l1-4 9.500-9.500 3 3-9.500 9.500zM11 5l3 3"/></svg></button>
+    <div class="seg" id="dsn" role="group" aria-label="Quanti grafici"></div>
+    <button type="button" class="btn" id="dsb" aria-haspopup="dialog" aria-label="Disposizioni" title="Più grafici insieme"><svg viewBox="0 0 20 16" aria-hidden="true"><path d="M1.500 1.500h17v13h-17zM11.500 1.500v13M11.500 8h7"/></svg><span>Disposizioni</span></button>
+    <button type="button" class="btn" id="hgg">Vai a un giorno</button><button type="button" class="btn" id="hrp">Replay</button>
     <button class="btn" id="dmb" aria-pressed="false">DOM</button>
     <button class="btn ico" id="ft" aria-label="Foto del grafico" title="Foto del grafico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.600"/></svg></button>
     <button class="btn ico" id="fs" aria-pressed="false" aria-label="Schermo intero"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.500 1.500h-5v5M11.500 1.500h5v5M6.500 16.500h-5v-5M11.500 16.500h5v-5"/></svg></button>
@@ -74,7 +77,7 @@
 </div>
 
 <main id="stage" class="gr fp hm">
-  <div id="dt" class="gr fp" role="group" aria-label="Strumenti di disegno">
+  <div id="dt" class="gr fp hm" role="group" aria-label="Strumenti di disegno">
     <button data-k="h" title="Linea orizzontale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/></svg><span>Orizzontale</span></button>
     <button data-k="v" title="Linea verticale"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><circle cx="12" cy="12" r="2.200" fill="currentColor"/></svg><span>Verticale</span></button>
     <button data-k="t" title="Linea di tendenza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 20 5"/><circle cx="4" cy="19" r="2" fill="currentColor"/><circle cx="20" cy="5" r="2" fill="currentColor"/></svg><span>Tendenza</span></button>
@@ -88,10 +91,11 @@
     <button id="dv" aria-pressed="false" title="Nascondi i disegni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c4-7 16-7 20 0-4 7-16 7-20 0z"/><circle cx="12" cy="12" r="3"/></svg><span>Nascondi</span></button>
     <button id="ft2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.500h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="3.600"/></svg><span>Foto</span></button>
   </div>
+  <div id="gri"><div id="dvx" role="separator" aria-orientation="vertical" aria-label="Larghezza dei riquadri" aria-valuemin="20" aria-valuemax="80" tabindex="0" hidden></div><div id="dvy" role="separator" aria-orientation="horizontal" aria-label="Altezza dei riquadri" aria-valuemin="20" aria-valuemax="80" tabindex="0" hidden></div></div>
   <div id="wrap">
     <canvas id="hv" class="hm" tabindex="0" role="img" aria-label="Heatmap degli ordini in attesa nel tempo. Frecce per scorrere, Fine per tornare a ora."></canvas>
     <canvas id="cv" class="gr fp" tabindex="0" role="img" aria-label="Grafico del prezzo. Frecce per scorrere, più e meno per lo zoom, Fine per tornare a ora."></canvas>
-    <canvas id="ov" class="gr fp" aria-hidden="true"></canvas>
+    <canvas id="ov" class="gr fp hm" aria-hidden="true"></canvas>
     <div id="pmb" class="gr"><div role="group" aria-label="Mappa delle probabilità"><button id="pm" aria-pressed="false">Probabilità</button><button id="ph" hidden title="Cambia orario"></button></div><div role="group" aria-label="Volume profile"><button id="vs" aria-pressed="false" title="Volume profile">VP</button><button id="vsm" hidden title="Sessione, giorno o settimana"></button></div></div>
     <button class="btn gr fp" id="au" hidden aria-label="Torna alla scala dei prezzi automatica">Auto</button>
     <div id="dh" class="gr fp" role="status" hidden></div>
@@ -222,6 +226,17 @@
 <div id="hcsw" class="hm"><div class="seg" id="hcs" role="group" aria-label="Quali ordini mostrare"><button data-v="0">Tutti</button><button data-v="1">Medi</button><button data-v="2">Solo grossi</button></div><button class="btn" id="dmp">DOM</button></div>
 <div id="toast" role="alert" hidden></div>
 
+<dialog id="dsd" aria-labelledby="dsh">
+  <div class="dhd"><h2 id="dsh">Disposizioni</h2><button type="button" class="btn">Chiudi</button></div>
+  <section><h3>Quanti grafici insieme</h3><div class="seg largo" id="dsq" role="group" aria-label="Quanti grafici"></div><label class="chk" id="dscl"><input type="checkbox" id="dsc">Cursore insieme su tutti i riquadri</label></section>
+  <section><h3>Pronte</h3><ul class="dis" id="dsp"></ul></section>
+  <section><h3>Le tue</h3><ul class="dis" id="dst"></ul><form id="dsf" class="row"><label>Salva quella che vedi adesso<input maxlength="30" autocomplete="off" placeholder="Per esempio: apertura di Londra"></label><button class="btn pieno">Salva</button></form></section>
+</dialog>
+
+<dialog id="ini" aria-labelledby="inih">
+  <form id="inif"><h2 id="inih" tabindex="-1"></h2><p id="inip"></p><div id="inib"></div><button class="btn grande pieno" id="inia">Avanti</button><button type="button" class="lnk" id="inis"></button></form>
+</dialog>
+
 <dialog id="imp" aria-labelledby="impt">
   <div class="dhd"><h2 id="impt">Opzioni</h2><button class="btn" data-x>Chiudi</button></div>
   <section><h3>Aspetto</h3><div class="seg largo" id="tem" role="group" aria-label="Aspetto"><button data-v="scuro">Scuro</button><button data-v="chiaro">Chiaro</button><button data-v="sistema">Automatico</button></div></section>
@@ -234,6 +249,7 @@
       <label>Candela del segnale<select id="sTf"><option value="5">5 minuti</option><option value="15">15 minuti</option></select></label><label>Delta minimo, % del volume<input id="thr" inputmode="decimal" autocomplete="off"></label></div>
     <p>Orari in ora italiana. La finestra di Londra parte quando finisce l'Asia.</p></section>
   <section id="tud"><h3>I tuoi dati</h3><p id="tut"></p><div class="row"><button class="btn" id="tua">Scarica tutto</button><button class="btn" id="tub" hidden>Scarica i trade</button></div></section>
+  <section><h3>Da capo</h3><p>Le due domande della prima volta: quanti grafici e cosa ci vuoi sopra.</p><button class="btn" id="inir">Rispondi di nuovo</button></section>
 </dialog>
 
 <dialog id="fo" aria-labelledby="fot" closedby="any">
