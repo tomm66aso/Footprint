@@ -14,7 +14,7 @@ const TEMI = [['Oro', /\b(oro|lingott\w*|xau|metall\w+ prezios\w+|argento)\b/i],
   ['Fed e tassi', /\b(fed|fomc|powell|tass[oi]|treasury|rendiment\w+|t-?bond|titoli di stato usa)\b/i], ['Dati USA', /\b(inflazione|cpi|pce|pil|occupazione|non-?farm|payrolls?|disoccupazione|vendite al dettaglio|ism)\b.*\b(usa|stati uniti|america\w*)\b|\b(usa|stati uniti)\b.*\b(inflazione|cpi|pce|pil|occupazione|disoccupazione|vendite al dettaglio|ism|dazi)\b/i],
   ['Dollaro', /\b(dollar\w*|eur\/?usd|forex|valut\w+)\b/i], ['Geopolitica', /\b(guerra|iran\w*|israel\w*|ucraina|russia|cina|taiwan|medio oriente|attacc\w+|missil\w+|sanzion\w+|dazi|tregua|cessate il fuoco|hormuz|opec\+?)\b/i], ['Petrolio', /\b(petrolio|greggio|brent|wti)\b/i]];
 // gas europeo, economie minori e valute lontane riempiono l'elenco senza dire niente sull'oro
-const FUORI = /\bgas\b|canad|australia|zeland|latinoameric|messic|brasil|turc|indian?[aeo]\b|sterlina|bitcoin|cripto/i, SEMPRE = /\b(oro|lingott\w*|metall\w+ prezios\w+|fed|treasury|dollaro)\b/i;
+const FUORI = /\bgas\b|canad|australia|zeland|latinoameric|messic|brasil|turc|indian?[aeo]\b|sterlina|bitcoin|cripto|\bgrano\b|\bmais\b|\bsoia\b|caff[eè]|cacao|zucchero|cotone|\brbi\b|rupi[ae]|rublo|\blira\b|\brand\b|\bwon\b/i, SEMPRE = /\b(oro|lingott\w*|metall\w+ prezios\w+|fed|treasury|dollaro)\b/i;
 const tema = t => FUORI.test(t) && !SEMPRE.test(t) ? null : (TEMI.find(x => x[1].test(t)) || [null])[0];
 function quando(s) {
   s = pulisci(s);

@@ -27,5 +27,5 @@ console.log('attese ok');
 const N = require('../api/notizie.js');
 const F = N.rss('<rss><item><title><![CDATA[L&#39;oro sale &amp; il <b>dollaro</b>]]></title><pubDate>2026-12-24 09:10:00</pubDate><link>https://it.investing.com/news/x</link></item><item><title>Oro</title><link>javascript:alert(1)</link></item><item><title>Oro</title><link>https://investing.com.esempio.it/x</link></item></rss>', 'Investing.com', ['investing.com']);
 assert.deepEqual(F, [{ t: Date.UTC(2026, 11, 24, 9, 10), n: "L'oro sale & il dollaro", u: 'https://it.investing.com/news/x', f: 'Investing.com' }]);
-assert.equal(N.tema('Il gas europeo scivola ai minimi'), null); assert.equal(N.tema('La Fed lascia i tassi fermi'), 'Fed e tassi'); assert.equal(N.tema('Ricetta della domenica'), null);
+assert.equal(N.tema('Il gas europeo scivola ai minimi'), null); assert.equal(N.tema('La Fed lascia i tassi fermi'), 'Fed e tassi'); assert.equal(N.tema('Ricetta della domenica'), null); assert.equal(N.tema('Il grano Euronext sale mentre la Russia proroga i dazi'), null); assert.equal(N.tema('RBI vende un netto di 23 miliardi di dollari'), null);
 console.log('notizie ok');
