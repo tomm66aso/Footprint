@@ -26,7 +26,7 @@ const CS={id:null,f:'',L:[],i:0,visto:false,q:0,t:0};let OCC=readL(OK,{});
 const corrente=()=>SU.find(s=>s.id===CS.id)||SU[0];
 const caso1=f=>{let h=2166136261;for(const c of f)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h^=h>>>13;return(h>>>0)/4294967296}};
 // ordine mescolato ma sempre uguale per lo stesso setup, così si riprende da dove eri
-const casiS=s=>S.sto?casi10(s):casiDi(s),attesaT=s=>S.sto?s.tf<15?'Lo storico del 2012-2022 ha candele da 15 minuti: con M5 non posso provarlo.':dieciT()||annoT():annoT();
+const casiS=s=>S.sto?casi10(s):casiDi(s),attesaT=s=>S.sto?s.tf<15?'Lo storico dal 2012 ha candele da 15 minuti: con M5 non posso provarlo.':dieciT()||annoT():annoT();
 function giro(s){const q=casiS(s),f=firma(s)+(S.sto?'|10':'');if(!q)return null;if(CS.f!==f||CS.v!==q){CS.f=f;CS.v=q;CS.visto=false;const r=caso1(f),L=[...q.Y];for(let i=L.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[L[i],L[j]]=[L[j],L[i]]}CS.L=L;const O=OCC[f]||{};CS.i=L.findIndex(x=>O[x.d]===undefined);if(CS.i<0)CS.i=L.length}return q}
 function scegli(v){const s=corrente(),x=CS.L[CS.i];if(!x||CS.visto)return;const f=CS.f,O=OCC[f]||(OCC[f]={});O[x.d]=v;O.u=now();const K=Object.keys(OCC);if(K.length>40)delete OCC[K.sort((a,b)=>(OCC[a].u||0)-(OCC[b].u||0))[0]];writeL(OK,OCC);CS.visto=true;CS.q=calmo.matches?1:0;casiV();$('sud').querySelector('button')?.focus({preventScroll:true})}
 function dopoCaso(){CS.visto=false;CS.i++;const O=OCC[CS.f]||{};while(CS.i<CS.L.length&&O[CS.L[CS.i].d]!==undefined)CS.i++;casiV();$('sud').querySelector('button')?.focus({preventScroll:true})}

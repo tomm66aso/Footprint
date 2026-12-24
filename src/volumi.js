@@ -10,7 +10,11 @@ function periodiV(modo,a,z){const L=[],c=cfg();
   return L.filter(p=>p.b>p.a)}
 // scambi veri dove il footprint è completo, candele al minuto nelle ultime 50 ore, prima di allora candele M5
 let VM={k:null,t:Infinity};const primoMin=()=>{const k=Math.floor(now()/MIN)+'|'+mins.size;if(VM.k!==k){let t=Infinity;for(const[m,q]of mins)if(q.o!==undefined&&m<t)t=m;VM={k,t}}return VM.t};
-const VC=new Map();function profiloV(p,st,fine){const b=Math.min(p.b,fine);if(b<=p.a)return null;const viva=b<p.b,k=[p.a,p.b,st,viva?Math.floor(b/(RP.on?P5:5000)):A5.v,A5.ok].join();if(VC.has(k))return VC.get(k);
+// nello storico: minuti dal 2021, quarti d'ora prima e sulle settimane. Il volume è il numero di variazioni di prezzo
+const VC=new Map();function profiloS(p,st,b){const fino=!minutiS(p.a)||p.b-p.a>2*864e5,q=fino?9e5:MIN,z=Math.floor(Math.min(b,cuci())/q)*q,k=['s',p.a,z,st].join();if(VC.has(k))return VC.get(k);let P=new Map();
+  if(fino){if(!H10.D){dieci();return null}P=Core.profileD(H10.D,p.a,z,st)}else for(let m=meseK(p.a);m<=meseK(z-1);m++){const D=mese(m);if(!D)return null;for(const[y,c]of Core.profileD(D,p.a,z,st)){const e=P.get(y);if(e){e[0]+=c[0];e[1]+=c[1]}else P.set(y,c)}}
+  if(VC.size>400)VC.clear();const r=P.size?P:null;VC.set(k,r);return r}
+function profiloV(p,st,fine){const b=Math.min(p.b,fine);if(b<=p.a)return null;if(p.a<cuci())return profiloS(p,st,b);const viva=b<p.b,k=[p.a,p.b,st,viva?Math.floor(b/(RP.on?P5:5000)):A5.v,A5.ok].join();if(VC.has(k))return VC.get(k);
   const P=!RP.on&&p.a>=primoMin()?Core.profile(mins,p.a,b,st,m=>m>=cover&&!gaps.some(q=>q.t0<m+MIN&&q.t1>=m)):A5.vivo?Core.profileD(D5,p.a,RP.on?Math.floor(b/P5)*P5:b,st):null,r=P&&P.size?P:null;
   if(VC.size>400)VC.clear();if(r||A5.ok)VC.set(k,r);return r}
 let VL=[];   // le scritte vanno sopra le candele: si disegnano dopo

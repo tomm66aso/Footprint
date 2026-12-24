@@ -6,6 +6,8 @@ mkdir -p $O/static
 sh repo/pagina.sh repo $O/static/index.html
 cp repo/storia/oro-m15.bin.gz $O/static/oro-m15.bin
 cp repo/storia/usa.json $O/static/usa.json
+mkdir -p $O/static/m1
+for f in repo/storia/m1/*.bin.gz; do cp $f $O/static/m1/$(basename $f .gz); done
 for f in oggi notizie; do
   mkdir -p $O/functions/api/$f.func
   cp repo/api/$f.js $O/functions/api/$f.func/index.js

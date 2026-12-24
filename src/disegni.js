@@ -73,19 +73,19 @@ function endEdit(){saveD();dirty=true;if(RP.on)giudica()}
 
 /* esito, volume e delta: dai minuti in memoria se bastano, altrimenti dalle candele caricate */
 let m0K=0,m0V=0;const minsDa=()=>{const k=Math.floor(now()/MIN)+mins.size;if(k!==m0K){m0K=k;m0V=Infinity;for(const[t,m]of mins)if(m.o!==undefined&&t<m0V)m0V=t}return m0V};
-function fonte(a){const z=ora();for(const b of[1,5,15,60]){const B=KB[b];ktail(B);if(B.L.length&&B.L[0][0]<=a&&(B.live||B.L.at(-1)[0]+B.w>=z))return B}kneed(KB[60]);return null}
+function fonte(a){const z=ora();if(a<cuci())return daS(a,Math.min(z,Math.max(cuci(),a)));for(const b of[1,5,15,60]){const B=KB[b];ktail(B);if(B.L.length&&B.L[0][0]<=a&&(B.live||B.L.at(-1)[0]+B.w>=z))return B}kneed(KB[60]);return null}
 const EM=new Map();
 function esito(d){if(d.rp)return d.out||{st:'aperta',f:d.f,r:risultato(d)};const rp=S.view==='gr'&&RP.on,t=ora();if(d.out&&!rp)return d.out;
   const k=[d.id,d.e,d.s,d.g,d.t0,Math.floor(t/3000),rp].join();let o=EM.get(k);if(o)return o;if(EM.size>200)EM.clear();
-  if(!rp&&d.t0>=minsDa())o=Core.track(mins,{side:sd(d),...d},t);else{const B=fonte(d.t0);o=B?Core.trackL(B.L,{side:sd(d),...d},rp?Core.slot(t,B.b):t):{st:'vuoto'}}
+  if(!rp&&d.t0>=minsDa())o=Core.track(mins,{side:sd(d),...d},t);else{const B=fonte(d.t0);o=B?Core.trackL(B.L,{side:sd(d),...d},rp||B.S?Core.slot(t,B.b):t):{st:'vuoto'}}
   if(!rp&&(o.st==='stop'||o.st==='target')&&byId(d.id)===d&&G?.k!=='edit'){d.out=o;saveD()}EM.set(k,o);return o}
 const Rv=v=>Math.abs(v)<.05?'0.0R':(v>0?'+':'−')+Math.abs(v).toFixed(1)+'R';
 const esT=d=>{const o=esito(d);return o.st==='stop'?d.rp?`stop, ${Rv(o.r)}`:`stop preso, ${dT(o.t)}`:o.st==='target'?d.rp?`obiettivo, ${Rv(o.r)}`:`obiettivo preso, ${dT(o.t)}`:o.st==='chiusa'?`chiuso, ${Rv(o.r)}`:o.st==='aperta'?`ora ${Rv(o.r)}`:o.st==='attesa'?'in attesa dell\'entrata':'cerco lo storico'};
 const rrOf=d=>Math.abs(d.g-d.e)/Math.max(.01,Math.abs(d.e-(d.s0??d.s))),lt=d=>{const v=Core.lots(S.rk,Math.abs(d.e-(d.s0??d.s)));return v<.01?'meno di 0.01':v.toFixed(2)};
 const BX=new Map();function boxOf(d){const t0=Math.min(d.a.t,d.b.t),t1=Math.min(ora(),Math.max(d.a.t,d.b.t)),lo=d.k==='m'?-Infinity:Math.min(d.a.p,d.b.p),hi=d.k==='m'?Infinity:Math.max(d.a.p,d.b.p),k=[t0,t1>now()-MIN?Math.floor(now()/3000):t1,lo,hi,minId,KB[60].v].join();let v=BX.get(k);if(v)return v;if(BX.size>60)BX.clear();
-  if(t0>=minsDa())v=Core.box(mins,t0,t1,lo,hi,okMin);else{const B=fonte(t0);v=B?{...Core.boxL(B.L,t0,t1,lo,hi),st:1}:null}BX.set(k,v);return v}
-const boxT=d=>{const b=boxOf(d);return b?`${b.st?'circa ':''}${vol(b.v)} once, delta ${sgn(b.d)}`:'volume in arrivo'};
-const dT=t=>{const d=Core.localDay(t),o=Core.localDay(now());return(d===o?'':new Date(t).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',day:'numeric',month:'short'})+', ')+hm(t)};
+  if(t0>=minsDa())v=Core.box(mins,t0,t1,lo,hi,okMin);else{const B=fonte(t0);v=B?{...Core.boxL(B.L,t0,t1,lo,hi),st:1,S:B.S}:null}BX.set(k,v);return v}
+const boxT=d=>{const b=boxOf(d);return b?b.S?`${vol(b.v)} variazioni di prezzo`:`${b.st?'circa ':''}${vol(b.v)} once, delta ${sgn(b.d)}`:'volume in arrivo'};
+const dT=t=>{const d=Core.localDay(t),o=Core.localDay(now());return(d===o?'':new Date(t).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',day:'numeric',month:'short',...(new Date(t).getUTCFullYear()===new Date(now()).getUTCFullYear()?{}:{year:'numeric'})})+', ')+hm(t)};
 const lung=x=>x<36e5?Math.round(x/MIN)+' min':x<1728e5?+(x/36e5).toFixed(1)+' h':Math.round(x/864e5)+' giorni';
 function descr(d){const l=pz();
   if(d.k==='h')return l===null?px(d.p):`${px(d.p)}, a ${Math.abs(d.p-l).toFixed(1)} $ dal prezzo`;if(d.k==='v')return dT(d.t);if(d.k==='x')return px(d.p,1);

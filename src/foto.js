@@ -8,7 +8,7 @@ function scatta(){if(domOn()&&!wide.matches)return scattaD();const v=S.view,K=[d
     g.setTransform(d,0,0,d,0,0);g.fillStyle=c.bg;g.fillRect(0,0,W,H+T);g.fillStyle=c.line;g.fillRect(0,T-1,W,1);g.textBaseline='middle';
     g.fillStyle=c.ink;g.textAlign='left';g.font=`700 16px ${F}`;g.fillText(v==='hm'?'Oro, ordini in attesa':v==='fp'?`Oro, footprint ${TFN[tf]}`:`Oro, ${TFN[tf]}`,12,17);if(qui&&pz()!==null){g.textAlign='right';g.fillText(px(pz()),W-12,17)}
     const D=new Date(t).toLocaleDateString('it-IT',{timeZone:'Europe/Rome',weekday:'short',day:'numeric',month:W<520?'short':'long',year:'numeric'});
-    g.textAlign='left';g.fillStyle=c.mute;g.font=`13px ${F}`;g.fillText(`${D}${qui||tf<1440?`, ${hm(t)}`:''} · ${v==='hm'?'Binance, Bybit e OKX':v==='fp'&&S.all?'cinque exchange':'XAUUSDT su Binance'}${S.use&&S.off!==null?', riportato al broker':''}${v==='gr'&&RP.on?' · replay':''}`,12,36);
+    g.textAlign='left';g.fillStyle=c.mute;g.font=`13px ${F}`;g.fillText(`${D}${qui||tf<1440?`, ${hm(t)}`:''} · ${v==='hm'?'Binance, Bybit e OKX':v==='fp'&&S.all?'cinque exchange':v==='gr'&&t<cuci()?'XAUUSD, storico':'XAUUSDT su Binance'}${S.use&&S.off!==null?', riportato al broker':''}${v==='gr'&&RP.on?' · replay':''}`,12,36);
     g.setTransform(1,0,0,1,0,0);for(const q of v==='hm'?[hv]:[cv,ov])g.drawImage(q,0,Math.round(T*d));
     const r=new Date(t+Core.off(t)).toISOString();o.nome=`oro-${v==='hm'?'ordini':v==='fp'?'footprint-'+TFN[tf]:TFN[tf]}-${r.slice(0,10)}-${r.slice(11,16).replace(':','')}.png`}
   finally{FO=false;DPR0=0;[dsel,hov,hsel,work,sel]=K;size();disegnaV()}return o}

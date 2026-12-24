@@ -1,17 +1,18 @@
-"""Come ha reagito l'oro ai dati USA dal 2012 al 2022: scrive i percorsi caso per caso e il riassunto per src/usa.js.
-   python3 storia/usa.py XAUUSDm15.csv events.csv storia/usa.json
-XAUUSDm15.csv: github.com/ejtraderLabs/historical-data. events.csv: github.com/epsoft/dataset-forexfactory (attese e dati usciti, orari di New York).
+"""Come ha reagito l'oro ai dati USA dal 2012 al 2025: scrive i percorsi caso per caso e il riassunto per src/usa.js.
+   python3 storia/usa.py storico.pkl cartella_calendario storia/usa.json [ultimo giorno]
+storico.pkl: le candele M15 che scrive prepara.py (quarto argomento). cartella_calendario/cAAAA.csv.gz: calendario storico di
+Forex Factory da github.com/marounnader993-coder/gym-market-data, orari UTC, con attese e dati usciti.
 Unità: centesimi del range tipico dei 20 giorni prima. Sopra e sotto: rispetto alle attese."""
-import sys,re,json,random,warnings
+import sys,re,json,random,warnings,glob
 import numpy as np,pandas as pd
 warnings.filterwarnings('ignore');np.seterr(all='ignore');random.seed(7)
+FINO=pd.Timestamp(sys.argv[4] if len(sys.argv)>4 else '2025-12-10 22:00')      # da qui in poi ci pensa la pagina, con le candele di Binance
 def carica():
-    d=pd.read_csv(sys.argv[1]);t=pd.to_datetime(d.Date)-pd.Timedelta(hours=7)
-    ny=t.dt.tz_localize('America/New_York',ambiguous='NaT',nonexistent='NaT');ok=ny.notna();d=d[ok];ro=ny[ok].dt.tz_convert('Europe/Rome')
+    d=pd.read_pickle(sys.argv[1]);d=d[d.t<FINO];ro=d.t.dt.tz_localize('UTC').dt.tz_convert('Europe/Rome')
     lo=ro.dt.tz_localize(None)+pd.Timedelta(hours=1)          # giornata dalle 23 alle 23
     day=lo.dt.normalize();s=(lo.dt.hour*4+lo.dt.minute//15).values;days=np.array(sorted(day.unique()));ix={v:i for i,v in enumerate(days)};di=np.array([ix[v] for v in day.values])
     A={k:np.full((len(days),96),np.nan) for k in'ohlcv'}
-    for k,c in zip('ohlcv',['open','high','low','close','tick_volume']):A[k][di,s]=d[c].values/(100 if k!='v' else 1)
+    for k,c in zip('ohlcv','ohlcv'):A[k][di,s]=d[c].values/(100 if k!='v' else 1)
     n=np.isfinite(A['c']).sum(1);w=pd.DatetimeIndex(days).dayofweek.values;ok=(n>=80)&(w<5);A={k:v[ok] for k,v in A.items()};days=days[ok]
     # chiusura riempita in avanti nel giorno
     C=pd.DataFrame(A['c']).ffill(axis=1).values;A['C']=C
@@ -20,19 +21,17 @@ def carica():
     return A,pd.DatetimeIndex(days)
 S=lambda h,m=0:((h+1)%24)*4+m//15        # quarto d'ora che INIZIA alle h:m italiane
 A,G=carica();adr=A['adr'];ix={d.date():i for i,d in enumerate(G)};yr=G.year.values
-d=pd.read_csv(sys.argv[2],dtype=str,encoding='utf-8',encoding_errors='replace');d.columns=[c.strip() for c in d.columns]
-d=d[d.Currency=='USD'].copy()
+d=pd.concat([pd.read_csv(f,dtype=str) for f in sorted(glob.glob(sys.argv[2]+'/c20*.csv.gz'))]);d=d[(d.currency=='USD')&(d.time_is_exact=='True')].copy()
 def num(s):
     if not isinstance(s,str):return np.nan
     m=re.match(r'^\s*([<>]?)(-?[\d.,]+)\s*([KMBT%]?)',s)
     if not m:return np.nan
     v=float(m[2].replace(',',''));return v*{'K':1e3,'M':1e6,'B':1e9,'T':1e12}.get(m[3],1)
-d['a']=d.actual.map(num);d['f']=d.forcast.map(num);d['p']=d.previous.map(num)
-t=pd.to_datetime(d.timeofevent,format='%y/%m/%d %H:%M',errors='coerce');d['t']=t
-d=d[t.notna()&(t>='2012-05-01')&(t<'2022-03-04')]
-ro=d.t.dt.tz_localize('America/New_York',ambiguous='NaT',nonexistent='NaT').dt.tz_convert('Europe/Rome');lo=ro.dt.tz_localize(None)+pd.Timedelta(hours=1)
+d['a']=d.actual.map(num);d['f']=d.forecast.map(num);d['p']=d.previous.map(num)
+d['t']=pd.to_datetime(d.datetime_utc);d=d[(d.t>='2012-05-01')&(d.t<FINO)]
+lo=d.t.dt.tz_localize('UTC').dt.tz_convert('Europe/Rome').dt.tz_localize(None)+pd.Timedelta(hours=1)
 d['i']=[ix.get(x.date()) if pd.notna(x) else None for x in lo];d['s']=lo.dt.hour*4+lo.dt.minute//15
-T=d.title.str.strip()
+T=d.event.str.strip()
 E=[('NFP',['Non-Farm Employment Change']),('CPI',['Core CPI m/m','CPI m/m']),('PCE',['Core PCE Price Index m/m']),('Vendite',['Core Retail Sales m/m','Retail Sales m/m']),('PIL',['Advance GDP q/q','Prelim GDP q/q','Final GDP q/q']),('PPI',['PPI m/m','Core PPI m/m']),('ISM',['ISM Manufacturing PMI']),('ISM servizi',['ISM Services PMI','ISM Non-Manufacturing PMI']),('ADP',['ADP Non-Farm Employment Change']),('Sussidi',['Unemployment Claims']),('Fiducia',['CB Consumer Confidence']),('Michigan',['Prelim UoM Consumer Sentiment','Revised UoM Consumer Sentiment']),('JOLTS',['JOLTS Job Openings']),('Durevoli',['Core Durable Goods Orders m/m']),('ECI',['Employment Cost Index q/q']),('Fed',['Federal Funds Rate']),('Verbali',['FOMC Meeting Minutes'])]
 F22=S(22);SOMMA={};CASI={};GIORNI={}
 def giro(i,s):

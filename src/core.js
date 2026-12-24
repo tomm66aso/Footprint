@@ -182,6 +182,8 @@ const Core=(()=>{
       else if(k.v){const x=Math.floor(Math.round(k.l*100)/10/step),y=Math.floor(Math.round(k.h*100)/10/step),n=y-x+1;for(let i=x;i<=y;i++)add(i,(k.v-k.b)/n,k.b/n)}}
     return P}
   // area di valore: le righe attorno al prezzo più scambiato che insieme fanno il 70% del volume
+  // uno storico come elenco di candele. Acquisti e vendite non si conoscono: metà e metà
+  function candele(D,a,z){const L=[];for(let i=Math.max(0,Math.ceil((a-D.da)/D.w)),e=Math.min(D.n,Math.ceil((z-D.da)/D.w));i<e;i++)if(D.c[i])L.push([D.da+i*D.w,D.o[i]/100,D.h[i]/100,D.l[i]/100,D.c[i]/100,D.v[i],D.v[i]/2]);return L}
   // volume per prezzo dalle candele di uno storico: ognuna si divide in parti uguali tra il suo minimo e il suo massimo
   function profileD(D,a,b,step){const P=new Map();for(let i=Math.max(0,Math.ceil((a-D.da)/D.w)),e=Math.min(D.n,Math.floor((b-D.da)/D.w));i<e;i++){if(!D.c[i]||!D.v[i])continue;
       const x=Math.floor(D.l[i]/10/step),y=Math.floor(D.h[i]/10/step),n=y-x+1,s=(D.v[i]-D.b[i])/n,q=D.b[i]/n;for(let k=x;k<=y;k++){const c=P.get(k);if(c){c[0]+=s;c[1]+=q}else P.set(k,[s,q])}}
@@ -412,11 +414,11 @@ const Core=(()=>{
   /* ---- probabilità: quanto può ancora muoversi il prezzo, e quindi quali livelli può toccare ----
      la giornata va dalle 23:00 alle 23:00 in 96 quarti d'ora. Per ogni giorno si impara solo da quelli prima:
      così la prova sul passato vale quanto una previsione fatta allora. Nessuna direzione: solo distanza e ampiezza */
-  /* ---- dieci anni di candele M15 in un file compatto: vedi storia/prepara.py ---- */
-  function leggiStoria(buf){const V=new DataView(buf),U=new Uint8Array(buf);if(String.fromCharCode(...U.slice(0,4))!=='XAU1')throw new Error('file non valido');
-    const n=V.getUint32(4,true),m=V.getUint32(8,true),da=V.getFloat64(16,true),D=anno(da,da+n*15*MIN,15*MIN);let p=V.getUint32(12,true);const B=24,A=B+Math.ceil(n/8),z=x=>x&1?-(x+1)/2:x/2,r=(k,j)=>U[A+2*k*m+j]|U[A+(2*k+1)*m+j]<<8;
+  /* ---- lo storico delle candele in file compatti, M15 (XAU1) o M1 (XAM1): vedi storia/prepara.py ---- */
+  function leggiStoria(buf){const V=new DataView(buf),U=new Uint8Array(buf);const tipo=String.fromCharCode(...U.slice(0,4)),w=tipo==='XAU1'?15*MIN:tipo==='XAM1'?MIN:0;if(!w)throw new Error('file non valido');
+    const n=V.getUint32(4,true),m=V.getUint32(8,true),da=V.getFloat64(16,true),D=anno(da,da+n*w,w);let p=V.getUint32(12,true);const B=24,A=B+Math.ceil(n/8),z=x=>x&1?-(x+1)/2:x/2,r=(k,j)=>U[A+2*k*m+j]|U[A+(2*k+1)*m+j]<<8;
     for(let i=0,j=0;i<n;i++){if(!(U[B+(i>>3)]>>(i&7)&1))continue;const o=p+z(r(0,j)),c=o+z(r(1,j));D.o[i]=o;D.c[i]=p=c;D.h[i]=Math.max(o,c)+r(2,j);D.l[i]=Math.min(o,c)-r(3,j);D.v[i]=2**(U[A+8*m+j]/16)-1;j++}
-    D.nd=true;D.fino=da+n*15*MIN;return D}
+    D.nd=true;D.fino=da+n*w;return D}
   /* ---- verso della giornata: alle 11:00, se il prezzo è nel terzo alto o basso del range, fino alle 17:30 tende a continuare ---- */
   function verso(D,d,ora=Infinity,K=null){const a=at(d,-60),t=at(d,660),z=at(d,1050),b=fascia(D,a,Math.min(t,ora));if(!b||b.h<=b.l)return null;const p=(b.c-b.l)/(b.h-b.l),mg=K?.get(d)?.mg??null,v={d,p,b,mg,t,z};
     if(ora<t)return{...v,st:'presto'};const u=p>2/3?1:p<1/3?-1:0,f=fascia(D,t,Math.min(z,ora));return{...v,st:u>0?'su':u<0?'giu':'neutro',u,e:b.c,m:f?f.c-b.c:0,chiuso:ora>=z&&!!f}}
@@ -484,6 +486,6 @@ const Core=(()=>{
     let er=0;for(const q of Q){const c=stima(q);if(!c)return null;er+=q.yy;for(let i=0;i<k;i++){er-=2*c[i]*q.v[i];for(let j=0;j<k;j++)er+=c[i]*c[j]*q.M[i][j]}}
     return{b,r2:1-er/yy,n:G.length}}
   const correla=L=>{const n=L.length;if(n<20)return null;let a=0,b=0;for(const[x,y]of L){a+=x;b+=y}a/=n;b/=n;let p=0,q=0,r=0;for(const[x,y]of L){p+=(x-a)*(y-b);q+=(x-a)**2;r+=(y-b)**2}return q&&r?p/Math.sqrt(q*r):null};
-  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,profileD,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
+  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,profileD,candele,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
 })();
 /*CORE-END*/

@@ -8,7 +8,7 @@ S=$1/src
   sed '1,/<!--STILE-->/d;/<!--SCRIPT-->/,$d' $S/pagina.html
   echo '<script>'; cat $S/core.js; echo '</script>'
   echo '<script>'; echo '{'
-  for f in base mercato dati libri misure footprint testi ordini riquadri oggi candele volumi comandi disegni replay schede impostazioni prova tratti anno setup dieci domanda mercati notizie usa momenti giornata dashboard macro chiedi mappa schermo foto dom avvio; do cat $S/$f.js; echo; done
+  for f in base mercato dati libri misure footprint testi ordini riquadri oggi candele volumi comandi disegni replay schede impostazioni prova tratti anno setup dieci storico domanda mercati notizie usa momenti giornata dashboard macro chiedi mappa schermo foto dom avvio; do cat $S/$f.js; echo; done
   echo '}'; echo '</script>'
   sed '1,/<!--SCRIPT-->/d' $S/pagina.html
 } > $2

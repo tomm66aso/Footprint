@@ -36,8 +36,8 @@ function pesi(v){const P=[],N=[],{s,x}=v,sd=x.sd,q=casiDi(s),f=Core.fattori(D5,x
   if(q)for(const k of Core.FATT){if(f[k]===null||f[k]===undefined)continue;const A=q.X.filter(y=>y.f[k]===f[k]),B=q.X.filter(y=>y.f[k]===1-f[k]);if(A.length<20||B.length<20)continue;const a=A.filter(y=>y.mx>=1).length,b=B.filter(y=>y.mx>=1).length/B.length,dd=a/A.length-b;if(Math.abs(dd)<.08)continue;
     add(dd>0,FN[k](s.mod)[f[k]?0:1],`${k==='spinta'?`${sgn(x.once)} once. `:''}${a} casi su ${A.length} arrivano a 1R, negli altri il ${perc(b)}.`,1)}
   const g=giaOra();if(g&&g.n>=30){const w=sd<0?g.l:g.h,n=sd<0?'minimo':'massimo';if(w>=.6)add(false,`Il ${n} di oggi di solito c'è già`,`Con il prezzo in questo punto è già fatto nel ${perc(w)} dei casi.`,1);else if(w<=.35)add(true,`Il ${n} di oggi di solito deve ancora venire`,`Con il prezzo in questo punto è già fatto nel ${perc(w)} dei casi.`,1)}
-  // la prova dei dieci anni, il verso delle 11 e lo stop vicino a un numero tondo
-  const gz=giudizio(s),vs=versoG();if(gz?.k==='su')add(true,'Regge anche nei dieci anni',`Media ${erre(gz.m)} su ${num0(gz.n)} casi, costi compresi.`,1);else if(gz&&gz.k!=='poco')add(false,gz.k==='giu'?'Nei dieci anni questo setup perde':'Nei dieci anni questo setup non guadagna',`Media ${erre(gz.m)} su ${num0(gz.n)} casi, costi compresi.`,1);
+  // la prova dal 2012, il verso delle 11 e lo stop vicino a un numero tondo
+  const gz=giudizio(s),vs=versoG();if(gz?.k==='su')add(true,'Regge anche dal 2012',`Media ${erre(gz.m)} su ${num0(gz.n)} casi, costi compresi.`,1);else if(gz&&gz.k!=='poco')add(false,gz.k==='giu'?'Dal 2012 questo setup perde':'Dal 2012 questo setup non guadagna',`Media ${erre(gz.m)} su ${num0(gz.n)} casi, costi compresi.`,1);
   if(vs?.u&&!vs.chiuso)add(vs.u===sd,`Il verso delle 11 è ${vs.u>0?'su':'giù'}`,'Fino alle 17:30 tende a continuare, di poco.',1);
   const tn=tondoDi(x.stop,sd);if(tn!==null)add(false,`Lo stop è appena oltre ${tn}`,'Sui numeri tondi si ammassano gli stop: spostalo.');
   const c=SE.conti?.a.at(-1)?.[1];if(c>=.6||c<=.4)add((c>=.6)===(sd<0),`La folla è ${c>=.6?'long':'short'}`,`${perc(c>=.6?c:1-c)} dei conti Binance.`);

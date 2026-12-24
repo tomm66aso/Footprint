@@ -21,8 +21,8 @@ function ktail(B){if(!B.live||!B.L.length)return;const z=B.L.at(-1)[0],lim=Math.
 // candele di una durata qualsiasi: la parte vecchia si unisce una volta sola, l'ultima candela a ogni lettura
 const GC=new Map();
 function serie(tf){const B=KB[baseOf(tf)];ktail(B);if(!B.L.length)return[];
-  const wk=Core.weekend(now())?Core.chiusoDa(now()):Infinity,ok=k=>S.gW||k[0]>=wk||!Core.weekend(k[0]),key=[B.v,S.gW,wk].join();let c=GC.get(tf);
-  if(!c||c.key!==key){c={key,A:Core.group(B.L.filter(ok),tf)};GC.set(tf,c)}
+  const wk=Core.weekend(now())?Core.chiusoDa(now()):Infinity,P=B.end?primaS(tf):null,ok=k=>S.gW||k[0]>=wk||!Core.weekend(k[0]),key=[B.v,S.gW,wk,P?.length&&P[0][0]].join();let c=GC.get(tf);
+  if(!c||c.key!==key){c={key,A:unisci(P,Core.group(B.L.filter(ok),tf))};GC.set(tf,c)}
   else{const T=Core.group(B.L.slice(c.n).filter(ok),tf);if(T.length){c.A.pop();c.A.push(...T)}}
   c.n=c.A.length?Core.lowerT(B.L,c.A.at(-1)[0]):0;return c.A}
 const kneed=B=>{if(!B.L.length&&!B.busy)B.b===60?kall():kfresh(B)};

@@ -7,7 +7,7 @@ $('src').onclick=e=>{const v=e.target.dataset?.v;if(v===undefined)return;S.all=(
 const clampOff=()=>{const pw=Math.max(0,view.pw||view.W-AX),mn=S.view!=='hm'?-pw/V.cw*.75:0;off=Math.max(mn,Math.min(maxOff(),off));if(S.view!=='hm')$('now').hidden=off<(S.view==='gr'&&PB.casa<0?PB.casa+4:.5)||RP.on;$('au').hidden=!man;dirty=true};
 $('tf').onclick=e=>{const v=+e.target.dataset?.v;if(!v)return;off=off*S.tf/v;S.tf=v;sel=null;man=null;exhausted=false;mark();clampOff();save()};
 // cambio di durata sulle candele: il momento al bordo destro resta lo stesso
-$('gtf').onclick=e=>{const v=+e.target.dataset?.v;if(!v||v===S.gtf)return;const t=off>1&&view.A?IT(view.A.length-1-off):null;S.gtf=v;sel=null;man=null;mark();save();if(t!==null&&!RP.on){const A=serie(v);off=A.length&&t>A[0][0]?A.length-1-Core.lowerT(A,t):0}else if(off>0)off=0;clampOff();if(RP.on)giudica();replayBar();segnaV()};
+$('gtf').onclick=e=>{const v=+e.target.dataset?.v;if(!v||v===S.gtf)return;if(RP.on&&v<15&&!minutiS(RP.t))return avviso(`Su ${TFN[v]} lo storico parte da gennaio 2021.`);VAI=null;const t=off>1&&view.A?IT(view.A.length-1-off):null;S.gtf=v;sel=null;man=null;mark();save();if(t!==null&&!RP.on){const A=serie(v);if(A.length&&t>A[0][0]){view.A=A;off=A.length-1-Core.lowerT(A,t)}else{off=0;vaiS(t,1,false)}}else if(off>0)off=0;clampOff();if(RP.on)giudica();replayBar();segnaV()};
 function zoom(f,ax=1){if(Math.abs(off)<.5)ax=1;const pw=view.W-AX,n=off+(1-ax)*pw/V.cw;V.cw*=f;off=n-(1-ax)*pw/V.cw;exhausted=false;clampOff();save()}
 const Z=[8,14,30,48,78,104,140];
 $('zi').onclick=()=>zoom(S.view==='gr'?1.35:(Z.find(z=>z>S.colW+1)||150)/S.colW);
