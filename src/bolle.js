@@ -43,7 +43,7 @@ function bolleV(A,i0,i1,tf,muto){const G=giorniBo(A,i0,i1,tf);if(!muto)chiediBo(
   // due elenchi sulla stessa candela: si scelgono insieme
   if(R.length>1){const U=[].concat(...R).filter(b=>b.q>=once).sort((x,y)=>x.t-y.t);R=[U]}
   return Core.perCandela(A,i0,i1,W,R,once,n,ora())}
-function bolleD(g,{Y,A,i0,i1,cw,pw,bot,tf}){if(tf>240)return;const L=bolleV(A,i0,i1,tf),r=Math.min(15,4+cw*.75),M=[];g.textAlign='center';g.textBaseline='middle';g.lineWidth=1.25;
+function bolleD(g,{Y,A,i0,i1,cw,pw,bot,tf}){if(tf>240){if(!RQS&&!$('boc').hidden)segnaBo();return}const L=bolleV(A,i0,i1,tf),r=Math.min(15,4+cw*.75),M=[];g.textAlign='center';g.textBaseline='middle';g.lineWidth=1.25;
   for(const b of L){if(M.length>=350)break;const y=Y(b.p);if(y<TOP||y>bot)continue;const x=Xt(b.t),z=2.5+r*Math.sqrt(Math.min(1,b.q/600));if(x>pw+z||x<-z||M.some(m=>Math.hypot(m[0]-x,m[1]-y)<m[2]+z*.55))continue;M.push([x,y,z]);   // sotto una più grande non si disegna
     g.beginPath();g.arc(x,y,z,0,7);g.fillStyle=`rgba(${b.sell?C.sellFA:C.buyFA},.88)`;g.fill();g.strokeStyle='#fff';g.stroke();if(z>=9.5){g.fillStyle='#fff';g.font=`600 ${z>12?11:10}px ${F}`;g.fillText(vol(b.q),x,y+.5)}}}
 
