@@ -49,7 +49,7 @@ const postoI=(pw,cw,prob)=>(haI('mu')&&!RP.on?Math.min(prob?236:92,pw*(prob?.52:
 function muriI(){const L=[];for(const w of wallsNow()){const e=L.find(e=>e.s===w.s&&Math.abs(e.p-w.p)<=.6);if(e){e.p=(e.p*e.q+w.p*w.q)/(e.q+w.q);e.q+=w.q;e.t0=Math.min(e.t0,w.t0);if(!e.N.includes(w.n))e.N.push(w.n)}else L.push({p:w.p,s:w.s,q:w.q,t0:w.t0,N:[w.n]})}return L.sort((a,b)=>b.q-a.q)}
 // sotto le candele: le linee dei muri
 function sottoI(g,{Y,X,pw,bot,n}){VI=[];if(!haI('mu')||RP.on||X(n)-view.cw>=pw)return;const T=[],xa=X(n)+7,stretto=S.gP&&PB.q?.st&&pw-xa<226;   // accanto alle targhe delle probabilità c'è posto solo per il numero
-  for(const w of muriI().slice(0,8)){const y=Math.round(Y(w.p));if(y<TOP+4||y>bot-4)continue;const x0=Math.min(Xt(slotAt(w.t0)),X(n)-view.cw),c=w.s==='a'?C.sellA:C.buyA;g.fillStyle=`rgba(${c},.8)`;g.fillRect(Math.max(0,x0),y-1,pw-Math.max(0,x0),2);
+  for(const w of muriI().filter(w=>Y(w.p)>=TOP+4&&Y(w.p)<=bot-4).slice(0,8)){const y=Math.round(Y(w.p));const x0=Math.min(Xt(slotAt(w.t0)),X(n)-view.cw),c=w.s==='a'?C.sellA:C.buyA;g.fillStyle=`rgba(${c},.8)`;g.fillRect(Math.max(0,x0),y-1,pw-Math.max(0,x0),2);
     if(!T.some(v=>Math.abs(v-y)<19)){T.push(y);VI.push(()=>{const t=vol(w.q)+(stretto?'':' once');g.font=`700 12.5px ${F}`;const l=g.measureText(t).width+12,x=Math.min(xa,pw-l-3);g.fillStyle=w.s==='a'?C.sellF:C.buyF;g.beginPath();g.roundRect(x,y-9,l,18,4);g.fill();g.fillStyle='#fff';g.textAlign='left';g.textBaseline='middle';g.fillText(t,x+6,y+.5)})}}}
 let VI=[];   // le targhe si disegnano dopo le candele
 function sopraI(g,o){const{Y,X,A,i0,i1,cw,bw,pw,bot,tf,n}=o,t0=A[i0][0],t1=ora(),in1=y=>y>TOP&&y<bot;
