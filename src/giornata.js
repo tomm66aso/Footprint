@@ -60,14 +60,14 @@ function filo(nP=5,nF=4){const d=oggiG(),z=now(),a=Core.at(d,-60),c=cfg(),P=[],F
   // se oggi non esce più niente di pesante, dice quando tocca al prossimo
   if(!FU.some(e=>e.am>giornoT()*.2)){const e=datiOggi(Math.max(z,Core.at(d,1380)),z+12*864e5).find(e=>e.k===2&&e.am);if(e)FU.push({t:e.t,n:e.n,k:'d',fut:1,am:e.am,w:3,g:1,sig:e.s})}
   while(FU.length>nF){const i=FU.findIndex(e=>e.k==='s'&&e.n!=='Apre Wall Street');FU.splice(i<0?FU.length-2:i,1)}return[...P,...FU]}
-const giornoT3=t=>{const g=Core.localDay(t),o=Core.localDay(now());return g===o?hm(t):`${GSETT[new Date(g).getUTCDay()].slice(0,3)} ${new Date(g).getUTCDate()}`};
+const giornoT3=t=>{const g=Core.localDay(t),o=Core.localDay(now());return g===o?hm(t):g-o>12*864e5?new Date(g).toLocaleDateString('it-IT',{timeZone:'UTC',day:'numeric',month:'short'}):`${GSETT[new Date(g).getUTCDay()].slice(0,3)} ${new Date(g).getUTCDate()}`};
 function filoH(L){const riga=e=>{const v=e.k==='t'?`<b data-v="${e.R>=0?'su':'giu'}">${erre1(e.R)}</b>`:e.fut?e.am?`<b>${e.am.toFixed(0)} $</b>`:'<b></b>':e.r?`<b data-v="${Math.abs(e.r.v)<.05?'':e.r.v>0?'su':'giu'}">${dollS(e.r.v)}</b>`:'<b></b>',t=`<i></i><span>${giornoT3(e.t)}</span><em>${esc(e.n)}</em>${v}`,c=`data-k="${e.k}"${e.fut?' data-f':''}${e.w>=3&&e.fut?' data-w':''}`;
     return`<li ${c}>${e.u?`<a href="${esc(e.u)}" target="_blank" rel="noopener noreferrer">${t}</a>`:e.sig&&USA[e.sig]?`<button type="button" data-u="${esc(e.sig)}">${t}</button>`:`<div>${t}</div>`}</li>`},i=L.findIndex(e=>e.fut);
   const P=(i<0?L:L.slice(0,i)).map(riga),FU=(i<0?[]:L.slice(i)).map(riga);return[...P,`<li class="ades"><span>Adesso, ${hm(now())}</span></li>`,...FU].join('')}
 
 /* la frase in alto: cosa sta facendo il prezzo rispetto ai livelli di oggi */
 function situazione(v){const z=now(),d=oggiG(),s=SES,fe=festaT(),mk=Core.mercato(z),pie=t=>[t[0],t[1]+(fe?` <b>${fe}</b>`:'')];if(Core.weekend(z)||mk.chiuso)return chiusoT();
-  if(AP)return pie([`${Mai(dirN(AP.sd))} da ${px(AP.e,1)}`,`Allo stop mancano ${Math.abs(last-AP.s).toFixed(1)} $, all'obiettivo ${Math.abs(last-AP.g).toFixed(1)} $.`]);if(last===null)return['Un momento',annoT()||'Aspetto il prezzo.'];
+  if(AP)return pie([`${Mai(dirN(AP.sd))} da ${px(AP.e,1)}`,`Allo stop mancano ${Math.abs(last-AP.s).toFixed(1)} $, all'obiettivo ${Math.abs(last-AP.g).toFixed(1)} $.`]);if(last===null)return['Un momento',annoT()||'Aspetto il prezzo.'];if(hist==='err'&&!A5.vivo)return pie(['Solo il prezzo dal vivo','Binance non manda lo storico a questa connessione: qui mancano livelli, setup e probabilità.']);
   if(v&&(v.x.st==='scattato'&&!v.finito||v.x.st==='aperto'))return pie(racconta(v));
   const q=A5.vivo?Core.giornata(D5,d):null,o=datiOggi(z,chiudeG()).filter(e=>e.k===2).sort((x,y)=>(y.am||0)-(x.am||0))[0],R=q?q.h-q.l:null,g=giornoT(),dopo=`${R===null?'':`Finora ${R.toFixed(0)} $ di range, su ${g.toFixed(0)} tipici. `}${o?`${o.t-z<36e5?`Tra ${lunga(o.t-z)} esce`:'Il dato che conta oggi è'} ${o.n} ${hm(o.t)==='00:00'?'':`alle ${hm(o.t)}`}.`:'Oggi non esce più nessun dato USA pesante.'}`;
   if(!s||s.hi===null)return pie(['Si prepara la giornata',s?.phase==='pre'?`La notte asiatica parte alle ${S.aS}. ${dopo}`:dopo]);const ap=Core.at(d,cfg().aE);

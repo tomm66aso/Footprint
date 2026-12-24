@@ -136,5 +136,5 @@ function seguiAP(){if(!AP||last===null)return;const sd=AP.sd,r0=Math.abs(AP.e-AP
   const mx=AP.mx,ma=AP.mae;if(vede(last,last,now()))return;if(mx!==AP.mx||ma!==AP.mae)salvaAP()}
 /* sentinella: gira in ogni sezione, avvisa quando scatta un setup */
 let visti1=null;
-setInterval(()=>{if(hist!=='ok'||last===null)return;seguiAP();put3($('lim'),limH());if(!A5.vivo)return;if(S.view!=='db'&&S.view!=='di'||document.hidden)guarda();const T=new Set(SV.filter(v=>v.x.st==='scattato'&&!v.finito).map(v=>v.s.id+v.x.fine));
+setInterval(()=>{put3($('lim'),limH());if(hist!=='ok'||last===null)return;seguiAP();if(!A5.vivo)return;if(S.view!=='db'&&S.view!=='di'||document.hidden)guarda();const T=new Set(SV.filter(v=>v.x.st==='scattato'&&!v.finito).map(v=>v.s.id+v.x.fine));
   if(visti1)for(const v of SV)if(v.x.st==='scattato'&&!v.finito&&now()-v.x.fine<4*MIN&&!visti1.has(v.s.id+v.x.fine))segnala(`${v.s.n}: ${dirN(v.x.sd)} a ${px(v.x.e,1)}`);visti1=visti1?new Set([...visti1,...T]):T},1000);
