@@ -5,7 +5,7 @@
 <title>Oro dal vivo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0e10">
-<meta name="description" content="L'oro dal vivo: la giornata in un colpo d'occhio, grafico con replay e disegni, footprint, ordini in attesa, dati USA e i tuoi setup.">
+<meta name="description" content="L'oro dal vivo: la giornata in un colpo d'occhio, grafico con replay e disegni, footprint, ordini in attesa, dati USA e statistiche dal 2012.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230d1012'/%3E%3Cpath fill='%23ee6060' d='M5 6h10v6H5zM5 20h10v6H5z'/%3E%3Cpath fill='%233d8ff0' d='M17 6h10v6H17zM17 20h10v6H17z'/%3E%3Cpath fill='none' stroke='%23f1f3f0' stroke-width='2' d='M5 13h22v6H5z'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,16 +17,13 @@
   <button data-v="db"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 2h8v10H2zM13 2h7v6h-7zM13 11h7v9h-7zM2 15h8v5H2z"/></svg><span>Oggi</span></button>
   <button data-v="gk"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5 3v16M3 7h4v7H3zM11 2v14M9 5h4v6H9zM17 6v14M15 9h4v7h-4z"/></svg><span>Grafico</span></button>
   <button data-v="ma"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M11 3a8 8 0 1 0 0 16a8 8 0 0 0 0-16zM3 11h16M11 3c-5 5-5 11 0 16M11 3c5 5 5 11 0 16"/></svg><span>Macro</span></button>
-  <button data-v="st"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h12v12H3zM7 7V3h12v12h-4M6.500 13l2.200 2.200L12 11.500"/></svg><span>Setup</span></button>
-  <button data-v="di"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 3h12a2 2 0 0 1 2 2v14H6a2 2 0 0 1-2-2zM8 8h6M8 12h6"/></svg><span>Diario</span></button>
-  <div id="lim" aria-label="I tuoi limiti"></div>
+  <button data-v="st"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4 18v-7M9 18V5M14 18v-9M19 18V8"/></svg><span>Statistiche</span></button>
   <button id="impo" aria-haspopup="dialog"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M2 6h9M17 6h3M2 16h3M11 16h9"/><circle cx="14" cy="6" r="3"/><circle cx="8" cy="16" r="3"/></svg><span>Opzioni</span></button>
 </nav>
 
 <header>
   <h1 class="vh">Oro dal vivo</h1>
   <div id="pr"><span id="price">–</span><span id="chg"></span></div>
-  <div id="stv" class="seg st" role="group" aria-label="Cosa guardare"><button type="button" data-v="0">Casi passati</button><button type="button" data-v="2">Chiedi</button><button type="button" data-v="1">Oggi in numeri</button></div>
   <div id="tip" class="seg gr fp hm" role="group" aria-label="Tipo di grafico"><button type="button" data-v="gr">Candele</button><button type="button" data-v="fp">Footprint</button><button type="button" data-v="hm">Ordini</button></div>
   <div class="bar gr fp hm">
     <div class="seg gr" id="gtf" role="group" aria-label="Durata delle candele"><button data-v="1">M1</button><button data-v="3">M3</button><button data-v="5">M5</button><button data-v="15">M15</button><button data-v="30">M30</button><button data-v="60">H1</button><button data-v="240">H4</button><button data-v="1440">D</button><button data-v="10080">W</button></div>
@@ -44,13 +41,13 @@
 </header>
 
 <div id="dash" class="db">
-  <h2 id="moh" aria-live="polite">Un momento</h2><div class="mopr"><p id="mop"></p><button type="button" id="mos" class="lnk" hidden>Com'è finita le altre volte?</button></div>
-  <section id="mod" aria-label="Da decidere adesso" hidden></section>
+  <h2 id="moh" aria-live="polite">Un momento</h2><div class="mopr"><p id="mop"></p></div>
+  <section id="tuo" aria-label="I tuoi dati" hidden></section>
   <div class="gio"><div class="tw"><canvas id="moc" role="img" aria-label="La giornata in candele da 15 minuti fino ad adesso, con i livelli e gli appuntamenti che mancano"></canvas></div>
     <section class="fl"><div class="fh"><h3>La giornata</h3><span>in 15 minuti</span></div><ul id="filo"></ul></section></div>
   <div class="tre3">
     <section id="c1"><button type="button" class="apre" data-vai="ma"><h3>Perché si muove</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p id="c1p" class="cp"></p><div id="c1b"></div></section>
-    <section id="c2"><button type="button" class="apre" data-vai="st"><h3>I tuoi setup</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p class="cp">A destra la media di ogni trade dal 2012</p><div id="c2b"></div></section>
+    <section id="c2"><button type="button" class="apre" data-vai="st"><h3>Le altre volte</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p id="c2p" class="cp"></p><div id="c2b"></div></section>
     <section id="c3"><button type="button" class="apre" data-vai="ma"><h3 id="c3h">Il prossimo dato</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p id="c3p" class="cp"></p><div id="c3b"></div></section>
   </div>
 </div>
@@ -62,44 +59,18 @@
   <div class="grid4" id="g-ma"></div>
 </div>
 
-<div id="num" class="st"><div class="grid4" id="g-num"></div></div>
-
-<div id="dia" class="di">
-  <div class="sx"><h2 id="dih">Diario</h2><p id="dip"></p><div class="tw" id="ditw" hidden><canvas id="dic" role="img" aria-label="La giornata con i tuoi trade"></canvas></div><div id="dix"></div><section id="dil" hidden></section></div>
-  <div class="dx"><section id="dpi" class="scheda" aria-label="Il piano di oggi"></section><section id="dis" class="scheda" aria-label="Le tue regole"></section><div class="grid4" id="g-di"></div></div>
-</div>
-
-<div id="chi" class="st">
-  <div class="sx">
-    <form id="chf"><label for="cht">Scrivi una situazione, ti dico com'è finita le altre volte</label><div class="chr"><textarea id="cht" rows="2" maxlength="240" spellcheck="false" enterkeyhint="search" placeholder="Es. lunedì, notte stretta, rompe il massimo dell'Asia"></textarea><button class="btn grande mio">Chiedi</button></div></form>
-    <div id="chc" aria-label="Quello che ho capito"></div>
-    <div id="chs" role="group" aria-label="Domande pronte"></div>
-    <div id="cha" aria-live="polite"><h2 id="chh"></h2><p id="chp"></p></div>
-    <div class="tw" id="chw"><canvas id="chv" role="img" aria-label="Come si è mosso l'oro nei casi trovati"></canvas></div>
-    <p id="chn" class="ft"></p>
+<div id="sta" class="st">
+  <button type="button" class="lnk ind" id="chx" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5"/></svg>Tutte le statistiche</button><div class="sth"><h2 id="sth">Cosa fa l'oro di solito</h2><p id="stp2"></p></div>
+  <form id="chf"><label class="vh" for="cht">Descrivi una situazione: ti dico com'è finita le altre volte</label><div class="chr"><textarea id="cht" rows="1" maxlength="240" spellcheck="false" enterkeyhint="search" placeholder="Descrivi una situazione, per esempio: notte stretta, Londra rompe il massimo"></textarea><button class="btn grande pieno">Chiedi</button></div></form>
+  <div id="chc" aria-label="Quello che ho capito"></div>
+  <div id="chs" role="group" aria-label="Domande pronte"></div>
+  <div id="chi" hidden>
+    <div class="sx"><div id="cha" aria-live="polite"><h2 id="chh"></h2><p id="chp"></p></div><div class="tw" id="chw"><canvas id="chv" role="img" aria-label="Come si è mosso l'oro nei casi trovati"></canvas></div><p id="chn" class="ft"></p></div>
+    <div class="dx"><section id="chq"></section><section id="cht2"></section><section id="chu"></section></div>
   </div>
-  <div class="dx"><section id="chq"></section><section id="cht2"></section><section id="chu"></section></div>
-</div>
-
-<div id="casi" class="st">
-  <div class="sx">
-    <div id="sul" class="seg" role="group" aria-label="I tuoi setup"></div>
-    <details id="sued"><summary>Modifica questo setup</summary>
-      <div class="snome"><input id="sun" maxlength="40" autocomplete="off" aria-label="Nome del setup"><label class="chk"><input type="checkbox" id="suon">Cercalo dal vivo</label><button type="button" class="btn" id="sux">Elimina</button></div>
-      <div id="sum" class="seg" role="group" aria-label="Cosa fa il prezzo sul livello"></div>
-      <div id="suf"></div>
-    </details>
-    <div id="sto" class="seg" role="group" aria-label="Da dove vengono i casi"><button type="button" data-v="0">Ultimo anno</button><button type="button" data-v="1">2012 – 2025</button></div>
-    <div class="tw"><canvas id="suc" role="img" aria-label="Il caso, in candele, fino al momento di decidere"></canvas></div>
-    <div id="sud" aria-live="polite"></div>
-  </div>
-  <div class="dx">
-    <section id="suv" aria-live="polite"></section>
-    <section id="suo" class="mio"></section>
-    <section id="sup"></section>
-    <section id="suq"></section>
-    <section><h3>Le tue condizioni a mano</h3><p>Quelle che vedi solo tu: le spunti quando il setup scatta.</p><ul id="suman"></ul><form id="sunew"><input aria-label="Nuova condizione" placeholder="Es. secondo tentativo" autocomplete="off" maxlength="50"><button class="btn">Aggiungi</button></form></section>
-  </div>
+  <div id="stc"></div>
+  <h2 class="st2">Oggi in numeri</h2>
+  <div class="grid4" id="g-num"></div>
 </div>
 
 <main id="stage" class="gr fp hm">
@@ -197,9 +168,9 @@
       <p>Scegli un giorno, oppure tocca la candela da cui ripartire. Il futuro sparisce e le candele si formano minuto per minuto. Puoi cambiare timeframe a metà: il momento resta lo stesso.</p>
       <p><b>Long e Short</b> aprono un trade al prezzo di quel momento, con stop a una candela tipica. Sposta stop e obiettivo prima di far ripartire: il rischio si misura su quello stop. Se stop e obiettivo cadono nello stesso minuto, vale lo stop.</p></details>
     <details class="gr"><summary>Da dove arrivano le candele</summary>
-      <p>Dal perpetual XAUUSDT di Binance, che esiste dall'11 dicembre 2025: prima di allora qui non c'è storia. H4, giorno e settimana partono dalle 23:00 italiane. Weekend e festivi sono nascosti, perché l'oro vero è chiuso.</p>
+      <p>Dal perpetual XAUUSDT di Binance, che esiste dall'11 dicembre 2025. Prima di allora c'è lo storico di XAUUSD: da maggio 2012 su M15 e oltre, da gennaio 2021 su M1, M3 e M5. H4, giorno e settimana partono dalle 23:00 italiane. Weekend e festivi sono nascosti, perché l'oro vero è chiuso.</p>
       <p>Gli orari sono quelli del future al COMEX: riapre la domenica alle 18:00 di New York, che qui di solito è mezzanotte. Nelle feste americane si ferma prima. Il tuo broker può avere orari un po' diversi.</p>
-      <p>Volume e delta sono quelli di Binance. Nei rettangoli sul passato sono una stima, ricavata dalle candele.</p></details>
+      <p>Volume e delta sono quelli di Binance. Nello storico il volume è il numero di variazioni di prezzo e il delta non c'è. Nei rettangoli sul passato sono una stima, ricavata dalle candele.</p></details>
 
     <details class="fp"><summary>Come decide l'etichetta</summary>
       <p><b>Confermata:</b> la candela chiude fuori dal range e il delta spinge nella stessa direzione oltre la soglia.</p>
@@ -262,6 +233,7 @@
     <div class="grid"><label>Asia, inizio<input type="time" id="aS"></label><label>Asia, fine<input type="time" id="aE"></label><label>Londra, fine finestra<input type="time" id="lE"></label>
       <label>Candela del segnale<select id="sTf"><option value="5">5 minuti</option><option value="15">15 minuti</option></select></label><label>Delta minimo, % del volume<input id="thr" inputmode="decimal" autocomplete="off"></label></div>
     <p>Orari in ora italiana. La finestra di Londra parte quando finisce l'Asia.</p></section>
+  <section id="tud"><h3>I tuoi dati</h3><p id="tut"></p><div class="row"><button class="btn" id="tua">Scarica tutto</button><button class="btn" id="tub" hidden>Scarica i trade</button></div></section>
 </dialog>
 
 <dialog id="fo" aria-labelledby="fot" closedby="any">

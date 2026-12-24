@@ -388,6 +388,17 @@ const Core=(()=>{
   // medie dei 20 giorni feriali prima di ogni giorno: ampiezza della notte e della giornata
   function contesto(D,c,fino){const G=feriali(D,0,fino).map(d=>{const a=fascia(D,at(d,c.aS),at(d,c.aE)),g=giornata(D,d);return{d,a:a?a.h-a.l:null,g:g?g.h-g.l:null,v:g?Math.sign(g.c-g.o):0}}),M=new Map();
     G.forEach((x,i)=>{const P=G.slice(Math.max(0,i-20),i),A=P.map(y=>y.a).filter(y=>y!==null),B=P.map(y=>y.g).filter(y=>y!==null);M.set(x.d,{a:x.a,g:x.g,ma:A.length>=8?median(A):null,mg:B.length>=8?median(B):null,ieri:i?G[i-1].v:0})});return M}
+  /* ---- le abitudini dell'oro: un record per giornata, poi il riassunto. Ampiezze in parti di una giornata tipica ---- */
+  function abitudini(D,c,da,al){const R=[],V=[],N=[],W=Math.round(D.w/MIN),q3=new Float64Array(24);for(const d of feriali(D,da,al)){const t0=at(d,-60),i0=Math.round((t0-D.da)/D.w),n=1440/W;if(i0<0)continue;
+      let o=0,h=-1,l=1e12,cc=0,k=0,ih=0,il=0,ah=-1,al1=1e12,lh=-1,ll=1e12;const H=new Int32Array(24).fill(-1),L=new Int32Array(24);
+      for(let j=0;j<n&&i0+j<D.n;j++){const i=i0+j,p=D.c[i];if(!p)continue;k++;if(!o)o=D.o[i];cc=p;const m=j*W-60,u=Math.floor(j*W/60),a=D.h[i],b=D.l[i];if(a>h){h=a;ih=u}if(b<l){l=b;il=u}if(H[u]<0){H[u]=a;L[u]=b}else{if(a>H[u])H[u]=a;if(b<L[u])L[u]=b}
+        if(m>=c.aS&&m<c.aE){if(a>ah)ah=a;if(b<al1)al1=b}else if(m>=c.aE&&m<c.lE){if(a>lh)lh=a;if(b<ll)ll=b}}
+      if(k*W<1200)continue;const tip=V.length>=10?median(V.slice(-20)):null,nt=ah>0&&N.length>=8?(ah-al1)/median(N.slice(-20)):null;V.push(h-l);if(ah>0)N.push(ah-al1);
+      R.push({d,o:o/100,c:cc/100,tip:tip&&tip/100,ih,il,su:ah>0&&lh>0?lh>ah:null,giu:ah>0&&lh>0?ll<al1:null,nt,amp:tip?Array.from(H,(x,u)=>x<0?null:(x-L[u])/tip):null})}return R}
+  function riassunto(R){const X=R.filter(x=>x.tip&&x.su!==null),P=(L,f)=>L.length?L.filter(f).length/L.length:0,nt=(a,z)=>{const L=X.filter(x=>x.nt!==null&&x.nt>=a&&x.nt<z);return{n:L.length,p:P(L,x=>x.su||x.giu)}},ore=[],est=[];
+    for(let u=0;u<24;u++){let s=0,n=0;for(const x of R)if(x.amp&&x.amp[u]!==null){s+=x.amp[u];n++}ore.push(n>R.length*.3?s/n:0);est.push(X.length?X.reduce((a,x)=>a+(x.ih===u)+(x.il===u),0)/X.length/2:0)}
+    const M=new Map();for(const x of R){const g=new Date(x.d);M.set(g.getUTCFullYear()*12+g.getUTCMonth(),x.c)}const K=[...M.keys()].sort((a,b)=>a-b).slice(0,-1),mesi=Array.from({length:12},()=>[]);for(let i=1;i<K.length;i++)if(K[i]===K[i-1]+1)mesi[K[i]%12].push(M.get(K[i])/M.get(K[i-1])-1);   // il mese in corso non conta
+    return{n:X.length,da:R[0]?.d,a:R.at(-1)?.d,londra:{su:P(X,x=>x.su&&!x.giu),giu:P(X,x=>x.giu&&!x.su),due:P(X,x=>x.su&&x.giu),no:P(X,x=>!x.su&&!x.giu)},notte:{stretta:nt(0,.7),normale:nt(.7,1.35),larga:nt(1.35,1e9)},ore,est,mesi:mesi.map(L=>({n:L.length,su:L.filter(v=>v>0).length,m:L.length?L.reduce((a,b)=>a+b,0)/L.length:0}))}}
   const vwap=(D,a,z)=>{let p=0,v=0;for(let i=Math.max(0,Math.ceil((a-D.da)/D.w)),e=Math.min(D.n,Math.ceil((z-D.da)/D.w));i<e;i++)if(D.c[i]){p+=(D.h[i]+D.l[i]+D.c[i])/300*D.v[i];v+=D.v[i]}return v?p/v:null};
   // quello che si sapeva già all'ingresso: 1 sì, 0 no, null non si sa
   const FATT=['spinta','notte','media','ieri','spazio','presto','long'];
@@ -486,6 +497,6 @@ const Core=(()=>{
     let er=0;for(const q of Q){const c=stima(q);if(!c)return null;er+=q.yy;for(let i=0;i<k;i++){er-=2*c[i]*q.v[i];for(let j=0;j<k;j++)er+=c[i]*c[j]*q.M[i][j]}}
     return{b,r2:1-er/yy,n:G.length}}
   const correla=L=>{const n=L.length;if(n<20)return null;let a=0,b=0;for(const[x,y]of L){a+=x;b+=y}a/=n;b/=n;let p=0,q=0,r=0;for(const[x,y]of L){p+=(x-a)*(y-b);q+=(x-a)**2;r+=(y-b)**2}return q&&r?p/Math.sqrt(q*r):null};
-  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,profileD,candele,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
+  return{legami,correla,ny,MIN,DAY,festa,aperta,mercato,chiusoDa,riaperto,borsa,off,localDay,at,hm,toMin,bucket,addTrade,bar,poc,imbalances,classify,session,align,share,pocOf,prevDay,cvd,valAt,oiMove,typical,behind,liqSum,row,walls,hitWall,stacks,zones,simulate,collect,stats,rule,versus,thresholds,WALL,scale,blend,profile,profileD,candele,abitudini,riassunto,value,median,trade,usual,relVol,past,absorbed,expiry,chain,atm,ivFor,move,strikes,track,box,FIB,lots,segDist,weekend,slot,next,group,lowerT,trackL,boxL,hourFit,hourGuess,anno,metti5,fascia,feriali,prima,giornata,livello,evento,dopo5,resto,contesto,vwap,FATT,fattori,cerca,reso,conCond,conto,gia,simili,perOra,giornoP,tipicoP,studioP,imparaP,statoP,provaP,duello,leggiStoria,verso,versi,tondo}
 })();
 /*CORE-END*/

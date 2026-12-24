@@ -1,26 +1,10 @@
-/* ---- candele M15 dal 2012 a dicembre 2025: la prova del nove per i setup. Si scaricano solo quando servono ---- */
-const H10={D:null,K:null,kk:'',busy:false,err:0,wait:0},VDK='footprint-oro-verdetti',ANNI='2012 – 2025',F10=STORIA-864e5;let VD=readL(VDK,{});if(!VD||typeof VD!=='object')VD={};
-async function dieci(){if(H10.D||H10.busy||now()<H10.wait)return;H10.busy=true;try{H10.D=await apriS('oro-m15.bin');dirty=true;H10.err=0;CS.v=null;lento=0}catch(e){H10.vecchio=e.message==='vecchio';H10.err++;H10.wait=now()+20000*H10.err}H10.busy=false;dirty=true;if(S.view==='st')casiV()}
+/* ---- candele M15 dal 2012 a dicembre 2025: servono a Statistiche, a Chiedi e al grafico. Si scaricano solo quando servono ---- */
+const H10={D:null,K:null,kk:'',busy:false,err:0,wait:0},F10=STORIA-864e5;
+async function dieci(){if(H10.D||H10.busy||now()<H10.wait)return;H10.busy=true;try{H10.D=await apriS('oro-m15.bin');dirty=true;H10.err=0;lento=0}catch(e){H10.vecchio=e.message==='vecchio';H10.err++;H10.wait=now()+20000*H10.err}H10.busy=false;dirty=true}
 const K10=()=>{const k=[S.aS,S.aE].join();if(H10.D&&H10.kk!==k){H10.K=Core.contesto(H10.D,cfg(),F10);H10.kk=k;H10.g=[...H10.K.values()].filter(k=>k.g!==null).length}return H10.K};
 const dieciT=()=>H10.D?'':H10.vecchio?'Questo browser è troppo vecchio per aprire lo storico.':H10.err&&!H10.busy?'Lo storico non si scarica: riprovo tra poco.':'Scarico le candele dal 2012, un megabyte e mezzo.';
-// il costo di un trade: quello di oggi, riportato alla grandezza delle giornate di allora
+// quanto si muove l'oro in una giornata tipica di adesso
 const mgOra=()=>{const L=[...KG().values()];for(let i=L.length-1;i>=0;i--)if(L[i].mg)return L[i].mg;return null};
-const costoA=()=>S.cost,costoD=x=>{const m=mgOra(),g=H10.K?.get(x.d)?.mg;return m&&g?S.cost*g/m:0};
-const costo=()=>S.sto?costoD:costoA,netto=(x,rr,c=costo())=>Core.reso(x,rr)-c(x)/x.risk;
-const senzaDelta=c=>{const{spinta,...r}=c||{};return r};
-const C10=new Map();
-function casi10(s){if(!H10.D||!A5.ok||s.tf<15)return null;const k=firma(s,0)+'|'+S.cost;let q=C10.get(k);if(!q){if(C10.size>20)C10.clear();q={D:H10.D,X:Core.cerca(H10.D,regola(s),cfg(),STORIA,K10(),S.thr/100),giorni:H10.g};C10.set(k,q)}
-  const f=firma(s)+'|'+mgOra();if(q.f!==f){q.f=f;q.Y=Core.conCond(q.X,senzaDelta(s.cond));q.T=Core.conto(q.X,s.rr,costoD);q.C=Core.conto(q.Y,s.rr,costoD)}return q}
-/* il giudizio: su regge, giu perde, zero né l'uno né l'altro. Si tiene da parte, così la dashboard non riscarica niente */
-function giudizio(s){const f=firma(s)+'|'+S.cost,q=casi10(s);if(q){const c=q.C,o=VD[f];if(!o||o.n!==c.n||Math.abs(o.m-c.media)>1e-4){VD[f]={n:c.n,m:c.media,lo:c.lo,hi:c.hi,rr:c.rr,u:now()};const K=Object.keys(VD);if(K.length>40)delete VD[K.sort((a,b)=>VD[a].u-VD[b].u)[0]];writeL(VDK,VD)}}
-  const v=VD[f];if(!v)return null;return{...v,k:v.n<60?'poco':v.lo>0?'su':v.hi<0?'giu':'zero'}}
-const num0=n=>n.toLocaleString('it-IT'),marg=c=>`${erre(c.media)} <small>±${((c.hi-c.lo)/2).toFixed(2)}</small>`;
-// un anno per colonna: alto se ha guadagnato, basso se ha perso
-function anniH(q,s,a){const M=new Map();for(const x of q.Y){const y=new Date(x.d).getUTCFullYear();(M.get(y)||M.set(y,[]).get(y)).push(netto(x,s.rr,costoD))}const L=[...M].sort((x,y)=>x[0]-y[0]).map(([y,R])=>[String(y).slice(2),R.reduce((u,v)=>u+v,0)/R.length,R.length]);if(a?.C.n)L.push(['ora',a.C.media,a.C.n]);
-  const mx=Math.max(.1,...L.map(l=>Math.abs(l[1]))),W=320,H=84,w=W/L.length,z=34;return`<svg class="anni" viewBox="0 0 ${W} ${H}" role="img" aria-label="Media per anno: ${L.map(l=>`${l[0]} ${erre(l[1])}`).join(', ')}">${L.map(([n,v],i)=>{const h=Math.max(1.5,Math.abs(v)/mx*30);return`<rect x="${(i*w+3).toFixed(1)}" y="${(v>=0?z-h:z).toFixed(1)}" width="${(w-6).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="var(--${v>=0?'ink':'sell'})"${n==='ora'?'':' fill-opacity=".8"'}/><text x="${(i*w+w/2).toFixed(1)}" y="${H-4}" text-anchor="middle" font-size="12" fill="var(--mute)">${n}</text>`}).join('')}<line x1="0" x2="${W}" y1="${z}" y2="${z}" stroke="var(--edge)"/></svg>`}
-function provaH(s){if(s.tf<15)return'<h3>Alla prova dal 2012</h3><p>Lo storico dal 2012 ha candele da 15 minuti: con M5 non posso provarlo.</p>';const q=casi10(s),a=casiDi(s);if(!q)return`<h3>Alla prova dal 2012</h3><p>${dieciT()||annoT()||'Un momento.'}</p>`;
-  const g=giudizio(s),bello=a&&a.C.n>=30&&a.C.media>.08,T=g.k==='poco'?['Troppo pochi casi','Allarga gli orari o togli una condizione.']:g.k==='su'?['Regge anche dal 2012',a&&a.C.n>=30&&a.C.media<0?'Nell\'ultimo anno però ha perso.':'Guadagna più del margine di errore.']:g.k==='giu'?['Dal 2012 perde','E non per caso: la perdita supera il margine di errore.']:['Dal 2012 non guadagna',bello?'Quello dell\'ultimo anno può essere caso.':'Il risultato non si distingue da zero.'];
-  return`<h2 data-k="${g.k}">${T[0]}</h2><p>${T[1]}</p>${q.Y.length?anniH(q,s,a):''}<div class="ftt nob"><span></span><span>casi</span><span>a ${s.rr}R</span><span>media</span></div>${[[ANNI,q.C],['Ultimo anno',a?.C]].map(([n,c])=>`<div class="ftt nob"><span>${n}</span><span>${c?num0(c.n):'–'}</span><span>${c?.n?perc(c.rr):'–'}</span><b>${c?.n?marg(c):'–'}</b></div>`).join('')}<p>Con ${S.cost} $ di costo a trade, a misura delle giornate di allora.${s.cond?.spinta?' Senza la condizione sul delta: in quegli anni non c\'è.':''}</p>`}
 
 /* verso della giornata: alle 11:00 il prezzo nel terzo alto o basso del range, fino alle 17:30 */
 const VERSO10={n:2443,g:.513,m:.048};let vsK='',vsV=null;

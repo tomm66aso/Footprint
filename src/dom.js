@@ -12,7 +12,7 @@ function cambioD(){const a=H.at(-1),b=H.at(-6),R=new Map();if(!a||!b||a.t-b.t>16
 // livelli da segnare accanto al prezzo: Asia, ieri, le tue linee, i long e short ancora vivi, il trade aperto
 function livD(){if(now()-DM.lt<2000)return DM.L;DM.lt=now();const s=Core.session(mins,cfg(),now()),y=levels(s).y,L=[],p=(p,n,c)=>L.push({p,n,c});if(s.hi!==null&&s.phase!=='weekend'){p(s.hi,'Asia max',C.mute);p(s.lo,'Asia min',C.mute)}if(y){p(y.hi,ieriN(y,1)+' max',C.mute);p(y.lo,ieriN(y,1)+' min',C.mute)}
   if(!S.dh)for(const d of DR){if(d.k==='h')p(d.p,d.n||'La tua linea',colD(d));else if(isP(d)&&!d.out&&!d.rp){const n=NOME[d.k].toLowerCase();p(d.e,`Entrata del ${n}`.replace('del short','dello short'),C.ink);p(d.s,`Stop del ${n}`.replace('del short','dello short'),C.sell);p(d.g,`Obiettivo del ${n}`.replace('del short','dello short'),C.ok)}}
-  if(AP){p(AP.e,'Entrata del trade aperto',C.ink);p(AP.s,'Stop del trade aperto',C.sell);p(AP.g,'Obiettivo del trade aperto',C.ok)}return DM.L=L}
+  return DM.L=L}
 const finD=()=>S.dmT<60?S.dmT+' min':S.dmT/60+(S.dmT===60?' ora':' ore');
 function dom(){const T=tela($('dm'));if(!T)return;const{g,W,H:HH}=T,f=(t,x,y,al,col,w=600,z=12.5)=>{g.font=`${w} ${z}px ${F}`;g.textAlign=al;g.fillStyle=col;g.fillText(t,x,y)};
   const O=last===null?null:libroD();if(!O||!O.b.size&&!O.a.size){DM.g=null;f(last===null?'Carico i dati di Binance…':'Raccolgo gli ordini…',W/2,HH/2,'center',C.mute,500,14);return}
