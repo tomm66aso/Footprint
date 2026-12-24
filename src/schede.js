@@ -1,15 +1,15 @@
 /* ---- scheda degli ordini ---- */
 const mark2=()=>{for(const b of $('hw').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hw);for(const b of $('hcs').children)b.setAttribute('aria-pressed',+b.dataset.v===S.hc)};
-const HASH={db:'#oggi',gr:'#grafico',fp:'#footprint',hm:'#ordini',ma:'#macro',st:'#setup',di:'#diario'},DAHASH=h=>h==='#dashboard'?'db':Object.keys(HASH).find(k=>HASH[k]===h),GK=['gr','fp','hm'];
+const CHASH='#chiedi',HASH={db:'#oggi',gr:'#grafico',fp:'#footprint',hm:'#ordini',ma:'#macro',st:'#setup',di:'#diario'},DAHASH=h=>h===CHASH?(S.stv=2,'st'):h==='#dashboard'?'db':Object.keys(HASH).find(k=>HASH[k]===h),GK=['gr','fp','hm'];
 function show(v,keep){const p=S.view;if(VS[p]&&view.Y)VS[p]={off,man,sel};if(tool)pick(null);if(GK.includes(v))S.gk=v;
   S.view=v;document.body.dataset.view=v;if(VS[v])({off,man,sel}=VS[v]);Object.assign(view,{A:null,Y:null,left:0});dsel=null;hov=null;glide=null;RP.play=false;bar2();
   for(const b of $('tabs').querySelectorAll('[data-v]')){const o=b.dataset.v===v||b.dataset.v==='gk'&&GK.includes(v);b.setAttribute('aria-pressed',o);o?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
   for(const b of $('tip').children)b.setAttribute('aria-pressed',b.dataset.v===v);
-  if(v==='hm')ordersOn();if(['db','di','st','ma'].includes(v))annoApri();if(v==='db'||v==='ma'){mercatiOn();notizieOn()}if(v==='ma'){oggiOn();accendiR('ma')}if(v==='st'){stv();casiV()}if(v==='gr')replayBar();domV();size();clampOff();hclamp();save();dirty=true;lento=0;if(!wide.matches)scrollTo(0,0);
-  if(!keep)try{history.replaceState(null,'',HASH[v])}catch{}}
+  if(v==='hm')ordersOn();if(['db','di','st','ma'].includes(v))annoApri();if(v==='db'||v==='ma'){mercatiOn();notizieOn()}if(v==='ma'){oggiOn();accendiR('ma')}if(v==='st'){if(location.hash==='#setup'&&keep&&S.stv===2)S.stv=0;stv();casiV()}if(v==='gr')replayBar();domV();size();clampOff();hclamp();save();dirty=true;lento=0;if(!wide.matches)scrollTo(0,0);
+  if(!keep)try{history.replaceState(null,'',v==='st'&&S.stv===2?CHASH:HASH[v])}catch{}}
 // Setup ha due facce: i casi passati e la giornata in numeri
-function stv(){document.body.dataset.stv=S.stv;for(const b of $('stv').children)b.setAttribute('aria-pressed',+b.dataset.v===S.stv);if(S.stv){oggiOn();accendiR('num')}lento=0;dirty=true}
-$('stv').onclick=e=>{const v=e.target.dataset?.v;if(v===undefined)return;S.stv=+v;save();stv();if(!S.stv)casiV()};
+function stv(){document.body.dataset.stv=S.stv;for(const b of $('stv').children)b.setAttribute('aria-pressed',+b.dataset.v===S.stv);if(S.stv===1){oggiOn();accendiR('num')}if(S.stv===2)chiediOn();lento=0;dirty=true}
+$('stv').onclick=e=>{const v=e.target.dataset?.v;if(v===undefined)return;S.stv=+v;save();stv();if(!S.stv)casiV();try{history.replaceState(null,'',S.stv===2?CHASH:HASH.st)}catch{}};
 $('tip').onclick=e=>{const v=e.target.closest('button')?.dataset.v;if(v&&v!==S.view)show(v)};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-v]')?.dataset.v,v=b==='gk'?S.gk:b;if(v&&v!==S.view&&!(b==='gk'&&GK.includes(S.view)))show(v)};
 const hclamp=()=>{const old=Math.min(...[...mins.keys()],now());hoff=Math.max(0,Math.min(Math.max(0,now()-Math.min(old,Hs[0]?.t??old)-S.hw*MIN*.5),hoff));if(S.view==='hm')$('now').hidden=hoff<S.hw*600&&!hman;if(hoff<S.hw*600)hoff=0;hfast=dirty=true};

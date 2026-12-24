@@ -26,7 +26,7 @@
 <header>
   <h1 class="vh">Oro dal vivo</h1>
   <div id="pr"><span id="price">–</span><span id="chg"></span></div>
-  <div id="stv" class="seg st" role="group" aria-label="Cosa guardare"><button type="button" data-v="0">Casi passati</button><button type="button" data-v="1">Oggi in numeri</button></div>
+  <div id="stv" class="seg st" role="group" aria-label="Cosa guardare"><button type="button" data-v="0">Casi passati</button><button type="button" data-v="2">Chiedi</button><button type="button" data-v="1">Oggi in numeri</button></div>
   <div id="tip" class="seg gr fp hm" role="group" aria-label="Tipo di grafico"><button type="button" data-v="gr">Candele</button><button type="button" data-v="fp">Footprint</button><button type="button" data-v="hm">Ordini</button></div>
   <div class="bar gr fp hm">
     <div class="seg gr" id="gtf" role="group" aria-label="Durata delle candele"><button data-v="1">M1</button><button data-v="3">M3</button><button data-v="5">M5</button><button data-v="15">M15</button><button data-v="30">M30</button><button data-v="60">H1</button><button data-v="240">H4</button><button data-v="1440">D</button><button data-v="10080">W</button></div>
@@ -44,14 +44,14 @@
 </header>
 
 <div id="dash" class="db">
-  <h2 id="moh" aria-live="polite">Un momento</h2><p id="mop"></p>
+  <h2 id="moh" aria-live="polite">Un momento</h2><div class="mopr"><p id="mop"></p><button type="button" id="mos" class="lnk" hidden>Com'è finita le altre volte?</button></div>
   <section id="mod" aria-label="Da decidere adesso" hidden></section>
   <div class="gio"><div class="tw"><canvas id="moc" role="img" aria-label="La giornata in candele da 15 minuti fino ad adesso, con i livelli e gli appuntamenti che mancano"></canvas></div>
     <section class="fl"><div class="fh"><h3>La giornata</h3><span>in 15 minuti</span></div><ul id="filo"></ul></section></div>
   <div class="tre3">
     <section id="c1"><button type="button" class="apre" data-vai="ma"><h3>Perché si muove</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p id="c1p" class="cp"></p><div id="c1b"></div></section>
     <section id="c2"><button type="button" class="apre" data-vai="st"><h3>I tuoi setup</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p class="cp">A destra la media di ogni trade nei dieci anni</p><div id="c2b"></div></section>
-    <section id="c3"><button type="button" class="apre" data-vai="ma"><h3>Il prossimo dato</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p id="c3p" class="cp"></p><div id="c3b"></div></section>
+    <section id="c3"><button type="button" class="apre" data-vai="ma"><h3 id="c3h">Il prossimo dato</h3><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button><p id="c3p" class="cp"></p><div id="c3b"></div></section>
   </div>
 </div>
 
@@ -67,6 +67,18 @@
 <div id="dia" class="di">
   <div class="sx"><h2 id="dih">Diario</h2><p id="dip"></p><div class="tw" id="ditw" hidden><canvas id="dic" role="img" aria-label="La giornata con i tuoi trade"></canvas></div><div id="dix"></div><section id="dil" hidden></section></div>
   <div class="dx"><section id="dpi" class="scheda" aria-label="Il piano di oggi"></section><section id="dis" class="scheda" aria-label="Le tue regole"></section><div class="grid4" id="g-di"></div></div>
+</div>
+
+<div id="chi" class="st">
+  <div class="sx">
+    <form id="chf"><label for="cht">Scrivi una situazione, ti dico com'è finita le altre volte</label><div class="chr"><textarea id="cht" rows="2" maxlength="240" spellcheck="false" enterkeyhint="search" placeholder="Es. lunedì, notte stretta, rompe il massimo dell'Asia"></textarea><button class="btn grande mio">Chiedi</button></div></form>
+    <div id="chc" aria-label="Quello che ho capito"></div>
+    <div id="chs" role="group" aria-label="Domande pronte"></div>
+    <div id="cha" aria-live="polite"><h2 id="chh"></h2><p id="chp"></p></div>
+    <div class="tw" id="chw"><canvas id="chv" role="img" aria-label="Come si è mosso l'oro nei casi trovati"></canvas></div>
+    <p id="chn" class="ft"></p>
+  </div>
+  <div class="dx"><section id="chq"></section><section id="cht2"></section><section id="chu"></section></div>
 </div>
 
 <div id="casi" class="st">

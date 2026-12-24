@@ -11,3 +11,25 @@ const ampU=s=>USA[s]?USA[s][1]/100*giornoT():null,volteU=s=>USA[s]?USA[s][1]/USA
 function versoU(s,su){const q=USA[s]?.[su?3:4];if(!q)return null;const p=Math.max(q[1],100-q[1]),u=q[1]>=50?1:-1;return{n:q[0],p,u,m:q[2]/100*giornoT(),chiaro:p>=56&&q[0]>=25&&q[2]*u>0,sera:u>0?q[3]:100-q[3],ms:q[4]/100*giornoT()}}
 // i percorsi caso per caso si scaricano solo quando servono
 const UC={D:null,busy:false,wait:0};async function casiU(){if(UC.D||UC.busy||now()<UC.wait)return;UC.busy=true;try{const r=await fetch('usa.json');if(!r.ok)throw 0;UC.D=await r.json()}catch{UC.wait=now()+20000}UC.busy=false;dirty=true}
+
+/* ---- il dato in diretta: quanto si è mosso l'oro dopo un'uscita, minuto per minuto, da mettere sopra i casi passati ---- */
+let UP={};                                                    // uscite dell'ultimo anno: sigla -> secondi
+const serataU=t=>Core.at(Core.localDay(t),1320);              // i casi passati arrivano alle 22:00
+const ultimaU=s=>{const L=(UP[s]||[]).filter(t=>t*1e3<now()-6e4);return L.length?L.at(-1)*1e3:null};
+// [quarti d'ora dall'uscita, dollari dal prezzo di prima]
+function dopoU(t0){const a=Math.floor(t0/MIN)*MIN,z=Math.min(now(),serataU(t0)),P=[[0,0]],k=mins.get(a);if(z-a<2e4)return null;
+  if(k?.o!==undefined){const r=mins.get(a-MIN)?.c??k.o;for(let m=a;m<z;m+=MIN){const c=mins.get(m)?.c;if(c!==undefined)P.push([(Math.min(z,m+MIN)-a)/9e5,c-r])}if(z===now()||now()-z<2e3)if(last!==null)P.push([(z-a)/9e5,last-r])}
+  else if(A5.vivo){const b=Core.fascia(D5,a-P5,a)||Core.fascia(D5,a,a+P5);if(!b)return null;const r=b.t<a?b.c:b.o;for(let t=a;t<z;t+=P5){const c=Core.fascia(D5,t,t+P5);if(c)P.push([(Math.min(z,t+P5)-a)/9e5,c.c-r])}}
+  return P.length>1?P:null}
+const dopoA=(P,x)=>{if(!P||P.at(-1)[0]<x-.02)return null;let v=null;for(const p of P)if(p[0]<=x+.02)v=p[1];return v};
+// il dato uscito oggi, finché i casi passati hanno ancora qualcosa da dire
+const vivoU=()=>{const z=now(),d=oggiG();if(Core.weekend(z))return null;return datiOggi(Core.at(d,-60),z).filter(e=>USA[e.s]&&z<serataU(e.t)&&(e.k===2||e.am>giornoT()*.2)).sort((a,b)=>b.am-a.am)[0]||null};
+const casoA=(c,x)=>{const i=Math.min(c.length-1,Math.floor(x)),j=Math.min(c.length-1,i+1);return c[i]+(c[j]-c[i])*(x-i)};
+// tra i casi di un lato, quanti in quel momento erano più giù di oggi
+function postoU(s,l,P){const q=UC.D?.[s]?.[l];if(!q||!P)return null;const[x,v]=P.at(-1);if(x<1)return null;const k=giornoT()/100;return{n:q.c.length,p:q.c.filter(c=>casoA(c,x)*k<v).length}}
+// i casi che in quel momento erano più vicini a oggi, e com'è andata dopo
+function viciniU(s,P){const D=UC.D?.[s];if(!D||!P)return null;const[x,v]=P.at(-1),k=giornoT()/100,u=v<0?-1:1,T=D.tutti?D.tutti.c:[...D.su.c,...D.giu.c];if(x<1||x>T[0].length-3)return null;
+  const L=T.map(c=>({c,a:casoA(c,x)*k})).filter(q=>q.a*u>0).sort((p,q)=>Math.abs(p.a-v)-Math.abs(q.a-v)).slice(0,30);if(L.length<15)return null;const i=Math.ceil(x);
+  return{n:L.length,zero:L.filter(q=>q.c.slice(i).some(b=>b*u<=0)).length,oltre:L.filter(q=>(q.c.at(-1)*k-q.a)*u>0).length,da:Math.min(...L.map(q=>q.a)),a:Math.max(...L.map(q=>q.a))}}
+// la fascia centrale di tutti i casi insieme, sopra e sotto le attese
+const UTQ=new Map();function insiemeU(s){const D=UC.D?.[s];if(!D)return null;if(D.tutti)return D.tutti;let q=UTQ.get(s);if(!q){const c=[...D.su.c,...D.giu.c],n=c[0].length;q={c,q:[.25,.5,.75].map(p=>Array.from({length:n},(_,j)=>{const V=c.map(r=>r[j]).sort((a,b)=>a-b);return V[Math.round((V.length-1)*p)]}))};UTQ.set(s,q)}return q}

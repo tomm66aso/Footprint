@@ -54,7 +54,7 @@ async function loadCh(){if(document.hidden&&CH)return;try{const r=await fetch('h
     if(iv&&!L[d0]){L[d0]=+iv.toFixed(4);for(const k of Object.keys(L).sort().slice(0,-90))delete L[k];try{localStorage.setItem('footprint-oro-iv',JSON.stringify(L))}catch{}}
     IV0={d:d0,iv:L[d0]||iv,now:iv}}
   catch{chErr=true}dirty=true}
-async function loadOg(){try{const r=await fetch('/api/oggi');if(!r.ok)throw 0;const d=await r.json();EV=(d.eventi||[]).sort((a,b)=>a.t-b.t);TA=d.tassi||[];CU=d.curva||[];EF=d.effr||null;oggiErr=Object.keys(d.err||{}).join(', ')}catch{oggiErr='tutto'}dirty=true}
+async function loadOg(){try{const r=await fetch('/api/oggi');if(!r.ok)throw 0;const d=await r.json();EV=(d.eventi||[]).sort((a,b)=>a.t-b.t);TA=d.tassi||[];CU=d.curva||[];UP=d.passate||{};EF=d.effr||null;oggiErr=Object.keys(d.err||{}).join(', ')}catch{oggiErr='tutto'}dirty=true}
 async function loadCot(){try{const r=await fetch('https://publicreporting.cftc.gov/resource/72hh-3qpy.json?cftc_contract_market_code=088691&$select=report_date_as_yyyy_mm_dd,m_money_positions_long_all,m_money_positions_short_all&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=157');if(!r.ok)throw 0;
     COT=(await r.json()).map(d=>({t:Date.parse(d.report_date_as_yyyy_mm_dd.slice(0,10)),l:+d.m_money_positions_long_all,s:+d.m_money_positions_short_all})).filter(d=>d.l>0).reverse();cotErr=false}catch{cotErr=true}dirty=true}
 let ogOn=false;function oggiOn(){if(ogOn)return;ogOn=true;loadCh();loadCot();setInterval(()=>{if(S.view==='ma'||S.view==='st')loadCh()},3e5);setInterval(loadCot,6*36e5)}

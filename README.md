@@ -13,7 +13,8 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `base.js`, `dati.js`, `libri.js`, `misure.js` | impostazioni, collegamenti agli exchange, libri ordini, storia delle candele, sentiment |
 | `footprint.js`, `ordini.js`, `candele.js`, `oggi.js` | i grafici |
 | `giornata.js`, `dashboard.js` | la sezione Oggi: frase, giornata intera, filo degli orari, i tre riquadri |
-| `macro.js`, `usa.js` | la sezione Macro; come ha reagito l'oro ai dati USA dal 2012 al 2022 |
+| `macro.js`, `usa.js` | la sezione Macro; come ha reagito l'oro ai dati USA dal 2012 al 2022 e il dato di oggi in diretta |
+| `domanda.js`, `chiedi.js` | Chiedi allo storico: `domanda.js` legge la frase e trova i casi (calcoli puri, coperti dai test), `chiedi.js` è la schermata |
 | `mercati.js`, `notizie.js` | gli altri mercati e quanto spiegano dell'oro; titoli e dollari mossi dopo ognuno |
 | `riquadri.js` | i riquadri di Macro, Setup e Diario |
 | `comandi.js`, `disegni.js`, `replay.js` | gesti, disegni, replay |
@@ -26,7 +27,7 @@ I pezzi stanno in `src/`; `pagina.sh` li unisce in un file solo e `build.sh` lo 
 | `mappa.js` | mappa delle probabilità sul grafico a candele: ventaglio, targhe, elenco, verifica |
 | `momenti.js`, `tratti.js` | setup in corso, trade segnati, piano, limiti, la sezione Diario |
 
-Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per vedere la pagina: `sh pagina.sh . index.html`.
+Prove: `node tests/core.test.js src/core.js`, `node tests/domanda.test.js` e `node tests/api.test.js`. Per vedere la pagina: `sh pagina.sh . index.html`.
 
 ## Oggi (`#oggi`)
 
@@ -34,7 +35,7 @@ Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per ved
 - **La giornata**: dalle 23:00 alle 23:00. A sinistra le candele M15, a destra quello che manca. Accanto ai livelli c'è la probabilità di arrivarci prima della chiusura, dallo stesso modello della mappa. La barra di un dato USA è larga quanto l'oro si muove di solito nei 15 minuti dopo.
 - **Il filo**: rotture, setup scattati, trade, dati e notizie al loro orario, con i dollari mossi dall'oro nei 15 minuti dopo. Se sono troppi restano i più importanti.
 - **Perché si muove**: il movimento dalle 23:00 diviso tra dollaro (euro/dollaro), tassi USA (ETF sui titoli a 20 anni), borse (S&P 500) e "solo oro". I pesi vengono da una regressione sui rendimenti a 15 minuti dell'ultimo mese; la quota spiegata è misurata su giornate lasciate fuori dal calcolo. Provato sul 2013-2022 con euro e yen: spiegano in media un quarto dei movimenti di giornata, dal 10% al 55% secondo l'anno. Quello che resta della mattina non dice niente sul pomeriggio: è una lettura, non un segnale.
-- **I tuoi setup**: a che punto sono e la media in R nei dieci anni. **Il prossimo dato**: da che parte è andato l'oro.
+- **I tuoi setup**: a che punto sono e la media in R nei dieci anni. **Il prossimo dato**: da che parte è andato l'oro. Per quattro ore dopo un'uscita diventa **Il dato di oggi** e la segue in diretta.
 - **La fascia** compare solo quando c'è da decidere: setup scattato (a favore, contro, stop, lotti), trade aperto, trade da segnare a mano. La pagina non manda ordini. Stop e obiettivo si controllano sui minuti di Binance, anche dopo aver chiuso e riaperto la pagina. Se cadono nello stesso minuto vale lo stop.
 - **A favore e contro**: per ogni condizione misurabile si confrontano i casi dell'ultimo anno che erano come adesso con gli altri. Compare solo se i due gruppi hanno almeno 20 casi e la quota che arriva a 1R cambia di almeno 8 punti. Sentiment, fondi, dati USA e livelli sul percorso sono contesto, non misurato (pallino vuoto).
 
@@ -42,6 +43,7 @@ Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per ved
 
 - **I dati in arrivo**: BLS, BEA, Census e Fed per le date ufficiali. Previsione e dato precedente vengono dal calendario settimanale di Forex Factory, che copre solo la settimana in corso. Oltre, ISM (primo e terzo giorno lavorativo del mese), ADP (mercoledì prima dell'occupazione) e sussidi (giovedì) seguono la loro regola abituale. Le date della Fed 2027 sono scritte in `api/oggi.js` e vanno riviste a mano.
 - **Scenario**: 16 dati, dal 2012 al 2022, divisi tra sopra e sotto le attese: percentuale nei primi 15 minuti, media, percorso fino alle 22:00. Misure in parti di una giornata tipica, riportate in dollari di oggi. Sotto il 56% o con meno di 25 casi dice "nessun verso chiaro". Numeri e metodo in `storia/usa.py`.
+- **In diretta**: dall'uscita alle 22:00 il movimento di oggi, minuto per minuto dal prezzo di prima, sta sopra i casi passati, con quanti casi erano più giù nello stesso momento. Il numero uscito nessuna fonte gratuita lo dà subito: sopra o sotto lo dice chi guarda, con un tocco. I 30 casi più vicini a oggi dicono quanti sono tornati al prezzo di prima e quanti alle 22:00 erano ancora più in là. Quando non è uscito niente c'è il percorso dell'ultima volta (date in `passate`, da `api/oggi.js`). Su 922 uscite pesanti il movimento dopo un'ora continua il 50% delle volte: è una misura di dove siamo, non un segnale.
 - **Altri mercati**: prezzo, variazione dalle 23:00, correlazione con l'oro sui rendimenti di un'ora dell'ultimo mese.
 - **La Fed**: il tasso atteso si ricava dai titoli di Stato a 3, 6 e 12 mesi, togliendo il pezzo più corto. È una stima: dentro c'è anche un piccolo premio.
 - **Notizie**: titoli dai feed RSS di Investing.com Italia, filtrati per tema; se non rispondono, da Google News. Solo titolo, orario, testata e collegamento. Vanno bene per uso proprio: per vendere la piattaforma servono permessi.
@@ -53,12 +55,18 @@ Prove: `node tests/core.test.js src/core.js` e `node tests/api.test.js`. Per ved
 
 ## Setup (`#setup`)
 
-Due facce: **Casi passati** e **Oggi in numeri**.
+Tre facce: **Casi passati**, **Chiedi** (`#chiedi`) e **Oggi in numeri**.
 
 - Un setup è un livello (range asiatico, ieri, settimana scorsa, prima ora di Londra), un comportamento (falsa rottura, rottura, rottura e ritorno), un orario, una durata di candela, un obiettivo in R e un'uscita. Al massimo uno al giorno, il primo.
 - Ingresso alla chiusura della candela. Stop: estremo raggiunto (falsa rottura), altro lato della candela (rottura), estremo del ritorno. L'esito si misura su candele da 5 minuti; nello stesso intervallo vale lo stop. Spread e commissioni esclusi.
 - **Il tuo occhio**: i casi escono in ordine mescolato, senza data e con i prezzi in dollari dall'ingresso. Si confrontano quelli presi con tutti gli altri; da 20 presi e 20 lasciati compare anche il margine di errore.
 - **Cosa cambia il risultato**: sette condizioni note già all'ingresso. Sono tante prove sugli stessi dati: una differenza può uscire anche per caso.
+
+### Chiedi allo storico
+- Si scrive una situazione a parole. Niente intelligenza artificiale: `Do.leggi` riconosce un elenco di modi di dire (giorni, orari, notte asiatica, massimi e minimi, giorni prima, quanto si è già mosso, dati USA) e mostra ogni condizione capita. Quello che non capisce lo scrive. Una frase negata non diventa il suo contrario: finisce tra le cose non capite.
+- Il conto parte quando la situazione si verifica (chiusura della candela M15, orario, uscita del dato) e finisce alle 22:00, se non è scritto altro. Al massimo un caso al giorno, su 2012-2022 e ultimo anno insieme. Misure in parti di una giornata tipica, riportate in dollari di oggi: "sale di 40 $" vuol dire 40 $ di oggi.
+- Il confronto è con tutti i giorni, dalla stessa ora alla stessa ora. **Non si distingue dal caso**: differenza entro il margine al 95%. **Indizio debole**: la supera, ma non quella al 99% o non dalla stessa parte in tutti gli anni. **Una differenza c'è**: supera il 99% e tiene nel 2012-2016 e nel 2017-2022.
+- Se oggi è uno dei casi, il suo percorso sta sopra gli altri. Sopra e sotto le attese vale solo fino al 2022.
 
 ### Oggi in numeri
 - **È già stato fatto?**: nelle giornate con il prezzo nello stesso punto del range (±15%) alla stessa ora, quante volte massimo e minimo erano già quelli definitivi. **Giornate simili**: percorso dalle 23:00 più vicino, misurato sull'ampiezza tipica dei 20 giorni prima.

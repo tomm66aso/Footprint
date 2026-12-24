@@ -15,7 +15,7 @@ function testata(){const rp=S.view==='gr'&&RP.on,p=pz(),o=rp?null:open0(),d=p!==
 function frame(t){requestAnimationFrame(frame);const v=S.view,g=v==='gr'||v==='fp';
   if(glide){const d=Math.min(40,t-glide.t);glide.t=t;off+=glide.x*d/V.cw;if(man)man.mid+=glide.y*d/man.ppd;const k=Math.exp(-d/260);glide.x*=k;glide.y*=k;if(Math.hypot(glide.x,glide.y)<.03||!g)glide=null;live1()}
   if(v==='gr')scorri(Math.min(120,t-pf));pf=t;
-  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:v==='st'?CS.visto&&CS.q<1?0:300:v==='db'?300:v==='ma'||v==='di'?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='st'?S.stv?numeriV(t):setupV(t):v==='db'?cruscotto(t):v==='ma'?macroV(t):v==='di'?diarioV(t):v==='gr'?grafico():draw();ffast=false;testata()}}
+  if((dirty||t-lp>1000)&&t-lp>(v==='hm'?hfast?60:450:v==='st'?CS.visto&&CS.q<1?0:300:v==='db'?300:v==='ma'||v==='di'?300:ffast?0:RP.play?30:110)){lp=t;dirty=false;hfast=false;v==='hm'?heat():v==='st'?S.stv===2?chiediV(t):S.stv?numeriV(t):setupV(t):v==='db'?cruscotto(t):v==='ma'?macroV(t):v==='di'?diarioV(t):v==='gr'?grafico():draw();ffast=false;testata()}}
 requestAnimationFrame(frame);
 setInterval(pump,100);
 setInterval(()=>{if(hist==='err'&&live)klines().then(slow)},30000);
