@@ -34,7 +34,7 @@ ro=d.t.dt.tz_localize('America/New_York',ambiguous='NaT',nonexistent='NaT').dt.t
 d['i']=[ix.get(x.date()) if pd.notna(x) else None for x in lo];d['s']=lo.dt.hour*4+lo.dt.minute//15
 T=d.title.str.strip()
 E=[('NFP',['Non-Farm Employment Change']),('CPI',['Core CPI m/m','CPI m/m']),('PCE',['Core PCE Price Index m/m']),('Vendite',['Core Retail Sales m/m','Retail Sales m/m']),('PIL',['Advance GDP q/q','Prelim GDP q/q','Final GDP q/q']),('PPI',['PPI m/m','Core PPI m/m']),('ISM',['ISM Manufacturing PMI']),('ISM servizi',['ISM Services PMI','ISM Non-Manufacturing PMI']),('ADP',['ADP Non-Farm Employment Change']),('Sussidi',['Unemployment Claims']),('Fiducia',['CB Consumer Confidence']),('Michigan',['Prelim UoM Consumer Sentiment','Revised UoM Consumer Sentiment']),('JOLTS',['JOLTS Job Openings']),('Durevoli',['Core Durable Goods Orders m/m']),('ECI',['Employment Cost Index q/q']),('Fed',['Federal Funds Rate']),('Verbali',['FOMC Meeting Minutes'])]
-F22=S(22);SOMMA={};CASI={}
+F22=S(22);SOMMA={};CASI={};GIORNI={}
 def giro(i,s):
     L=F22-s;return [(A['C'][i,s-1+j]-A['C'][i,s-1])/adr[i]*100 for j in range(L+1)]
 for k,N in E:
@@ -50,7 +50,13 @@ for k,N in E:
     am=np.median([(A['h'][i,s]-A['l'][i,s])/adr[i] for i,s in X])*100
     ss=sorted({s for _,s in X},key=lambda s:-sum(1 for x in X if x[1]==s));s0=ss[0];no=np.nanmedian((A['h'][20:,s0]-A['l'][20:,s0])/adr[20:])*100
     r={'n':len(X),'am':round(am,1),'no':round(float(no),1),'s':int(s0)}
-    if k not in('Fed','Verbali'):
+    # in quali giornate e a che ora è uscito: [giorni dall'uscita prima, quarto d'ora * 3 + verso della sorpresa + 1]
+    g0=0;GIORNI[k]=[]
+    for (i,s),v in sorted(X.items()):g=int(G[i].value//86400000000000);GIORNI[k]+=[g-g0,s*3+int(v)+1];g0=g
+    if k in('Fed','Verbali'):                       # niente sopra e sotto: tutti i casi insieme
+        P=[giro(*x) for x in X if x[1]==s0 or abs(x[1]-s0)==4];L=F22-s0+1;P=[(p+[p[-1]]*L)[:L] for p in P];M=np.array(P);Q=random.sample(P,min(60,len(P)))
+        CASI[k]={'tutti':{'n':len(P),'q':[[round(float(np.percentile(M[:,j],p))) for j in range(L)] for p in(25,50,75)],'c':[[round(v) for v in p] for p in Q]}}
+    else:
         CASI[k]={}
         for nome,g in(('su',1),('giu',-1)):
             P=[giro(*x) for x,v in X.items() if v==g and x[1]==s0 or v==g and abs(x[1]-s0)==4];L=F22-s0+1;P=[(p+[p[-1]]*L)[:L] for p in P]
@@ -61,6 +67,7 @@ for k,N in E:
         # dopo la prima candela continua?
         a=[(np.sign(p[1]),p[-1]-p[1]) for p in[giro(*x) for x,v in X.items() if v] if abs(p[1])>15];r['co']=[len(a),round(float(np.mean([u*w>0 for u,w in a])*100))] if len(a)>=20 else None
     SOMMA[k]=r
+CASI['_giorni']=GIORNI
 json.dump(CASI,open(sys.argv[3],'w'),separators=(',',':'))
 # questa riga va in src/usa.js
 print(json.dumps({k:[v['n'],v['am'],v['no'],v.get('su') or 0,v.get('giu') or 0,v.get('co') or 0] for k,v in SOMMA.items()},ensure_ascii=False,separators=(',',':')))

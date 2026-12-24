@@ -54,7 +54,7 @@ function census(html) {
 }
 
 // riunioni della Fed: secondo giorno, comunicato alle 14:00 di New York. Date 2027 dal sito della Fed, provvisorie finché non confermate
-const FED = ['2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-11-17'];
+const FED = ['2025-12-10', '2026-01-28', '2026-03-18', '2026-04-29', '2026-06-17', '2026-07-29', '2026-09-16', '2026-10-28', '2026-12-09', '2027-01-27', '2027-03-17', '2027-04-28', '2027-06-09', '2027-07-28', '2027-09-15', '2027-10-27', '2027-11-17'];
 const fed = () => FED.map(d => { const [y, m, g] = d.split('-').map(Number); return { t: ny(y, m, g, 14, 0), n: 'Decisione della Fed sui tassi', k: 2, s: 'Fed', f: 'Fed' }; });
 
 function rates(xml) {
@@ -117,6 +117,19 @@ function regole(da, a, uff) {
 const TESN = y => TES(y).replace('daily_treasury_real_yield_curve', 'daily_treasury_yield_curve');
 const TES = y => 'https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_real_yield_curve&field_tdr_date_value=' + y;
 
+// le uscite dell'ultimo anno, sigla per sigla, in secondi: servono a rivedere l'ultima volta e a cercare i casi passati
+const STORICHE = ['NFP', 'CPI', 'PCE', 'PPI', 'PIL', 'Vendite', 'ISM', 'ISM servizi', 'ADP', 'Sussidi', 'JOLTS', 'Durevoli', 'Fed'];
+function passate(uff, now) {
+  const out = {}, da = now - 385 * 864e5;
+  for (const e of [...uff, ...regole(da, now, uff)]) {
+    if (e.t > now || e.t < da || !STORICHE.includes(e.s)) continue;
+    const L = out[e.s] ||= [], t = e.t / 1000;
+    if (!L.some(x => Math.abs(x - t) < 864e2)) L.push(t);
+  }
+  for (const k in out) out[k].sort((a, b) => a - b);
+  return out;
+}
+
 async function handler(req, res) {
   const now = Date.now(), y = new Date(now).getUTCFullYear(), err = {};
   const safe = (id, p) => p.catch(e => { err[id] = String(e.message || e).slice(0, 80); return []; });
@@ -132,10 +145,11 @@ async function handler(req, res) {
   const seen = new Set(), B = [...B0, ...G.flat()].filter(e => !seen.has(e.s + e.t) && seen.add(e.s + e.t));
   // il calendario della settimana finisce di sabato: da lì in poi valgono le regole
   const fino = W.length ? W.reduce((a, e) => Math.max(a, e.t), 0) : 0, sab = fino ? fino + (6 - new Date(fino).getUTCDay()) * 864e5 : now - 864e5;
+  const pas = passate([...B, ...E, ...C, ...fed()], now);
   const ev = unisci([...B, ...E, ...C, ...fed()], [...W, ...regole(sab, now + 21 * 864e5, [...B0, ...G.flat()])]).filter(e => e.t > now - 36e5 * 40 && e.t < now + 864e5 * 45).sort((p, q) => p.t - q.t || q.k - p.k);
   const bad = Object.keys(err).length;
   res.setHeader('cache-control', 'public, max-age=300, s-maxage=' + (bad ? 600 : 3600) + ', stale-while-revalidate=86400');
-  res.status(200).json({ t: now, tassi: [...a, ...b].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-260), eventi: ev, curva: [...N0, ...N].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-30), effr: R[0] || null, fonti: { BLS: B.length, BEA: E.length, Census: C.length, attese: W.length }, err });
+  res.status(200).json({ t: now, tassi: [...a, ...b].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-260), eventi: ev, passate: pas, curva: [...N0, ...N].sort((p, q) => p[0] < q[0] ? -1 : 1).slice(-30), effr: R[0] || null, fonti: { BLS: B.length, BEA: E.length, Census: C.length, attese: W.length }, err });
 }
 module.exports = handler;
-Object.assign(module.exports, { ny, bls, blsPage, bea, census, rates, curva, effr, ff, unisci, regole, festaUSA });
+Object.assign(module.exports, { ny, bls, blsPage, bea, census, rates, curva, effr, ff, unisci, regole, festaUSA, passate });

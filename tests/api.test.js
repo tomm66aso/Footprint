@@ -23,6 +23,9 @@ assert.equal(U.length, 2); assert.equal(U[0].a, '0.3%');
 const R = A.regole(Date.UTC(2026, 11, 26), Date.UTC(2027, 0, 9), [{ s: 'NFP', t: Date.UTC(2027, 0, 8, 13, 30) }]);
 assert.deepEqual(R.map(e => [iso(e.t).slice(0, 16), e.s]), [['2026-12-31T13:30', 'Sussidi'], ['2027-01-04T15:00', 'ISM'], ['2027-01-06T15:00', 'ISM servizi'], ['2027-01-06T13:15', 'ADP'], ['2027-01-07T13:30', 'Sussidi']]);
 assert.deepEqual(A.curva('<entry><d:NEW_DATE m:type="x">2026-12-23T00:00:00</d:NEW_DATE><d:BC_3MONTH m:type="y">4.46</d:BC_3MONTH><d:BC_6MONTH m:type="y">4.66</d:BC_6MONTH><d:BC_1YEAR m:type="y">4.75</d:BC_1YEAR><d:BC_10YEAR m:type="y">5.03</d:BC_10YEAR></entry>'), [['2026-12-23', 4.46, 4.66, 4.75, null, 5.03]]);
+// le uscite passate: una sola volta anche se arrivano da due fonti, niente futuro
+const V = A.passate([{ s: 'NFP', t: Date.UTC(2026, 11, 4, 13, 30) }, { s: 'NFP', t: Date.UTC(2026, 11, 4, 13, 30) }, { s: 'NFP', t: Date.UTC(2027, 0, 8, 13, 30) }, { s: 'Cantieri', t: Date.UTC(2026, 11, 1) }], Date.UTC(2026, 11, 24));
+assert.deepEqual(V.NFP, [Date.UTC(2026, 11, 4, 13, 30) / 1000]); assert.equal(V.Cantieri, undefined); assert.equal(iso(V.Sussidi.at(-1) * 1000), '2026-12-17T13:30:00.000Z');
 console.log('attese ok');
 const N = require('../api/notizie.js');
 const F = N.rss('<rss><item><title><![CDATA[L&#39;oro sale &amp; il <b>dollaro</b>]]></title><pubDate>2026-12-24 09:10:00</pubDate><link>https://it.investing.com/news/x</link></item><item><title>Oro</title><link>javascript:alert(1)</link></item><item><title>Oro</title><link>https://investing.com.esempio.it/x</link></item></rss>', 'Investing.com', ['investing.com']);
