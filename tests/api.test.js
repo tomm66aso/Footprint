@@ -25,7 +25,10 @@ assert.deepEqual(R.map(e => [iso(e.t).slice(0, 16), e.s]), [['2026-12-31T13:30',
 assert.deepEqual(A.curva('<entry><d:NEW_DATE m:type="x">2026-12-23T00:00:00</d:NEW_DATE><d:BC_3MONTH m:type="y">4.46</d:BC_3MONTH><d:BC_6MONTH m:type="y">4.66</d:BC_6MONTH><d:BC_1YEAR m:type="y">4.75</d:BC_1YEAR><d:BC_10YEAR m:type="y">5.03</d:BC_10YEAR></entry>'), [['2026-12-23', 4.46, 4.66, 4.75, null, 5.03]]);
 // le uscite passate: una sola volta anche se arrivano da due fonti, niente futuro
 const V = A.passate([{ s: 'NFP', t: Date.UTC(2026, 11, 4, 13, 30) }, { s: 'NFP', t: Date.UTC(2026, 11, 4, 13, 30) }, { s: 'NFP', t: Date.UTC(2027, 0, 8, 13, 30) }, { s: 'Cantieri', t: Date.UTC(2026, 11, 1) }], Date.UTC(2026, 11, 24));
-assert.deepEqual(V.NFP, [Date.UTC(2026, 11, 4, 13, 30) / 1000]); assert.equal(V.Cantieri, undefined); assert.equal(iso(V.Sussidi.at(-1) * 1000), '2026-12-17T13:30:00.000Z');
+assert.deepEqual(V.NFP, [Date.UTC(2026, 11, 4, 13, 30) / 1000]); assert.equal(V.Cantieri, undefined); assert.equal(iso(V.Sussidi.at(-1) * 1000), '2026-12-23T13:30:00.000Z');
+// la vigilia di Natale i sussidi escono il giorno prima; nella settimana in corso vale il calendario vero
+assert.deepEqual(A.regole(Date.UTC(2026, 11, 20), Date.UTC(2026, 11, 26), []).map(e => iso(e.t).slice(0, 16)), ['2026-12-23T13:30']);
+assert.equal(iso(A.passate([], Date.UTC(2026, 11, 24, 15), [{ s: 'Sussidi', t: Date.UTC(2026, 11, 22, 13, 30) }]).Sussidi.at(-1) * 1000), '2026-12-22T13:30:00.000Z');
 console.log('attese ok');
 const N = require('../api/notizie.js');
 const F = N.rss('<rss><item><title><![CDATA[L&#39;oro sale &amp; il <b>dollaro</b>]]></title><pubDate>2026-12-24 09:10:00</pubDate><link>https://it.investing.com/news/x</link></item><item><title>Oro</title><link>javascript:alert(1)</link></item><item><title>Oro</title><link>https://investing.com.esempio.it/x</link></item></rss>', 'Investing.com', ['investing.com']);

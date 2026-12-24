@@ -109,7 +109,8 @@ function regole(da, a, uff) {
     let n = 0; for (let k = 1; k <= d; k++) if (lav(Date.UTC(y, m - 1, k))) n++;                      // quale giorno lavorativo del mese
     if (n === 1) out.push({ t: ny(y, m, d, 10, 0), n: 'ISM manifattura', k: 2, s: 'ISM', f: 'regola' });
     if (n === 3) out.push({ t: ny(y, m, d, 10, 0), n: 'ISM servizi', k: 1, s: 'ISM servizi', f: 'regola' });
-    if (w === 4 || w === 3 && !lav(t + D)) out.push({ t: ny(y, m, d, 8, 30), n: 'Sussidi di disoccupazione', k: 1, s: 'Sussidi', f: 'regola' });
+    const vig = x => p(x)[1] === 12 && p(x)[2] === 24;                                                // la vigilia di Natale gli uffici sono chiusi: escono il giorno prima
+    if (w === 4 && !vig(t) || w === 3 && (!lav(t + D) || vig(t + D))) out.push({ t: ny(y, m, d, 8, 30), n: 'Sussidi di disoccupazione', k: 1, s: 'Sussidi', f: 'regola' });
     if (w === 3 && uff.some(e => e.s === 'NFP' && Math.abs(e.t - (t + 2 * D + 13.5 * 36e5)) < 6 * 36e5)) out.push({ t: ny(y, m, d, 8, 15), n: 'Occupati privati ADP', k: 2, s: 'ADP', f: 'regola' });
   }
   return out;
@@ -119,15 +120,23 @@ const TES = y => 'https://home.treasury.gov/resource-center/data-chart-center/in
 
 // le uscite dell'ultimo anno, sigla per sigla, in secondi: servono a rivedere l'ultima volta e a cercare i casi passati
 const STORICHE = ['NFP', 'CPI', 'PCE', 'PPI', 'PIL', 'Vendite', 'ISM', 'ISM servizi', 'ADP', 'Sussidi', 'JOLTS', 'Durevoli', 'Fed'];
-function passate(uff, now) {
-  const out = {}, da = now - 385 * 864e5;
-  for (const e of [...uff, ...regole(da, now, uff)]) {
+// la settimana in corso la dice il calendario vero, se risponde: le regole valgono per quelle prima
+function passate(uff, now, att = []) {
+  const out = {}, da = now - 385 * 864e5, t0 = att.length ? Math.min(...att.map(e => e.t)) : 0, dom = t0 ? (Math.floor(t0 / 864e5) - new Date(t0).getUTCDay()) * 864e5 : now;
+  for (const e of [...uff, ...att, ...regole(da, Math.min(now, dom), uff)]) {
     if (e.t > now || e.t < da || !STORICHE.includes(e.s)) continue;
     const L = out[e.s] ||= [], t = e.t / 1000;
     if (!L.some(x => Math.abs(x - t) < 864e2)) L.push(t);
   }
   for (const k in out) out[k].sort((a, b) => a - b);
   return out;
+}
+
+// il calendario della settimana risponde solo a poche richieste: se dice di no vale l'ultima risposta buona di questa settimana
+let ultime = { t: 0, L: [] };
+async function settimana() {
+  try { ultime = { t: Date.now(), L: ff(await get('https://nfs.faireconomy.media/ff_calendar_thisweek.json', 'json')) }; } catch (e) { if (!ultime.L.length || Date.now() - ultime.t > 2 * 864e5) throw e; }
+  return ultime.L.map(e => ({ ...e }));
 }
 
 async function handler(req, res) {
@@ -140,12 +149,12 @@ async function handler(req, res) {
     safe('Census', get('https://www.census.gov/economic-indicators/calendar-listview.html').then(census)),
     safe('curva ' + (y - 1), new Date(now).getUTCMonth() ? Promise.resolve([]) : get(TESN(y - 1)).then(curva)), safe('curva', get(TESN(y)).then(curva)),
     safe('Fed di New York', get('https://markets.newyorkfed.org/api/rates/unsecured/effr/last/1.json', 'json').then(effr)),
-    safe('attese', get('https://nfs.faireconomy.media/ff_calendar_thisweek.json', 'json').then(ff)),
+    safe('attese', settimana()),
     ...PAGES.map(([p, i]) => safe('BLS ' + p, get('https://www.bls.gov/schedule/news_release/' + p + '.htm').then(h => blsPage(h, i))))]);
   const seen = new Set(), B = [...B0, ...G.flat()].filter(e => !seen.has(e.s + e.t) && seen.add(e.s + e.t));
   // il calendario della settimana finisce di sabato: da lì in poi valgono le regole
   const fino = W.length ? W.reduce((a, e) => Math.max(a, e.t), 0) : 0, sab = fino ? fino + (6 - new Date(fino).getUTCDay()) * 864e5 : now - 864e5;
-  const pas = passate([...B, ...E, ...C, ...fed()], now);
+  const pas = passate([...B, ...E, ...C, ...fed()], now, W);
   const ev = unisci([...B, ...E, ...C, ...fed()], [...W, ...regole(sab, now + 21 * 864e5, [...B0, ...G.flat()])]).filter(e => e.t > now - 36e5 * 40 && e.t < now + 864e5 * 45).sort((p, q) => p.t - q.t || q.k - p.k);
   const bad = Object.keys(err).length;
   res.setHeader('cache-control', 'public, max-age=300, s-maxage=' + (bad ? 600 : 3600) + ', stale-while-revalidate=86400');
